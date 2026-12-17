@@ -1,7 +1,7 @@
 // Terreno, posições e colisões compartilhados. Não depende de Three.js.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./city'));else root.AetherionWorld=factory(root.AetherionCity)})(typeof globalThis!=='undefined'?globalThis:this,CITY=>{
 'use strict';
-const PLAYER_RADIUS=.30,RADIUS=300,HX=58,HZ=36,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const PLAYER_RADIUS=.24,RADIUS=300,HX=58,HZ=36,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const hash=(x,y)=>{const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)};
 function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
@@ -78,23 +78,40 @@ const R=rng(20260101);for(let i=0;i<324;i++)R();
 function tree(x,z,rng,minDist){if(CITY.terrainDistance(x,z)<3||Math.hypot(x,z)<10||pathDist(x,z)<5||nearHouse(x,z,11)||nearDecor(x,z))return false;if(fbm(x*.022+11,z*.022-4)<.46&&rng()>.08)return false;if(Math.hypot(H(x+1.5,z)-H(x-1.5,z),H(x,z+1.5)-H(x,z-1.5))>1.6)return false;if(trees.some(q=>(q[0]-x)**2+(q[1]-z)**2<minDist))return false;return true;}
 for(let t=0;t<5000&&trees.length<330;t++){const x=(R()-.5)*270,z=(R()-.5)*270;if(Math.hypot(x,z)>135||!tree(x,z,R,6))continue;trees.push([x,z,.8+R()*.9,R()*6.28,R()])}
 const rr=rng(60121);for(let i=0,n=0;i<14000&&n<650;i++){const x=(rr()-.5)*588,z=(rr()-.5)*588,r=Math.hypot(x,z);if(r<136||r>RADIUS-9||!tree(x,z,rr,9))continue;trees.push([x,z,.9+rr()*1.05,rr()*6.28,rr()]);n++}
-trees.forEach(t=>cir.push([t[0],t[1],.38*t[2]+.1,99]));
+trees.forEach(t=>cir.push([t[0],t[1],.36*t[2],3*t[2]]));
 for(let t=0;t<108;t++){const cx=(R()-.5)*560,cz=(R()-.5)*560;if(Math.hypot(cx,cz)>RADIUS-5||CITY.terrainDistance(cx,cz)<5||nearHouse(cx,cz,12)||nearDecor(cx,cz))continue;for(let j=0,n=1+(R()*3|0);j<n;j++){const x=cx+(R()-.5)*5,z=cz+(R()-.5)*5;if(pathDist(x,z)<2.4||CITY.terrainDistance(x,z)<3||nearDecor(x,z))continue;rocks.push([x,z,.6+R()*1.5,R()*6.28,R()])}}
-rocks.forEach(r=>cir.push([r[0],r[1],r[2]*.88,r[2]*.85]));
+rocks.forEach(r=>cir.push([r[0],r[1],r[2]*Math.min(.90+r[4]*.5,1.20-r[4]*.3)*.93,r[2]*(.65+r[4]*.4)]));
 for(const [x,z] of [[HX+3.6,HZ+3.2],[HX+4.5,HZ+2.7],[HX-3.8,HZ+3.4]])cir.push([x,z,.5,1]);
-box.push([HX-3.25,HZ-2.75,HX+3.25,HZ+2.75,6]);for(const [x,z,k]of landmarks)cir.push([x,z,1.35,k==='crystal'?3.5:4.2]);
-function rect(d,l,r,b,t,h){let pts=[[l,b],[l,t],[r,b],[r,t]].map(([x,z])=>[d.x+d.s*(x*(d.sx||1)*Math.cos(d.turn)+z*Math.sin(d.turn)),d.z+d.s*(-x*(d.sx||1)*Math.sin(d.turn)+z*Math.cos(d.turn))]);structureBoxes.push([Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1])),d.s*h])}
-for(const d of decor){if(d.gate){rect(d,-4,-1.35,-1.5,1.5,8);rect(d,1.35,4,-1.5,1.5,8)}else if(d.model.includes('Straight'))rect(d,-4,4,-1.42,1.42,7.4);else if(d.model.includes('Corner'))rect(d,-3.45,3.45,-3.45,3.45,14.5);else if(d.model.includes('Watchtower'))rect(d,-1.85,1.85,-1.85,1.85,9);else rect(d,-1.8,1.8,-1.9,1.9,9)}
+box.push([HX-3.25,HZ-2.75,HX+3.25,HZ+2.75,6]); // Legacy landmarks had no remaining visual representation.
+// OBB (local footprint + broad-phase AABB), measured at walking height in GLBs.
+function orientedBox(x,z,w,d,h,turn=0){
+ const c=Math.cos(turn),s=Math.sin(turn),hw=w/2,hd=d/2,rx=Math.abs(c)*hw+Math.abs(s)*hd,rz=Math.abs(s)*hw+Math.abs(c)*hd;
+ return [x-rx,z-rz,x+rx,z+rz,h,x,z,turn,hw,hd];
+}
+function rect(d,l,r,b,t,h){
+ const x=(l+r)/2*d.s*(d.sx||1),z=(b+t)/2*d.s,c=Math.cos(d.turn),s=Math.sin(d.turn);
+ structureBoxes.push(orientedBox(d.x+x*c+z*s,d.z-x*s+z*c,(r-l)*d.s*(d.sx||1),(t-b)*d.s,h*d.s,d.turn));
+}
+for(const d of decor){
+ if(d.gate){rect(d,-4,-1.35,-1.425,1.6,8);rect(d,1.35,4,-1.425,1.6,8);}
+ else if(d.model.includes('Straight'))rect(d,-4,4,-1.425,1.60,7.4);
+ // Rounded corners have a central turret and two wall attachment portions.
+ else if(d.model.includes('Corner')){rect(d,-2.30,2.30,-2.30,2.30,14.5);rect(d,2.30,4,-1.425,1.60,7.4);rect(d,-1.425,1.60,-4,-2.30,7.4);}
+ else if(d.model.includes('Watchtower'))rect(d,-1.69,1.69,-1.69,1.69,9);
+ else rect(d,-1.94,1.94,-2.084,2.084,9);
+}
 box.push(...structureBoxes);
 // Portal na praça, com vão de passagem e colunas sólidas.
 for(const {point:[x,z]} of PORTALS)for(const dx of [-1.94,1.94])cir.push([x+dx,z,.46,3.5]);
-for(const [x,z,r,h] of [...f2Props,...f2Landmarks,...upperProps])cir.push([x,z,r,h]);
+for(const [x,z,r,h] of f2Props)cir.push([x,z,r*.92,h]);
+for(const [x,z,r,h,kind] of f2Landmarks)cir.push([x,z,kind==='tree'?r*.43:r,h]);
+for(const [x,z,r,h,i,f] of upperProps)cir.push([x,z,f===3?r*.56:r*.83,h]);
 for(const o of [...upperHouses,...upperWalls,upperKeep,...refugeShelters])box.push([o.x-o.w/2,o.z-o.d/2,o.x+o.w/2,o.z+o.d/2,o.h||5.5]);
 for(const o of [...upperTowers,upperFountain,...refugeFires])cir.push([o.x,o.z,o.r,o.h]);
 // Só os dois corrimãos da ponte sul ainda existem na cena.
 // Removed legacy railings at the inn/forge: no visible object occupies them.
 box.push([-2.9,24.5,-2.55,30.5,.95],[2.55,24.5,2.9,30.5,.95]);
-function distanceBox(x,z,b){const dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return dx*dx+dz*dz}
+function distanceBox(x,z,b){if(b.length===10){const dx=x-b[5],dz=z-b[6],c=Math.cos(b[7]),s=Math.sin(b[7]),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.max(0,Math.abs(lx)-b[8])**2+Math.max(0,Math.abs(lz)-b[9])**2;}const dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return dx*dx+dz*dz}
 // Spatial grid: consistent collision queries without scanning the whole map.
 const CELL=16,grid=new Map();
 const cellKey=(x,z)=>x+','+z;
@@ -106,7 +123,7 @@ function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].e
  const lowX=Math.min(ax,bx)-r,hiX=Math.max(ax,bx)+r,lowZ=Math.min(az,bz)-r,hiZ=Math.max(az,bz)+r;
  const [cc,bb]=nearbyColliders(lowX,lowZ,hiX,hiZ);
  const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.15));
- for(let i=1;i<=n;i++){const x=lerp(ax,bx,i/n),z=lerp(az,bz,i/n);for(const c of cc){const dr=c[2]+r;if((x-c[0])**2+(z-c[1])**2<dr*dr&&(!opts.cameraY||opts.cameraY<H(c[0],c[1])+c[3]))return false}for(const b of bb)if(distanceBox(x,z,b)<r*r&&(!opts.cameraY||opts.cameraY<H(x,z)+b[4]))return false;}
+ for(let i=1;i<=n;i++){const x=lerp(ax,bx,i/n),z=lerp(az,bz,i/n);for(const c of cc){const dr=c[2]+r;if((x-c[0])**2+(z-c[1])**2<dr*dr&&(!opts.cameraY||opts.cameraY<H(c[0],c[1])+c[3]))return false}for(const b of bb)if((distanceBox(x,z,b)<r*r||r===0&&distanceBox(x,z,b)===0)&&(!opts.cameraY||opts.cameraY<H(x,z)+b[4]))return false;}
  return true}
 // Solo, rede e migração consultam a mesma geometria.
 // Match the client's short wall-sliding path, without accepting a teleport
@@ -119,9 +136,9 @@ function cameraDistance(ax,ay,az,dx,dy,dz,length,r=.20){
  for(let i=1;i<=n;i++){
   const t=i/n*length,x=ax+dx*t,y=ay+dy*t,z=az+dz*t,ground=walkHeight(x,z);
   let blocked=y<ground+.35;
-  if(!blocked)for(const b of city)if(distanceBox(x,z,b)<r*r&&y+r>CITY_BASE+(b[5]||0)&&y-r<CITY_BASE+b[4]){blocked=true;break;}
+  if(!blocked)for(const b of city)if((distanceBox(x,z,b)<r*r||r===0&&distanceBox(x,z,b)===0)&&y+r>CITY_BASE+(b[5]||0)&&y-r<CITY_BASE+b[4]){blocked=true;break;}
   if(!blocked)for(const c of cc)if((x-c[0])**2+(z-c[1])**2<(c[2]+r)**2&&y<ground+c[3]+r){blocked=true;break;}
-  if(!blocked)for(const b of bb)if(distanceBox(x,z,b)<r*r&&y<ground+b[4]+r){blocked=true;break;}
+  if(!blocked)for(const b of bb)if((distanceBox(x,z,b)<r*r||r===0&&distanceBox(x,z,b)===0)&&y<ground+b[4]+r){blocked=true;break;}
   if(blocked)return Math.max(.60,(i-1)/n*length-.10);
  }
  return length;
@@ -171,12 +188,13 @@ function populateLiving(protectedPoints=[]){
   if(dy>(building?1.15:.72))return false;
   const yaw=building?Math.round(turn/Math.PI)*Math.PI:turn;
   // Round objects/trees get a trunk or ground footprint, not an oversized crown.
-  const isTree=['pine','oak','silverTree','emberTree'].includes(kind),isBox=building||['rack','fence','cart','cartbarrels','bench','trough','peasantoutfit','rangeroutfit'].includes(kind);
-  const col=isBox?[x-w/2,z-d/2,x+w/2,z+d/2,h]:[x,z,isTree?.32*scale:kind==='streetlamp'?.25*scale:Math.min(w,d)*.5,h];
-  // Direction-dependent rectangular footprints stay axis-aligned to keep the
-  // visible piece and collision on the same coordinates.
-  const rot=isBox?Math.round(yaw/Math.PI)*Math.PI:yaw;
-  livingProps.push({kind,x,z,floor:f,w,h,d,turn:rot,solid:true});
+  const isTree=['pine','oak','silverTree','emberTree'].includes(kind);
+  const ratios={house1:[.94,.99],house3:[.94,.94],house6:[.94,.94],house9:[.97,.94],house12:[.96,.95],house17:[.95,.99],box:[.98,1],crate:[1,1],hay:[.94,.99],woodpile:[.96,.98],trough:[1,.72],chest:[.98,1],bench:[.84,.93],cart:[.95,.88],cartbarrels:[.95,.88],fence:[.83,.68],peasantoutfit:[.84,.80],rangeroutfit:[.84,.80],rack:[.99,.94],canopy:[.94,.94],ruin:[1,1],sign:[.44,.46],streetlamp:[.42,.42]};
+  const profile=ratios[kind],isBox=!!profile,rot=yaw;
+  const bw=w*(profile?.[0]||1),bd=d*(profile?.[1]||1);
+  const footRadius=isTree?Math.min(w,d)*(kind==='emberTree'?.12:.075):kind==='pot'?Math.min(w,d)*.41:kind==='bucket'?Math.min(w,d)*.39:kind==='basin'?Math.min(w,d)*.45:kind==='well'?Math.min(w,d)*.47:Math.min(w,d)*.49;
+  const col=isBox?orientedBox(x,z,bw,bd,h,rot):[x,z,footRadius,isTree?h*.74:h];
+  livingProps.push({kind,x,z,floor:f,w,h,d,baseW:bw,baseD:bd,turn:rot,solid:true});
   (isBox?box:cir).push(col);insertCollider(col,isBox);
   return true;
  }

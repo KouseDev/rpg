@@ -87,7 +87,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
  }
  const isHouse=p=>p.kind.startsWith('house');
  const supports=new WeakMap();
- function support(p){if(!supports.has(p)){const y=W.H(p.x,p.z);supports.set(p,isHouse(p)?W.buildingBase(p.x,p.z,p.w,p.d,p.turn):{top:y,height:0,bottom:y});}return supports.get(p);}
+ function support(p){if(!supports.has(p)){const y=W.H(p.x,p.z);supports.set(p,isHouse(p)?W.buildingBase(p.x,p.z,p.baseW||p.w,p.baseD||p.d,p.turn):{top:y,height:0,bottom:y});}return supports.get(p);}
  function rebuild(){
   for(const c of chunks.values()){c.group.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose()});world.remove(c.group);}chunks.clear();cols=[];parts=0;
   const cache=new Map();
@@ -101,7 +101,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
    if(!source){source=!moreAuthored.has(first.kind)&&templates[first.kind]?templates[first.kind]:generated(first.kind,first.floor);source.updateMatrixWorld(true);cache.set(key,source);}
    if(isHouse(first)){
     const foundation=new T.InstancedMesh(boxGeo,stone,placements.length);foundation.castShadow=foundation.receiveShadow=true;foundation.frustumCulled=false;
-    for(let i=0;i<placements.length;i++){const p=placements[i],base=support(p);foundation.setMatrixAt(i,placeMatrix.compose(pos.set(p.x,(base.top+base.bottom)/2,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set(p.w*.98,base.height+.08,p.d*.98)));}
+    for(let i=0;i<placements.length;i++){const p=placements[i],base=support(p);foundation.setMatrixAt(i,placeMatrix.compose(pos.set(p.x,(base.top+base.bottom)/2,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set((p.baseW||p.w)*.98,base.height+.08,(p.baseD||p.d)*.98)));}
     foundation.instanceMatrix.needsUpdate=true;c.group.add(foundation);if(PERF){const bounds=PERF.instanceBounds(T,foundation);c.bounds.push({mesh:foundation,bounds});c.box.union(bounds);PERF.pruneHidden(foundation);}
    }
    // Combine duplicate prototype meshes that share one geometry/material, e.g. tree foliage.
@@ -143,7 +143,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   for(const p of W.livingProps){if(p.floor!==floor)continue;
    if(!cache.has(p.kind))cache.set(p.kind,cheapPrototype(p.kind,floor));
    const base=support(p),o=cache.get(p.kind).clone(true);o.position.set(p.x,base.top-.04,p.z);
-   if(isHouse(p))box(root,stone,p.x,(base.top+base.bottom)/2,p.z,p.w*.98,base.height+.08,p.d*.98,p.turn);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
+   if(isHouse(p))box(root,stone,p.x,(base.top+base.bottom)/2,p.z,(p.baseW||p.w)*.98,base.height+.08,(p.baseD||p.d)*.98,p.turn);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
   }
   const batch=PERF.bakeStatic(T,root,28);batch.name='Lightweight scenery '+floor;world.add(batch);cheapFloors.set(floor,batch);return batch;
  }

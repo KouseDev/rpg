@@ -39,7 +39,7 @@ function serverHooks(){
 }
 test('servidor real: dois jogadores, golpe letal encostado em obstáculo e spam durante cadáver',()=>{
  const {hitE,ai,award,close}=serverHooks();try{
-  const e=monster(),msgs=[],p={id:1,x:e.px,z:e.z,dead:false,hp:100,rpg:RPG.profile(),atk:{yaw:-Math.PI/2,hit:new Set()},ws:{readyState:1,send:s=>msgs.push(JSON.parse(s))}},q={...p,id:2,rpg:RPG.profile(),atk:{yaw:-Math.PI/2,hit:new Set()}},w={code:'teste',unlocked:1,players:new Map([[1,p],[2,q]]),ens:[e]};
+  const e=monster(),msgs=[],p={id:1,x:e.px,z:e.z,dead:false,hp:100,rpg:RPG.profile(),atk:{yaw:-Math.PI/2,hit:new Set()},ws:{readyState:1,send:s=>msgs.push(JSON.parse(s))}},q={...p,id:2,x:p.x+4,rpg:RPG.profile(),atk:{yaw:Math.PI/2,hit:new Set()}},w={code:'teste',unlocked:1,players:new Map([[1,p],[2,q]]),ens:[e]};
   e.hp=1;e.contributors.add(2);hitE(w,p,{d:34,rg:2.5,p:35,hv:true});assert.equal(e.state,'dead');
   assert.equal(p.rpg.gold,def.gold);assert.equal(q.rpg.gold,def.gold);
   for(let i=0;i<150;i++){ai(w,e,1/30,0);p.atk.hit.clear();q.atk.hit.clear();hitE(w,p,{d:34,rg:2.5,p:35,hv:true});hitE(w,q,{d:34,rg:2.5,p:35,hv:true});award(w,e,p);}

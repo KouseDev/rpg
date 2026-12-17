@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.7.8', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.7.9', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -113,7 +113,7 @@
  function attackDamage(p,d,random=Math.random){const crit=random()<(d.crit??.12);return {crit,dmg:Math.max(1,Math.round((d.d+(d.power??stats(p).power))*(crit?1.8:1)*(.9+random()*.2)))}}
  const guardFactor=p=>ITEMS[p.equipment.weapon]?.shield?.74:STYLES[styleOf(p)].guard;
  const dodgeCost=p=>STYLES[styleOf(p)].dodge;
- const APPEARANCE={skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta'],style:['Curto','Lateral','Comprido','Viajante 3D (modelo texturizado)']};
+ const APPEARANCE={skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta','Âmbar','Marfim','Petróleo'],style:['Curto','Lateral','Comprido','Viajante 3D (modelo texturizado)']};
  function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
  const MONSTERS={
   boar:{name:'Javali selvagem',level:1,hp:60,posture:40,r:.60,damage:18,speed:4.6,charge:10,aggro:13,range:6.8,windup:.75,active:.65,recover:1.1,respawn:18,xp:26,gold:8,loot:[['meat',1],['potion',.35],['iron',.16],['leather',.20]]},
@@ -157,6 +157,57 @@
   crystalKnight:[['heavyMoon',.14]],solarBoss:[['dawnBow',.33],['dawnDaggers',.33],['royalShield',.30]],
   emberWraith:[['duskBow',.16],['duskDaggers',.16],['heavyDusk',.16]]
  })){MONSTERS[type].loot=[...MONSTERS[type].loot,...items];}
+ // Combat curve: reference damage includes a reasonable weapon of the tier,
+ // not the rarest drop. Regular creatures need ~4–6 normal strikes, tanks
+ // ~7–8, bosses ~20–30. Rewards scale with the actual next-level requirement.
+ const levelXP=level=>Math.round(70+(level-1)*45+Math.pow(level-1,1.55)*18);
+ for(const [id,m] of Object.entries(MONSTERS)){
+  const tier=Math.max(...Object.values(ITEMS).filter(i=>i.slot==='weapon'&&i.level<=m.level).map(i=>i.power||0));
+  const power=12+2*(m.level-1)+tier*.75,heroHp=100+12*(m.level-1),family=m.family||id;
+  const tank=/(golem|guardian|warden|Sentinel|Knight|Guard)/i.test(id+' '+family),agile=/wolf|stalker|hound/i.test(id+' '+family);
+  const strikes=m.boss?20+(m.level-18)*.30:tank?7.2:agile?4.7:4.3;
+  m.hp=Math.max(45,Math.round(power*strikes/5)*5);
+  m.damage=Math.max(10,Math.round(heroHp*(m.boss?.215:tank?.168:agile?.146:.135)));
+  m.posture=Math.max(24,Math.round(m.hp*(m.boss?.15:.28)));
+  m.xp=m.boss?Math.round(levelXP(m.level)*.92):Math.max(id==='boar'?26:30,Math.round(levelXP(m.level)*(.30-m.level*.002)));
+ }
+ // Damage mitigation is proportional, so armor remains useful without
+ // making endgame monsters hit for 1. No creature changes an existing save.
+ function damageTaken(p,raw){
+  const armor=stats(p).armor,mitigation=Math.min(.62,armor/(armor+65+p.level*1.8));
+  return Math.max(1,Math.round(raw*(1-mitigation)));
+ }
+ // Friendly fire is possible outside refuges, but no one-shotting beginners.
+ function pvpDamage(attacker,defender,raw){
+  const gap=Math.max(0,attacker.level-defender.level),scale=Math.max(.30,1-gap*.018);
+  return Math.max(1,Math.min(Math.round(stats(defender).maxHp*.22),damageTaken(defender,raw*.64*scale)));
+ }
+ function pvpTargets(attacker,players,d,hit=new Set()){
+  const result=[];
+  if(attacker.dead||WORLD.safe(attacker.x,attacker.z))return result;
+  for(const p of players){
+   if(p.id===attacker.id||p.dead||p.hp<=0||hit.has(p.id)||WORLD.safe(p.x,p.z)||WORLD.floor(p.x,p.z)!==WORLD.floor(attacker.x,attacker.z))continue;
+   // Use the authoritative heights, with a small tolerance for latencies.
+   if(Math.abs((p.y??WORLD.walkHeight(p.x,p.z))-(attacker.y??WORLD.walkHeight(attacker.x,attacker.z)))>(d.style==='archer'?2.4:1.55))continue;
+   const dx=p.x-attacker.x,dz=p.z-attacker.z,dist=Math.hypot(dx,dz)||.01,fx=Math.sin(attacker.atk.yaw),fz=Math.cos(attacker.atk.yaw),forward=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
+   if(dist>d.rg+.43||!(d.style==='archer'?forward>=0&&side<=.42+forward*.07:forward/dist>=(d.arc??.3)||dist<.55)||!WORLD.clearSegment(attacker.x,attacker.z,p.x,p.z,.12))continue;
+   result.push({p,dist});
+  }
+  return result.sort((a,b)=>a.dist-b.dist||a.p.id-b.p.id);
+ }
+ // Shared vertical motion, one ground jump and one air jump per landing.
+ const JUMP=Object.freeze({first:7.6,second:6.65,gravity:22,max:2,minAir:.09});
+ function jumpState(){return {height:0,vy:0,count:0,air:0};}
+ function jumpStart(j){
+  if(j.count>=JUMP.max||(j.count>0&&j.air<JUMP.minAir))return false;
+  j.vy=j.count===0?JUMP.first:JUMP.second;j.count++;j.air=0;return true;
+ }
+ function jumpStep(j,dt){
+  if(!j.count)return j;
+  j.air+=dt;j.vy-=JUMP.gravity*dt;j.height+=j.vy*dt;
+  if(j.height<=0&&j.vy<0){j.height=0;j.vy=0;j.count=0;j.air=0;}
+  return j;
+ }
  const BOSS_UNLOCK={warden:2,luminaBoss:3,solarBoss:4};
  const unlockValue=v=>Number.isInteger(v)?Math.max(1,Math.min(4,v)):1;
  function tempo(type,hp){const d=MONSTERS[type];return d.boss&&hp<=d.hp*.5?{...d,charge:d.charge*1.33,windup:d.windup*.66,damage:d.damage+Math.round(d.damage*.17),recover:d.recover*.71}:d;}
@@ -309,7 +360,7 @@
  const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const int=(v,min,max,def)=>Number.isSafeInteger(v)?Math.min(max,Math.max(min,v)):def;
- const required=level=>Math.round(70+(level-1)*45+Math.pow(level-1,1.55)*18);
+ const required=levelXP;
  function profile(raw){
   const r=raw&&typeof raw==='object'?raw:{}, inv={training:1,cloth:1};
   if(r.inventory&&typeof r.inventory==='object') for(const id of Object.keys(ITEMS)){
@@ -373,7 +424,7 @@
  }
  function reward(p,type,random=Math.random){
   if(!own(MONSTERS,type))return null;
-  const m=MONSTERS[type], xp=m.xp, gold=m.gold, drops=[],levels=gain(p,xp,gold),completed=[];
+  const m=MONSTERS[type], xp=Math.max(1,Math.round(m.xp*Math.max(.20,1-Math.max(0,p.level-m.level-6)*.055))), gold=m.gold, drops=[],levels=gain(p,xp,gold),completed=[];
   p.kills=Math.min(99999999,p.kills+1);
   for(const id of Object.keys(QUESTS)){const q=p.quests[id],def=QUESTS[id];if(q?.state==='active'&&def.kind==='hunt'&&def.type===type){q.count=Math.min(def.target,q.count+1);if(q.count===def.target){q.state='ready';completed.push(def.name);}}}
   for(const [id,chance] of m.loot) if(random()<chance){if(ITEMS[id].slot&&p.inventory[id])continue;if((p.inventory[id]||0)>=999)continue;p.inventory[id]=(p.inventory[id]||0)+1;drops.push(id);}
@@ -502,5 +553,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
+ return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

@@ -150,3 +150,5 @@ body[data-screen=menu] #menu,body[data-screen=inventory] #rpgpanel,body[data-scr
 .owner-equipment{grid-column:1/-1}.owner-equipment select{width:100%}
 .owner-lock{background:#263b46;color:#e8d8bb;margin-top:12px}
 @media(max-width:560px){.owner-grid{grid-template-columns:1fr}.owner-summary{grid-template-columns:1fr 1fr}.owner-summary>div:first-child{grid-column:1/-1}}
+
+#ownerTarget{width:100%;margin:8px 0 14px;font:inherit;color:var(--text);background:#11252e;border:1px solid var(--line);border-radius:8px;padding:10px}

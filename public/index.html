@@ -50,19 +50,19 @@
 </details>
 <div id="net" style="min-height:1.4em;font-size:12.5px"></div>
 <button id="continueGame" hidden>Continuar aventura</button><button id="play">Entrar no mundo online</button><button id="soloPlay">Jogar solo (save separado)</button><button id="leaveWorld" class="secondary" hidden>Sair do mundo (manter servidor)</button><button id="ownerOpen" class="secondary" hidden>Painel do mestre de jogo</button><button id="exitGame">Salvar e sair</button>
-<details><summary>Controles do jogo</summary><small>WASD mover · Shift correr · Espaço pular · mouse ou J atacar (arco: segure e solte) · R golpe pesado (arco: segure e solte) · botão direito ou L defender · Q esquivar · E interagir · I inventário · B bestiário · M mapa · U diário · H poção · Enter chat · Esc menu.</small></details>
+<details><summary>Controles do jogo</summary><small>WASD mover · Shift correr · Espaço ×2 pulo duplo · mouse ou J atacar (arco: segure e solte) · R golpe pesado (arco: segure e solte) · botão direito ou L defender · Q esquivar · E interagir · I inventário · B bestiário · M mapa · U diário · H poção · Enter chat · Esc menu.</small></details>
 </div></div></div>
 <div id="ownerPanel" class="screen" role="dialog" aria-label="Painel do mestre de jogo" inert>
 <section class="card owner-card"><header><div><small>ACESSO PRIVADO</small><h2>Mestre de jogo</h2></div><button id="ownerClose">Voltar ao menu</button></header>
 <p id="ownerStatus" role="status" aria-live="polite">Acesso exclusivo do proprietário.</p>
 <div class="panel-scroll" id="ownerScroll">
 <form id="ownerAuthForm" class="owner-auth"><label for="ownerKey">Chave de administração</label><input id="ownerKey" type="password" maxlength="256" autocomplete="off" spellcheck="false" placeholder="Chave privada do servidor" required><button type="submit" id="ownerLogin">Desbloquear painel</button><small>Use a chave configurada no Render. Nunca compartilhe com outros jogadores.</small></form>
-<div id="ownerControls" hidden><div class="owner-summary"><div><small>Personagem</small><strong id="ownerCharacter"></strong></div><div><small>Nível</small><strong id="ownerLevelNow"></strong></div><div><small>Ouro</small><strong id="ownerGoldNow"></strong></div></div>
+<div id="ownerControls" hidden><label for="ownerTarget">Jogador conectado neste mundo</label><select id="ownerTarget" aria-label="Jogador conectado"></select><div class="owner-summary"><div><small>Personagem</small><strong id="ownerCharacter"></strong></div><div><small>Nível</small><strong id="ownerLevelNow"></strong></div><div><small>Ouro</small><strong id="ownerGoldNow"></strong></div></div>
 <div class="owner-grid">
-<section class="owner-section"><h3>Ouro</h3><p>Adicione moedas à sua própria conta.</p><label>Quantidade <input id="ownerGold" type="number" min="1" max="99999999" step="1" value="1000"></label><button id="ownerGoldAdd">Adicionar ouro</button></section>
+<section class="owner-section"><h3>Ouro</h3><p>Adicione moedas ao jogador selecionado.</p><label>Quantidade <input id="ownerGold" type="number" min="1" max="99999999" step="1" value="1000"></label><button id="ownerGoldAdd">Adicionar ouro</button></section>
 <section class="owner-section"><h3>Progressão</h3><p>Alterar o nível reinicia o XP do nível atual.</p><label>Nível (1–50) <input id="ownerLevel" type="number" min="1" max="50" step="1" value="50"></label><button id="ownerLevelSet">Definir nível</button></section>
 <section class="owner-section owner-equipment"><h3>Equipamentos</h3><label for="ownerItem">Arma ou armadura</label><select id="ownerItem"></select><label><span>Equipar imediatamente (se tiver nível)</span><input type="checkbox" id="ownerEquip" checked></label><button id="ownerGrant">Adicionar equipamento</button></section>
-</div><small>As alterações são salvas no servidor, afetam apenas seu personagem e só podem ser feitas em uma zona segura. Chefes e conquistas continuam com as regras normais.</small><button class="owner-lock" id="ownerLock">Bloquear painel</button></div>
+</div><small>As alterações são salvas no servidor, afetam apenas o jogador selecionado e só podem ser feitas em uma zona segura. Chefes e conquistas continuam com as regras normais.</small><button class="owner-lock" id="ownerLock">Bloquear painel</button></div>
 </div></section></div>
 <div id="npcpanel" class="screen" role="dialog" aria-label="Interagir com NPC" inert><section class="card" aria-label="Interagir com NPC"><header><div><span id="npcRole"></span><h2 id="npcName"></h2></div><button id="npcClose">Voltar [E]</button></header><p id="npcDialogue"></p><div id="npcBalance"></div><nav id="npcTabs" class="tabs" aria-label="Serviços"></nav><div id="npcContent" class="panel-scroll"></div></section></div>
 <div id="rpgpanel" class="screen" role="dialog" aria-label="Personagem e inventário" inert><section class="card" aria-label="Inventário do personagem"><header><h2>Personagem e inventário</h2><button id="rpgclose">Voltar [I]</button></header>
@@ -237,6 +237,10 @@ ball(torso,.071,beltM,-.204,-.004,-.036,.56,1.12,.82);detail(torso,.08,.024,.065
 const mantle=G(torso);mantle.name='avatarMantle';const mantleGeo=new T.BufferGeometry(),mpo=[],mix=[];
 for(let i=0;i<=8;i++)for(let j=0;j<=12;j++){const v=i/8,u=j/12,x=(u-.5)*(.39+.14*v),y=.435-v*.42,z=-.104-.052*v-.028*Math.sin(u*Math.PI)-.017*Math.cos(u*8*Math.PI)*v;mpo.push(x,y,z);if(i&&j){const k=i*13+j;mix.push(k-14,k-13,k-1,k-13,k,k-1)}}
 mantleGeo.setAttribute('position',new T.Float32BufferAttribute(mpo,3));mantleGeo.setIndex(mix);mantleGeo.computeVertexNormals();const mantleMat=tunic.clone();mantleMat.side=T.DoubleSide;mantleMat.map=null;const mantleMesh=new T.Mesh(mantleGeo,mantleMat);mantle.add(mantleMesh);
+const travelTrim=G(torso);travelTrim.name='avatarTravelTrim';travelTrim.visible=false;
+const accentM=lm(0xb9a178),leatherTrim=lm(0x493b32);
+for(const sign of [-1,1]){const a=ball(travelTrim,.073,accentM,sign*.207,.423,.002,1.21,.60,.99);a.rotation.z=-sign*.28;ball(travelTrim,.019,leatherTrim,sign*.185,.404,.066,1,.7,.9);}
+const clasp=ball(travelTrim,.029,accentM,-.102,.425,.146,1,.9,.38);clasp.rotation.z=.3;
 const armorGroup=G(torso);armorGroup.name='avatarArmor';
 form(armorGroup,[[.174,.09],[.177,.17],[.197,.34],[.205,.4],[.172,.45],[.112,.47]],steel,.76);
 detail(armorGroup,.06,.15,.025,0,.31,.157,blue);
@@ -282,8 +286,13 @@ function arm(s){const sh=B(torso,s*.212,.425,0),el=B(sh,0,-.29,0),hd=G(el,0,-.25
   const th=ball(fist,.018,skin,-.015,.045,-.013,1.25,.85,.8);th.rotation.z=-.42;
   ball(fist,.015,skin,.007,.041,-.024,1.24,.78,.85);
  }else{
-  ball(hd,.046,skin,0,-.027,0,.80,1.16,.76);ball(hd,.019,skin,-s*.033,-.007,.012,.76,1.3,.86);
-  for(let i=0;i<3;i++){const digit=ball(hd,.012,skin,s*.014-(i-1)*.013,-.046,.020,.82,1.4,1.15);digit.rotation.x=-.5;}
+  const open=G(hd);open.name='leftOpenHand';ball(open,.046,skin,0,-.027,0,.80,1.16,.76);ball(open,.019,skin,-s*.033,-.007,.012,.76,1.3,.86);
+  for(let i=0;i<3;i++){const digit=ball(open,.012,skin,s*.014-(i-1)*.013,-.046,.020,.82,1.4,1.15);digit.rotation.x=-.5;}
+  const closed=G(hd);closed.name='leftClosedHand';closed.visible=false;
+  ball(closed,.046,skin,.014,-.024,0,.66,.94,.89);
+  const fist=G(closed,-WEAP.SOCKET.position[0],WEAP.SOCKET.position[1],WEAP.SOCKET.position[2]);fist.rotation.x=WEAP.SOCKET.angle;
+  for(let i=0;i<4;i++){const y=-.033+i*.022,r=i===0?.0105:.0125;ball(fist,r,skin,.025,y,.018,1.22,.79,1.16);ball(fist,r,skin,.001,y,.031,1.5,.79,.87);ball(fist,r,skin,-.024,y,.017,1.12,.79,1.4);ball(fist,r*.92,skin,-.024,y,-.005,.94,.8,1.1);}
+  const thumb=ball(fist,.018,skin,.015,.045,-.013,1.25,.85,.8);thumb.rotation.z=.42;ball(fist,.015,skin,-.007,.041,-.024,1.24,.78,.85);
  }
  return{sh,el,hd}}
 function leg(s){const th=B(hips,s*.10,-.018,0),kn=B(th,0,-.43,0),ft=G(kn,0,-.43,0);
@@ -321,7 +330,7 @@ for(const [s,l] of [['L',lL],['R',lR]])skinnedLimb(l.th,l.kn,legProfile,.43,.105
  
 {const sw=G(aL.hd,-WEAP.SOCKET.position[0],WEAP.SOCKET.position[1],WEAP.SOCKET.position[2]);sw.name='avatarOffhand';sw.rotation.x=WEAP.SOCKET.angle;}
 
-const palette={skin:[0xe4b38c,0xc58c60,0x9b6647,0x69452f],hair:[0x53382c,0x23262c,0xd4b770,0xbcc4d0,0xa34b30,0x456d9c],cloth:[0x416389,0x416b56,0x824252,0x5b646a,0x6b527d],armor:{leather:0x876646,hide:0x667778,stone:0x9a91bb,luminaArmor:0x65bfc0,rangerArmor:0x466d52,amberArmor:0xd5a254,moonArmor:0x7788ba,solarArmor:0xdcb774,royalArmor:0xb18a43,emberArmor:0x563b53,vesperArmor:0x6a598f},blade:{training:0x7fd0ff,iron:0xb4ead0,fang:0x60a9ff,eclipse:0xce8eff,luminaBlade:0x8ce6f1,bronze:0xcc9c69,frostBlade:0x9ed9ff,moonBlade:0xbea6ff,solarBlade:0xffd277,royalBlade:0xffca77,emberBlade:0xfe8050,vesperBlade:0xb39bff}};
+const palette={skin:[0xe4b38c,0xc58c60,0x9b6647,0x69452f],hair:[0x53382c,0x23262c,0xd4b770,0xbcc4d0,0xa34b30,0x456d9c],cloth:[0x416389,0x416b56,0x824252,0x5b646a,0x6b527d,0x93662e,0xc5bb9e,0x273e42],armor:{leather:0x876646,hide:0x667778,stone:0x9a91bb,luminaArmor:0x65bfc0,rangerArmor:0x466d52,amberArmor:0xd5a254,moonArmor:0x7788ba,solarArmor:0xdcb774,royalArmor:0xb18a43,emberArmor:0x563b53,vesperArmor:0x6a598f},blade:{training:0x7fd0ff,iron:0xb4ead0,fang:0x60a9ff,eclipse:0xce8eff,luminaBlade:0x8ce6f1,bronze:0xcc9c69,frostBlade:0x9ed9ff,moonBlade:0xbea6ff,solarBlade:0xffd277,royalBlade:0xffca77,emberBlade:0xfe8050,vesperBlade:0xb39bff}};
 function applyLook(g,raw,armor='cloth',weapon='training'){const a=RPG.appearance(raw);const sig=JSON.stringify([a,armor,weapon]);if(g.userData.look===sig)return;g.userData.look=sig;g.userData.profileLook=a;
  g.traverse(o=>{if(o.isMesh)for(const m of (Array.isArray(o.material)?o.material:[o.material])){const k=m?.userData?.avatarPart;if(k==='skin'||k==='hair'||k==='cloth')m.color.setHex(palette[k][a[k]]).convertSRGBToLinear();if(k==='armor')m.color.setHex(palette.armor[armor]||0xaab4c4).convertSRGBToLinear();if(k==='blade'||k==='glow')m.color.setHex(palette.blade[weapon]||palette.blade.training);}});
  for(let i=0;i<3;i++)g.getObjectByName('avatarHair'+i).visible=i===(a.style===3?0:a.style);g.getObjectByName('avatarArmor').visible=armor!=='cloth';weaponLook(g,weapon);styleAdventurer(g,a);
@@ -374,10 +383,10 @@ function prepareAdventurer(asset){
  return {geometry,names,material:src.material};
 }
 function baseMeshVisibility(g,visible){
- g.traverse(o=>{if(!o.isMesh||o.name===skinLayerName)return;let a=o;while(a&&a!==g){if(['avatarWeapon','avatarOffhand',skinLayerName].includes(a.name))return;a=a.parent;}if(o.userData.nativeVisible===undefined)o.userData.nativeVisible=o.visible;o.visible=visible?o.userData.nativeVisible:false;});
+ g.traverse(o=>{if(!o.isMesh||o.name===skinLayerName)return;let a=o;while(a&&a!==g){if(['avatarWeapon','avatarOffhand','avatarTravelTrim',skinLayerName].includes(a.name))return;a=a.parent;}if(o.userData.nativeVisible===undefined)o.userData.nativeVisible=o.visible;o.visible=visible?o.userData.nativeVisible:false;});
 }
 function styleAdventurer(g,look){
- const wants=look.style===3;
+ const wants=look.style===3,trim=g.getObjectByName('avatarTravelTrim');if(trim)trim.visible=wants&&!!adventurerTemplate;
  if(!wants){const had=heroSkins.get(g);if(had){had.mesh.visible=false;baseMeshVisibility(g,true);}return;}
  if(!adventurerTemplate){if(!adventurerPending){adventurerPending=true;getAsset('adventurer').then(asset=>{if(!asset)return;adventurerTemplate=prepareAdventurer(asset);assetState.adventurer=!!adventurerTemplate;
    if(!adventurerTemplate)return;for(const hero of [model,...Object.values(npcActors).map(n=>n.hero),...NET.rem.values()].map(v=>v?.g||v).filter(Boolean)){const raw=hero.userData.profileLook;if(raw)styleAdventurer(hero,raw);}if(previewHero?.userData.profileLook)styleAdventurer(previewHero,previewHero.userData.profileLook);
@@ -385,13 +394,13 @@ function styleAdventurer(g,look){
  let obj=heroSkins.get(g);
  if(!obj){
   const t=adventurerTemplate,bones=t.names.map(n=>g.getObjectByName('motion_'+n));if(bones.some(b=>!b))return;
-  const geometry=t.geometry.clone(),material=t.material.clone();material.skinning=true;material.roughness=.82;material.vertexColors=true;
+  const geometry=t.geometry.clone(),material=t.material.clone();material.skinning=true;material.roughness=.68;material.metalness=.035;material.vertexColors=true;if(material.map)material.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const mesh=new T.SkinnedMesh(geometry,material);mesh.name=skinLayerName;mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;g.add(mesh);mesh.bind(new T.Skeleton(bones,t.names.map(n=>nativeBind[n].clone().invert())),new T.Matrix4());obj={mesh};heroSkins.set(g,obj);
  }
- const geom=obj.mesh.geometry,mask=geom.attributes.clothMask,clr=geom.attributes.color||new T.BufferAttribute(new Float32Array(mask.count*3),3),tint=[0xffffff,0xc2e2ad,0xeab3c4,0xd1d9de,0xdcc3f2][look.cloth]||0xffffff,color=new T.Color(tint);
+ const geom=obj.mesh.geometry,mask=geom.attributes.clothMask,clr=geom.attributes.color||new T.BufferAttribute(new Float32Array(mask.count*3),3),tint=[0xffffff,0xc2e2ad,0xeab3c4,0xd1d9de,0xdcc3f2,0xffd494,0xfff4d6,0x86b7bc][look.cloth]||0xffffff,color=new T.Color(tint);
  const sk=new T.Color([0xffffff,0xe1c5a0,0xbc8d71,0x916d5b][look.skin]||0xffffff),ha=new T.Color([0xffffff,0x6b6870,0xffe59e,0xdce8f2,0xfc9a79,0x9fbde2][look.hair]||0xffffff);
  for(let i=0;i<mask.count;i++){const w=mask.getX(i)*.78,s=mask.getY(i),h=mask.getZ(i);clr.setXYZ(i,(1+(color.r-1)*w)*(1+(sk.r-1)*s)*(1+(ha.r-1)*h),(1+(color.g-1)*w)*(1+(sk.g-1)*s)*(1+(ha.g-1)*h),(1+(color.b-1)*w)*(1+(sk.b-1)*s)*(1+(ha.b-1)*h));}
- geom.setAttribute('color',clr);clr.needsUpdate=true;baseMeshVisibility(g,false);obj.mesh.visible=true;
+ geom.setAttribute('color',clr);clr.needsUpdate=true;baseMeshVisibility(g,false);obj.mesh.visible=true;if(trim)trim.visible=true;
 }
 const rot={};J.forEach(j=>rot[j[2]]=0);let hyv=0,phase=0,tAnim=0;
 
@@ -678,6 +687,7 @@ function weaponLook(g,weapon){
  else WEAP.equip(holder,weapon,weaponTemplates);
  off.visible=holder.visible;holder.rotation.set(WEAP.SOCKET.angle,0,0);off.rotation.set(style==='archer'?0:style==='knight'&&item.shield?0:WEAP.SOCKET.angle,0,0);
  g.userData.combatStyle=style;g.userData.hasShield=!!item.shield;
+ const close=holder.visible&&['dual','assassin','great'].includes(style),fist=g.getObjectByName('leftClosedHand'),open=g.getObjectByName('leftOpenHand');if(fist)fist.visible=close;if(open)open.visible=!close;
 }
 
 // Outros objetos do rack são apenas decoração, nunca equipados pelo jogador.
@@ -686,7 +696,7 @@ function weaponTemplate(mesh){const calibrated=WEAP.makeTemplate(mesh);if(calibr
  m.quaternion.setFromAxisAngle(new T.Vector3(0,0,1),-Math.PI/2);p.add(m);const b=new T.Box3().setFromObject(p),size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const scale=.99/Math.max(size.y,size.x,size.z,.001);m.scale.setScalar(scale);m.position.set(-c.x*scale,-b.min.y*scale-.13,-c.z*scale);m.castShadow=true;p.name=mesh.name;return p;}
 function medievalWeapon(mesh){const calibrated=WEAP.makeTemplate(mesh);if(calibrated)return calibrated;
  const p=new T.Group(),m=mesh.clone(true);m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(.88);p.add(m);p.name=mesh.name;p.traverse(o=>{if(o.isMesh)o.castShadow=true});return p}
-const decorFallback=new T.Group();scene.add(decorFallback);for(const b of W.structureBoxes){vbox(decorFallback,b[2]-b[0],b[4],b[3]-b[1],(b[0]+b[2])/2,H((b[0]+b[2])/2,(b[1]+b[3])/2)+b[4]/2,(b[1]+b[3])/2,lm(0x8e8877,{map:tStone}));}
+const decorFallback=new T.Group();scene.add(decorFallback);for(const b of W.structureBoxes){const x=b[5],z=b[6],o=vbox(decorFallback,b[8]*2,b[4],b[9]*2,x,H(x,z)+b[4]/2,z,lm(0x8e8877,{map:tStone}));o.rotation.y=b[7];}
 let rack;
 function refreshWeapons(){weaponLook(model,progress.equipment.weapon);for(const r of NET.rem.values())weaponLook(r.g,r.g.getObjectByName('avatarWeapon').userData.weapon||'training');const smith=RPG.NPCS.smith;if(rack)rack.parent?.remove(rack);rack=G(aetheriaStatic,smith.x+1.85,H(smith.x+1.85,smith.z),smith.z+1.05);vbox(rack,3.2,.12,.9,0,.67,0,villageWood);
  for(const [i,n] of Object.keys(weaponTemplates).filter(n=>!n.includes('Crossbow')).slice(0,12).entries()){const w=weaponTemplates[n].clone(true);w.position.set((i%6-2.5)*.5,.79,(Math.floor(i/6)-.5)*.4);w.rotation.set(Math.PI*.15,0,-.16);w.scale.setScalar(.68);rack.add(w);} }
@@ -713,7 +723,7 @@ for(const o of [...scene.children])if(o!==aetheriaStatic&&o!==sun&&o!==sun.targe
 const living=AetherionLiving.create(T,scene,W,RPG,getAsset,pathMaterial,PERF);const cheapUpper=new Map();
 for(const g of [aetheriaStatic,luminaGroup,...Object.values(upperGroups)])PERF.freezeStatic(g);scene.matrixAutoUpdate=false;scene.updateMatrixWorld(true);
 for(const g of [aetheriaStatic,cityRoot,luminaGroup,...Object.values(upperGroups),...Object.values(npcGroups),...portals.map(p=>p.g)])PERF.pruneHidden(g);
-const K={},P={x:SPAWN[0],y:walkHeight(SPAWN[0],SPAWN[1]),z:SPAWN[1],vx:0,vz:0,vy:0,gr:true,coy:0,buf:0,yaw:0,land:0,spd:0};
+const K={},P={x:SPAWN[0],y:walkHeight(SPAWN[0],SPAWN[1]),z:SPAWN[1],vx:0,vz:0,vy:0,gr:true,coy:0,buf:0,yaw:0,land:0,spd:0,jump:RPG.jumpState()};
 const cam={yaw:0,pitch:.28,d:5.6,dd:5.6,cd:5.6,t:new T.Vector3(P.x,P.y+1.45,P.z)};
 const cfg={sens:1,inv:false};let paused=true,hadLock=false,drag=false,inventoryOpen=false,npcOpen=null,isSolo=false,hasStarted=false,expeditionOpen=false;
 const clearKeys=()=>{for(const k in K)K[k]=false;C.mr=false;if(C.state==='draw')cancelDraw();};
@@ -811,21 +821,22 @@ function tryMove(dx,dz){const nx=P.x+dx,nz=P.z+dz,h2=H(nx,nz),h1=H(P.x,P.z);
  if(!W.clearSegment(P.x,P.z,nx,nz,W.PLAYER_RADIUS)||h2-h1>Math.hypot(dx,dz)*1.4+.022&&h2>P.y+.07)return false;P.x=nx;P.z=nz;return true}
 function pushPlayer(dx,dz){if(!tryMove(dx,dz)){tryMove(dx,0);tryMove(0,dz)}}
 function step(dt){
- if(time-(P.lastCollisionCheck??-10)>.5){P.lastCollisionCheck=time;if(!W.free(P.x,P.z)){const [x,z]=W.recover(P.x,P.z);if(x!==P.x||z!==P.z){P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=0;}}}
+ if(time-(P.lastCollisionCheck??-10)>.5){P.lastCollisionCheck=time;if(!W.free(P.x,P.z)){const [x,z]=W.recover(P.x,P.z);if(x!==P.x||z!==P.z){P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=0;P.jump=RPG.jumpState();}}}
  const ix=(K.KeyD?1:0)-(K.KeyA?1:0),iz=(K.KeyW?1:0)-(K.KeyS?1:0),fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw);
  let mx=fx*iz-fz*ix,mz=fz*iz+fx*ix;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
  const tv=((K.ShiftLeft||K.ShiftRight)?6:3)*C.mv;let dx=mx*tv-P.vx,dz=mz*tv-P.vz;
  const dl=Math.hypot(dx,dz),ma=(ml>.01?(P.gr?32:9):(P.gr?42:1.5))*dt;if(dl>ma){dx*=ma/dl;dz*=ma/dl}
  P.vx+=dx;P.vz+=dz;combatStep(dt);if(C.state==='dodge'){P.vx=C.dx*9;P.vz=C.dz*9}
  P.buf-=dt;P.coy=P.gr?.1:P.coy-dt;P.land=Math.max(0,P.land-dt);
- if(P.buf>0&&P.coy>0){P.vy=7.6;P.gr=false;P.coy=0;P.buf=0}
- if(!P.gr)P.vy-=22*dt;
+ if(P.buf>0&&C.state!=='dead'){
+  if(RPG.jumpStart(P.jump)){P.buf=0;P.gr=false;P.coy=0;if(NET.on)NET.send({t:'jump'});}
+  else if(P.jump.count>=2)P.buf=0;
+ }
  const mdx=P.vx*dt,mdz=P.vz*dt;
  if(mdx||mdz){const ox=P.x,oz=P.z;if(!tryMove(mdx,mdz)){if(mdx&&!tryMove(mdx,0))P.vx=0;if(mdz&&!tryMove(0,mdz))P.vz=0}P.spd=Math.hypot(P.x-ox,P.z-oz)/dt}else P.spd=0
  const gh=walkHeight(P.x,P.z);
- if(P.gr){if(P.y-gh>.6)P.gr=false;else{P.y=gh;P.vy=0}}
- if(!P.gr){P.y+=P.vy*dt;if(P.y<=gh&&P.vy<=0){if(P.vy<-7)P.land=.18;P.y=gh;P.vy=0;P.gr=true}}
- if(P.y<-30){P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0}
+ const prev=P.jump.count,vy=P.jump.vy;RPG.jumpStep(P.jump,dt);P.y=gh+P.jump.height;P.gr=P.jump.count===0;P.vy=P.jump.vy;
+ if(prev&&P.gr&&vy<-7)P.land=.18;
 
 }
 function wrapA(a){return((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}
@@ -923,7 +934,7 @@ function usePotion(){if(C.state==='dead'||!progress.inventory.potion){notify('Po
 function setFloor(f){if(f===activeFloor)return;activeFloor=f;aetheriaStatic.visible=f===1;const second=f===2;luminaGroup.visible=second;for(const [id,g]of Object.entries(upperGroups))g.visible=Number(id)===f;for(const p of portals)p.g.visible=p.from===f;
  const theme={1:[0xd1e0f2,100,390,0xc8dfff,0x697659,0xffefcf],2:[0xb5cddc,48,195,0xc7d9fc,0x6e6f89,0xdde6ff],3:[0xe9d4b3,70,250,0xffe8ca,0x847055,0xffd29b],4:[0x9d7580,35,170,0xcfc0ff,0x864a4b,0xfeb27c]}[f];
  scene.fog.color.set(theme[0]);scene.fog.near=theme[1];scene.fog.far=theme[2];sky.material.uniforms.lumina.value=second?1:0;sky.material.uniforms.vesper.value=f===4?1:0;sky.material.uniforms.solar.value=f===3?1:0;sun.intensity=[0,1.17,.89,1.21,.75][f];hemi.intensity=[0,.92,1.04,.95,.99][f];hemi.color.set(theme[3]);hemi.groundColor.set(theme[4]);sun.color.set(theme[5]);$('mapName').textContent='Norte · '+W.FLOORS[f].short;renderRPG();clouds.forEach(c=>{c.visible=f===1||f===3||f===4;});cloudM.color.setHex(f===4?0x6b526b:f===3?0xffe1ab:0xf5f7fb);}
-function teleport(x,z){const newFloor=W.floor(x,z)||1;if(newFloor!==activeFloor){cam.yaw=0;cam.pitch=.34;cam.cd=cam.dd;model.rotation.y=Math.PI;}P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=P.spd=0;P.gr=true;P.buf=0;C.state='free';C.t=0;C.inv=1;C.q=false;clearKeys();cam.t.set(x,P.y+1.45,z);cam.cd=cam.dd;setFloor(newFloor);root.position.set(x,P.y,z);for(const m of motes){m.x=x+(R()-.5)*50;m.z=z+(R()-.5)*50;}}
+function teleport(x,z){const newFloor=W.floor(x,z)||1;if(newFloor!==activeFloor){cam.yaw=0;cam.pitch=.34;cam.cd=cam.dd;model.rotation.y=Math.PI;}P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=P.spd=0;P.jump=RPG.jumpState();P.gr=true;P.buf=0;C.state='free';C.t=0;C.inv=1;C.q=false;clearKeys();cam.t.set(x,P.y+1.45,z);cam.cd=cam.dd;setFloor(newFloor);root.position.set(x,P.y,z);for(const m of motes){m.x=x+(R()-.5)*50;m.z=z+(R()-.5)*50;}}
 function usePortal(){if(C.state==='dead'||time-lastTravel<1.25)return;lastTravel=time;if(NET.on){NET.send({t:'portal'});return;}if(!isSolo)return;const a=RPG.travel(P.x,P.z,unlocked);if(!a.ok){notify('Portal selado',a.message);return;}teleport(...a.position);saveSolo();notify('Andar '+a.to,W.FLOORS[a.to].name);}
 function conquest(next,completed=false){if(completed&&!worldCompleted){worldCompleted=true;notify('Vesper conquistado','Os quatro andares foram conquistados! Continue explorando e colecionando equipamentos.');}if(next>unlocked){unlocked=RPG.unlockValue(next);notify('Andar '+unlocked+' liberado',W.FLOORS[unlocked].name+' · você participou da conquista!');}saveSolo();renderRPG();if(expeditionOpen)renderExpedition();}
 function nearbyNPC(){return Object.keys(RPG.NPCS).map(id=>[id,Math.hypot(P.x-RPG.NPCS[id].x,P.z-RPG.NPCS[id].z)]).filter(a=>a[1]<=3).sort((a,b)=>a[1]-b[1])[0]?.[0]}
@@ -1049,7 +1060,7 @@ function hitEnemies(d){if(!isSolo||NET.on||safe())return;const [fx,fz]=fwd();for
  if(k==='dead'&&RPG.claimEnemyReward(e)){dmgNum(e.x,ey+2.2,e.z,'Derrotado',1);if(RPG.BOSS_UNLOCK[e.type])conquest(RPG.BOSS_UNLOCK[e.type]);else if(e.type==='vesperBoss')conquest(unlocked,true);const before=maxHp(),reward=RPG.reward(progress,e.type);C.hp+=maxHp()-before;applyProfile(progress);rewardNotice(reward);saveSolo()}
  else if(k==='stun'){dmgNum(e.x,ey+2.2,e.z,'Postura quebrada',1)}}}
 
-function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss';dmg=Math.max(1,dmg-RPG.stats(progress).armor);
+function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss';dmg=RPG.damageTaken(progress,dmg);
  const[fx,fz]=fwd(),dx=ex-P.x,dz=ez-P.z,l=Math.hypot(dx,dz)||1,py=P.y+1.2;
  if(C.state==='guard'&&RPG.guardFacing(progress,P.x,P.z,model.rotation.y,ex,ez)){
   if(C.gT<.18){C.st=Math.min(100,C.st+20);C.hs=.1;C.sh=.8;spark(P.x+fx*.6,py,P.z+fz*.6,16,0x7fd0ff);dmgNum(P.x,P.y+2.2,P.z,'PARRY!',1);return'parry'}
@@ -1059,7 +1070,7 @@ function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss'
  if(C.hp<=0){C.hp=0;C.state='dead';C.t=0;showScreen('dead');}
  else{C.state='hit';C.t=0;C.q=false;P.vx-=dx/l*5;P.vz-=dz/l*5}
  return'hit'}
-$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.gr=true;setPaused(false);requestGameLock();};
+$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.jump=RPG.jumpState();P.gr=true;setPaused(false);requestGameLock();};
 function archerCarry(g){const l=g.getObjectByName('motion_aL'),el=g.getObjectByName('motion_eL');if(l&&el){l.rotation.x=-.43;l.rotation.z=.12;el.rotation.x=-.5;}}
 function resetProceduralAxes(g,joints,state){
  if(poseMode.get(g)==='clip')for(const j of joints)state[j[2]]=j[0].rotation[j[1]];poseMode.set(g,'procedural');
@@ -1074,14 +1085,29 @@ function weaponPose(g,anim='idle',draw=0){
  WEAP.restorePose(g);
  const style=g.userData.combatStyle,off=g.getObjectByName('avatarOffhand'),right=g.getObjectByName('avatarWeapon');
  if(!right||!off||!g.visible||anim==='dead')return;
- if(style!=='archer'&&style!=='great'&&!g.userData.hasShield)return;
+ if(!right.visible&&!off.visible&&!g.userData.hasShield)return;
  g.updateWorldMatrix(true,true);
  const q=g.getWorldQuaternion(new T.Quaternion()),vec=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(q);
  const l=g.getObjectByName('motion_aL'),le=g.getObjectByName('motion_eL'),r=g.getObjectByName('motion_aR'),re=g.getObjectByName('motion_eR');
  if(!l||!le||!r||!re)return;
- WEAP.capturePose(g,[l,le,r,re,off,right]);
+ WEAP.capturePose(g,[l,le,r,re,off,right,right.parent,off.parent]);
  const orient=(o)=>{o.quaternion.copy(o.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));o.updateWorldMatrix(true,true)};
  const place=(sh,el,socket,target,pole)=>WEAP.gripIK(sh,el,socket,target,pole);
+ // Orient the wrist, not the weapon independently: the shaft stays inside the fist.
+ const blade=(socket,direction)=>{const hand=socket.parent;if(!hand?.parent)return;
+  const axis=direction.clone().normalize(),edge=vec(1,0,0);edge.addScaledVector(axis,-edge.dot(axis)).normalize();if(edge.lengthSq()<.01)edge.copy(vec(0,0,1)).addScaledVector(axis,-vec(0,0,1).dot(axis)).normalize();
+  const face=edge.clone().cross(axis).normalize(),desired=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(edge,axis,face));
+  hand.quaternion.copy(hand.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(desired).multiply(socket.quaternion.clone().invert()));hand.updateWorldMatrix(true,true);
+ };
+ const resting=['idle','armed','walk','run','sprint','jump','fall'].includes(anim);
+ if(style!=='archer'&&right.visible&&(resting||anim==='guard')){
+  const guard=anim==='guard',two=style==='great',pos=r.getWorldPosition(new T.Vector3()).add(two?vec(.16,-.21,.35):guard?vec(.04,-.24,.35):vec(-.09,-.46,.12));
+  place(r,re,right,pos,vec(-1,-.7,-.18));
+  blade(right,two?vec(.16,.43,.9):guard&&!g.userData.hasShield?vec(.58,.72,.36):vec(-.18,-.30,.93));
+  // Wrist rotation moves the tiny offset from the hand pivot. IK restores the grip point.
+  place(r,re,right,pos,vec(-1,-.7,-.18));blade(right,two?vec(.16,.43,.9):guard&&!g.userData.hasShield?vec(.58,.72,.36):vec(-.18,-.30,.93));
+  if((style==='dual'||style==='assassin')&&off.visible){const p=l.getWorldPosition(new T.Vector3()).add(guard?vec(-.05,-.24,.33):vec(.09,-.46,.12));place(l,le,off,p,vec(1,-.7,-.18));blade(off,guard?vec(-.58,.72,.36):vec(.18,-.30,.93));}
+ }
  if(style==='archer'){
   if(anim==='draw'||anim.startsWith('attack')||anim==='heavy'){
    const grip=l.getWorldPosition(new T.Vector3()).add(vec(-.17,-.10,.43));
@@ -1315,17 +1341,24 @@ function enemiesUpdate(dt){if(NET.on)return netEnemies(dt);if(!isSolo)return;ene
  const k=e.state==='windup'?.3+.25*Math.sin(time*35):e.state==='hurt'?.45:0,hu=e.state==='hurt';e.bm.emissive.setRGB(k,hu?k:k*.1,hu?k:0);
  e.ph+=sp*dt*2.4;e.legs.forEach((l,i)=>{let a=Math.sin(e.ph+(i===0||i===3?0:Math.PI))*Math.min(.8,sp*.1);if(['golem','guardian','warden','luminaSentinel'].includes(e.def.family||e.type)&&i%2===1)a+=e.state==='windup'?-1.1:e.state==='charge'?-.58:0;l.p.rotation.x+=(a-l.p.rotation.x)*Math.min(1,dt*15);if(l.shin)l.shin.rotation.x+=(Math.max(0,-a)*.65-l.shin.rotation.x)*Math.min(1,dt*12)});if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}}}
 /* ---------- multiplayer (Fase 3) ---------- */
-const NET={on:false,ownerAvailable:false,ownerUnlocked:false,ownerPending:false,ws:null,id:0,rem:new Map(),acc:0,cred:null,tries:0,chat:[],fatal:false,en:[],send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}};
+const NET={on:false,ownerAvailable:false,ownerUnlocked:false,ownerPending:false,ownerPlayers:[],ownerTarget:null,ws:null,id:0,rem:new Map(),acc:0,cred:null,tries:0,chat:[],fatal:false,en:[],send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}};
 function ownerRender(){
  const eligible=NET.on&&NET.ownerAvailable,unlocked=eligible&&NET.ownerUnlocked;
  $('ownerOpen').hidden=!eligible;$('ownerAuthForm').hidden=unlocked;$('ownerControls').hidden=!unlocked;
- $('ownerLogin').disabled=NET.ownerPending;for(const id of ['ownerGoldAdd','ownerLevelSet','ownerGrant'])$(id).disabled=!unlocked||NET.ownerPending;
- $('ownerCharacter').textContent=NET.cred?.name||'';$('ownerLevelNow').textContent=progress.level;$('ownerGoldNow').textContent=progress.gold.toLocaleString('pt-BR');
+ if(!unlocked){NET.ownerPlayers=[];NET.ownerTarget=null;}
+ const players=NET.ownerPlayers,select=$('ownerTarget');
+ if(!players.some(p=>p.id===NET.ownerTarget))NET.ownerTarget=players.some(p=>p.id===NET.id)?NET.id:(players[0]?.id??null);
+ const signature=JSON.stringify(players.map(p=>[p.id,p.name,p.level,p.dead]));
+ if(select.dataset.roster!==signature){select.dataset.roster=signature;select.replaceChildren();for(const p of players){const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name+(p.id===NET.id?' (você)':'')+' · Nv. '+p.level+(p.dead?' · derrotado':'');select.append(opt);}}
+ select.value=NET.ownerTarget??'';const target=players.find(p=>p.id===NET.ownerTarget);
+ $('ownerLogin').disabled=NET.ownerPending;select.disabled=!target||NET.ownerPending;for(const id of ['ownerGoldAdd','ownerLevelSet','ownerGrant'])$(id).disabled=!unlocked||!target||NET.ownerPending;
+ $('ownerCharacter').textContent=target?.name||'Aguardando jogadores';$('ownerLevelNow').textContent=target?.level??'—';$('ownerGoldNow').textContent=target?target.gold.toLocaleString('pt-BR'):'—';
 }
+$('ownerTarget').onchange=()=>{NET.ownerTarget=Number($('ownerTarget').value);ownerRender();};
 function ownerReset(){NET.ownerAvailable=false;NET.ownerUnlocked=false;NET.ownerPending=false;$('ownerKey').value='';ownerRender();}
-function ownerOpen(){if(!NET.on||!NET.ownerAvailable)return;$('ownerStatus').textContent=NET.ownerUnlocked?'Gerencie seu próprio personagem.':'Acesso exclusivo do proprietário.';ownerRender();showScreen('owner');}
+function ownerOpen(){if(!NET.on||!NET.ownerAvailable)return;$('ownerStatus').textContent=NET.ownerUnlocked?'Selecione um jogador para editar.':'Acesso exclusivo do proprietário.';ownerRender();if(NET.ownerUnlocked)NET.send({t:'ownerRoster'});showScreen('owner');}
 function ownerSend(action,data={}){
- if(!NET.on||!NET.ownerUnlocked||NET.ownerPending)return;NET.ownerPending=true;ownerRender();$('ownerStatus').textContent='Processando no servidor…';NET.send({t:'ownerAction',action,...data});
+ if(!NET.on||!NET.ownerUnlocked||NET.ownerPending||!Number.isSafeInteger(NET.ownerTarget))return;const target=NET.ownerTarget;NET.ownerPending=true;ownerRender();$('ownerStatus').textContent='Processando no servidor…';NET.send({t:'ownerAction',action,target,...data});
 }
 $('ownerOpen').onclick=ownerOpen;
 $('ownerClose').onclick=()=>{$('ownerKey').value='';setPaused(true);};
@@ -1409,11 +1442,13 @@ function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.lengt
   e.ph+=sp*dt*2.4;e.legs.forEach((l,i)=>{let a=Math.sin(e.ph+(i===0||i===3?0:Math.PI))*Math.min(.8,sp*.1);if(['golem','guardian','warden','luminaSentinel'].includes(e.def.family||e.type)&&i%2===1)a+=e.state==='windup'?-1.1:e.state==='charge'?-.58:0;l.p.rotation.x+=(a-l.p.rotation.x)*Math.min(1,dt*15);if(l.shin)l.shin.rotation.x+=(Math.max(0,-a)*.65-l.shin.rotation.x)*Math.min(1,dt*12)});if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}})}
 function netTick(dt,st){if(!NET.on)return;remUpdate(dt);NET.acc+=dt;if(NET.acc<.066)return;NET.acc=0;
  const r=n=>Math.round(n*100)/100;if(C.state==='guard'&&!paused)NET.send({t:'guard',on:true,yaw:r(model.rotation.y)});NET.send({t:'mv',x:Math.round(P.x*1000)/1000,y:r(P.y),z:Math.round(P.z*1000)/1000,yaw:r(model.rotation.y),a:st,sp:r(P.spd)})}
+function syncJump(j){P.jump={height:Math.max(0,j.height||0),count:clamp(j.count||0,0,2),vy:j.vy||0,air:j.air||0};P.y=walkHeight(P.x,P.z)+P.jump.height;P.vy=P.jump.vy;P.gr=!P.jump.count;P.buf=0;}
 function onMsg(m){switch(m.t){
  case'welcome':NET.ownerAvailable=m.ownerAvailable===true;NET.ownerUnlocked=false;NET.ownerPending=false;unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.st=100;applyProfile(m.profile,m.hp);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
  case'shutdown':NET.fatal=true;setPaused(true);netMsg('O anfitrião encerrou o servidor. Seu progresso foi salvo.');break;
  case'profile':applyProfile(m.profile,m.hp);rewardNotice(m.reward);if(NET.ownerAvailable)ownerRender();break;
  case'ownerState':NET.ownerPending=false;NET.ownerUnlocked=m.unlocked===true&&NET.ownerAvailable;ownerRender();$('ownerStatus').textContent=m.message;break;
+ case'ownerRoster':if(NET.ownerUnlocked&&Array.isArray(m.players)){NET.ownerPlayers=m.players.filter(p=>Number.isSafeInteger(p.id)&&typeof p.name==='string'&&Number.isFinite(p.gold));ownerRender();}break;
  case'ownerResult':NET.ownerPending=false;ownerRender();$('ownerStatus').textContent=m.message;break;
  case'notice':notify('Aetheria',m.message);break;
  case'join':addRem(m.p);chatLine('',m.p.name+' entrou no mundo.');partyHUD();break;
@@ -1423,8 +1458,9 @@ function onMsg(m){switch(m.t){
  case'conquest':conquest(m.unlocked,m.completed);break;
  case'travel':conquest(m.unlocked,m.completed);teleport(m.x,m.z);notify('Andar '+m.floor,W.FLOORS[m.floor].name);break;
  case's':if(m.unlocked>unlocked||(m.completed&&!worldCompleted))conquest(m.unlocked,m.completed);for(const p of m.p){if(p[0]===NET.id)continue;let r=NET.rem.get(p[0]);if(!r)continue;if(W.floor(r.tx,r.tz)!==W.floor(p[1],p[3]))r.init=false;r.tx=p[1];r.ty=p[2];r.tz=p[3];r.tyaw=p[4];r.anim=p[5];r.sp=p[6];r.draw=p[12]||0;applyLook(r.g,p[11],p[10],p[9])}
-  NET.en=m.e;C.hp=m.me[0];C.st=m.me[1];break;
- case'tp':if(W.floor(P.x,P.z)!==W.floor(m.x,m.z)){teleport(m.x,m.z);break;}P.x=m.x;P.z=m.z;P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.gr=true;break;
+  NET.en=m.e;C.hp=m.me[0];C.st=m.me[1];if(paused&&m.me.length>=7)syncJump({height:m.me[3],count:m.me[4],vy:m.me[5],air:m.me[6]});break;
+ case'jumpAck':if(m.denied&&m.jump)syncJump(m.jump);break;
+ case'tp':if(W.floor(P.x,P.z)!==W.floor(m.x,m.z)){teleport(m.x,m.z);break;}P.x=m.x;P.z=m.z;P.vx=P.vz=0;syncJump(m.jump||RPG.jumpState());break;
  case'arrow':if(W.floor(m.x,m.z)===activeFloor&&Math.hypot(P.x-m.x,P.z-m.z)<45)shootArrow({rg:m.range,style:'archer',arc:.967,targets:1},m.x,m.z,m.yaw,H(m.x,m.z),m.target);break;
  case'hit':{if(Math.hypot(P.x-m.x,P.z-m.z)>35)break;const ey=H(m.x,m.z);spark(m.x,ey+.8,m.z,m.crit?18:10,m.crit?0xffd060:0xffffff);dmgNum(m.x,ey+1.5,m.z,m.dmg,m.crit);
   if(m.k==='dead')dmgNum(m.x,ey+2.2,m.z,'Derrotado',1);else if(m.k==='stun')dmgNum(m.x,ey+2.2,m.z,'Postura quebrada',1);
@@ -1499,7 +1535,7 @@ function frame(now){
  $('floorGoal').textContent=worldCompleted?'✓ Quatro andares conquistados':unlocked+' / 4 andares liberados';
  $('region').textContent='Andar '+activeFloor+' · '+RPG.region(P.x,P.z)+(safe()?' · seguro':'');
  const f=W.FLOORS[activeFloor],target=guideTarget(),boss=Object.entries(RPG.BOSS_UNLOCK).find(([,n])=>n===activeFloor+1),goal=target||{x:f.boss[0],z:f.boss[1],name:activeFloor===4?RPG.MONSTERS.vesperBoss.name:boss?RPG.MONSTERS[boss[0]].name:f.name};
- $('route').textContent=hasStarted?safe()?'Zona segura · recuperando vida':'': '';updateQuestHud();
+ $('route').textContent=hasStarted?safe()?'Zona segura · recuperando vida':NET.on?'PvP ativo · fogo amigo':'': '';updateQuestHud();
  // Discrete marker appears only close to the selected objective, never through other worlds.
  const qt=guideTarget();questBeacon.visible=!!qt&&qt.floor===activeFloor&&!paused&&Math.hypot(P.x-qt.x,P.z-qt.z)<48;
  if(questBeacon.visible){questBeacon.position.set(qt.x,H(qt.x,qt.z)+2.2,qt.z);questBeacon.material.opacity=.72;}
