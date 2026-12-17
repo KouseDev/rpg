@@ -1,13 +1,13 @@
-# Aetherion Online — 0.5.6 | Empunhaduras da Vigília
+# Aetherion Online — 0.6.0 | Além da Vigília
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.6-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.6.0-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.6-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.6.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.6.0-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.6.0.
 - A conexão funciona em LAN ou em rede VPN/servidor HTTPS já configurado. O executável não cria um túnel nem abre as portas do roteador. Não use HTTP não criptografado para enviar credenciais pela internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -36,12 +36,22 @@ Para amigos de fora da sua rede, use uma instância compartilhada com HTTPS e We
 | Clique direito ou L | Bloqueio e parry |
 | Q | Esquiva |
 | I | Inventário e equipamentos |
-| E | Falar com NPC próximo; aceitar/resgatar missão e negociar |
+| E | Falar com NPC próximo; negociar, realizar missões ou atravessar um portal |
 | H | Poção de cura (8 s de recarga) |
 | Enter | Chat |
 | Esc | Menu |
 
 A cidadela no centro do mapa é segura e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
+
+## Conteúdo da 0.6.0 — Além da Vigília
+
+- As placas do Salão, Estalagem, Forja e banca agora são painéis físicos fixos, abaixo dos telhados; telhas com UVs por face, fachadas com empenas e vigas, sombras de alta resolução no modo Alta.
+- O Arauto de Âmbar (Nv. 18, 1050 HP) espera nas Terras de Âmbar em (204, 170). Ele entra em fúria com metade da vida, preparando ataques mais rápidos; o HUD e um aviso visual sinalizam o perigo. Recomenda-se combater em grupo, com equipamento adequado.
+- A derrota do Arauto desbloqueia o segundo andar para o código de mundo inteiro e é gravada no servidor. Volte ao portal em frente ao Salão da Vigília (0, -20) e pressione E. O portal é validado por proximidade no servidor, não aceita teleporte por movimento ou mensagens de progresso do cliente. Novos amigos no mesmo mundo também podem viajar.
+- Jardins de Lúmina: novo disco jogável de raio 88, refúgio seguro, vegetação cristalina, minimapa, três famílias de inimigos (níveis 18, 20 e 22; 16 spawns) e dois equipamentos avançados. O portal de retorno fica no refúgio. As coordenadas internas estão separadas do primeiro andar, não são uma reprodução de um mundo existente.
+- A lâmina de Lúmina (Nv.18) reutiliza a malha de longsword calibrada com acabamento azulado; a Couraça de Ametista (Nv.20) é uma variação visual da armadura. Ambos podem ser comprados de Kael ou obtidos no segundo andar, respeitando requisitos de nível.
+- Mundo original com os 44 spawns, toda a cidade, seis missões, controles, inventário e saves preservados. Em solo, o progresso do portal é armazenado separadamente. Ao morrer em qualquer andar você retorna a Aetheria sem perder itens.
+- O primeiro andar ganhou a conquista e o segundo é uma zona explorável inicial; ainda não há terceiro andar, dungeon instanciada, novas missões próprias do segundo andar ou party formal. A fase de fúria é uma variação do combate existente, não um chefe com dezenas de padrões.
 
 ## Conteúdo da 0.5.6 — Empunhaduras da Vigília
 
@@ -144,11 +154,11 @@ Não há migração reversa garantida depois de jogar na 0.5.5: mantenha backup 
 npm test
 ```
 
-Testes de regras, autenticação/migração, combate via WebSocket, recompensas, equipar, isolamento de mundos, reinício, restauração, missões, comércio e distância de NPC. Com servidor rodando, `node tests/seguranca.js 3000` exercita as validações da versão anterior (usar um DATA_FILE de testes).
+Testes de regras, autenticação/migração, combate via WebSocket, recompensas, equipar, isolamento de mundos, reinício, restauração, missões, comércio, distância de NPC, derrota do Arauto, desbloqueio por mundo e viagem entre andares. Com servidor rodando, `node tests/seguranca.js 3000` exercita as validações da versão anterior (usar um DATA_FILE de testes).
 
 ## Limitações
 
-A posição continua enviada pelo cliente e validada com limites básicos; não é anti-cheat completo. A IA usa uma máquina de estados compartilhada com parâmetros por criatura, sem navegação avançada. A capacidade de 20 jogadores por mundo é configurada, não testada sob carga real. O comércio inicial usa ouro e materiais; ainda não há crafting, party, dungeon ou chefes. Equipar armas altera a malha ou a aparência da lâmina; armaduras têm visual e cor distintos no avatar. Os avatares usam malha estilizada com deformação por pesos, não modelos humanos realistas. As residências fechadas não são acessíveis; três edifícios públicos são transitáveis no térreo. O balanceamento é inicial e será ajustado em partidas reais.
+A posição continua enviada pelo cliente e validada com limites básicos; não é anti-cheat completo. A IA usa uma máquina de estados compartilhada com parâmetros por criatura, sem navegação avançada. A capacidade de 20 jogadores por mundo é configurada, não testada sob carga real. O comércio inicial usa ouro e materiais; ainda não há crafting, party ou dungeon instanciada; existe um chefe de campo com dois ritmos de ataque. Equipar armas altera a malha ou a aparência da lâmina; armaduras têm visual e cor distintos no avatar. Os avatares usam malha estilizada com deformação por pesos, não modelos humanos realistas. As residências fechadas não são acessíveis; três edifícios públicos são transitáveis no térreo. O balanceamento é inicial e será ajustado em partidas reais.
 
 ## Reproduzir o executável
 

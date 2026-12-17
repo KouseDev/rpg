@@ -4,15 +4,17 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.5.6', MAX_LEVEL=30, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.6.0', MAX_LEVEL=30, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
   eclipse:{name:'Espada do Eclipse',rarity:'épico',slot:'weapon',power:22,level:8},
+  luminaBlade:{name:'Lâmina de Lúmina',rarity:'épico',slot:'weapon',power:36,level:18},
   cloth:{name:'Túnica de aprendiz',rarity:'comum',slot:'armor',armor:0,level:1},
   leather:{name:'Colete de couro',rarity:'incomum',slot:'armor',armor:3,level:2},
   hide:{name:'Armadura do caçador',rarity:'raro',slot:'armor',armor:7,level:4},
   stone:{name:'Couraça rúnica',rarity:'épico',slot:'armor',armor:12,level:8},
+  luminaArmor:{name:'Couraça de Ametista',rarity:'épico',slot:'armor',armor:21,level:20},
   potion:{name:'Poção de cura',rarity:'comum',heal:45},
   meat:{name:'Carne de javali',rarity:'comum'},
   pelt:{name:'Pele de lobo',rarity:'comum'},
@@ -29,6 +31,11 @@
  };
  MONSTERS.direwolf={...MONSTERS.wolf,name:'Wendigo da geada',level:12,hp:345,posture:105,damage:47,speed:7,charge:14,xp:280,gold:80,respawn:28};
  MONSTERS.guardian={...MONSTERS.golem,name:'Devorador ancestral',level:16,hp:620,posture:170,damage:66,xp:470,gold:130,respawn:42};
+ MONSTERS.warden={...MONSTERS.golem,name:'Arauto de Âmbar',level:18,hp:1050,posture:190,r:1.65,damage:58,speed:3.15,charge:7.8,aggro:21,range:5.4,windup:1.12,active:.65,recover:1.55,respawn:100,xp:950,gold:340,loot:[['shard',1],['potion',1],['eclipse',.45],['stone',.45]]};
+ MONSTERS.lumina={...MONSTERS.slime,name:'Esporo de Lúmina',level:18,hp:350,damage:41,posture:75,speed:3.2,xp:320,gold:85,loot:[['gel',1],['potion',.6],['luminaBlade',.07]]};
+ MONSTERS.luminaWolf={...MONSTERS.wolf,name:'Fera de Safira',level:20,hp:510,damage:55,posture:120,speed:6.5,xp:455,gold:120,loot:[['pelt',1],['potion',.6],['luminaBlade',.19]]};
+ MONSTERS.luminaSentinel={...MONSTERS.golem,name:'Colosso de Ametista',level:22,hp:850,damage:70,posture:190,xp:680,gold:185,loot:[['shard',1],['potion',.65],['luminaArmor',.24],['luminaBlade',.20]]};
+ function tempo(type,hp){const d=MONSTERS[type];return type==='warden'&&hp<=d.hp*.5?{...d,charge:10.4,windup:.74,damage:d.damage+10,recover:1.1}:d;}
  // Grupos em regiões diferentes do mesmo cenário. Índices de spawn são estáveis.
  const SPAWNS=[
   ['boar',0,33],['boar',-24,38],['boar',-16,29],['boar',-39,38],['boar',-69,-19],
@@ -40,6 +47,18 @@
   ['guardian',130,88],['guardian',152,110],['guardian',166,60],['guardian',185,35],['guardian',141,143],['guardian',93,160],
   ['direwolf',-202,-144],['direwolf',-232,-110],['direwolf',-235,-143],['wolf',-245,25],['wolf',-190,115],['golem',179,190],['guardian',239,105],['guardian',228,146],['guardian',188,185],['boar',-27,110],['slime',89,-175]
  ];
+ const FLOOR_SPAWNS=[
+ ['warden',...WORLD.BOSS],
+ ...[[-18,24],[18,22],[-20,10],[19,5],[-7,28],[29,31]].map(([x,z])=>['lumina',WORLD.F2.x+x,z]),
+ ...[[-42,2],[-31,-20],[42,0],[36,-23],[0,-23]].map(([x,z])=>['luminaWolf',WORLD.F2.x+x,z]),
+ ...[[-25,-48],[25,-46],[0,-59],[55,-16],[-55,-12]].map(([x,z])=>['luminaSentinel',WORLD.F2.x+x,z])
+ ];
+ const ALL_SPAWNS=[...SPAWNS,...FLOOR_SPAWNS];
+ function portalAt(x,z){const a=WORLD.PORTAL,b=WORLD.F2.portal;if(Math.hypot(x-a[0],z-a[1])<=3.4)return 1;if(Math.hypot(x-b[0],z-b[1])<=3.4)return 2;return 0;}
+ function travel(x,z,unlocked){const from=portalAt(x,z);if(!from)return {ok:false,message:'Aproxime-se de um portal.'};
+ if(from===1&&unlocked!==2)return {ok:false,message:'O Arauto de Âmbar precisa ser derrotado neste mundo.'};
+ return {ok:true,from,to:from===1?2:1,position:from===1?WORLD.F2.landing.slice():[WORLD.PORTAL[0],WORLD.PORTAL[1]+3]};}
+ function restorePosition(x,z,unlocked){if(WORLD.floor(x,z)===2&&unlocked!==2)return [0,0];return WORLD.recover(x,z);}
  // Vila e pontos de interação compartilhados por cliente e servidor.
  const NPCS={
   captain:{name:'Lyra',role:'Capitã da Vigília',x:-4,z:0,dialog:'Bem-vindo a Aetheria. Os caminhos além dos muros precisam de aventureiros. Posso confiar uma missão a você?'},
@@ -56,7 +75,7 @@
   frost:{name:'O inverno que uiva',desc:'Derrote 5 wendigos da geada nas Terras de Nivara.',type:'direwolf',target:5,level:12,prereq:'ruins',xp:780,gold:450,potions:5},
   ancient:{name:'A vigília ancestral',desc:'Derrote 4 devoradores nas Terras de Âmbar.',type:'guardian',target:4,level:16,prereq:'frost',xp:1250,gold:750,potions:6}
  };
- const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,fang:160,hide:140,eclipse:450,stone:390},sell:{}}};
+ const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,fang:160,hide:140,eclipse:450,stone:390,luminaBlade:1450,luminaArmor:1600},sell:{}}};
  const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const int=(v,min,max,def)=>Number.isSafeInteger(v)?Math.min(max,Math.max(min,v)):def;
@@ -120,11 +139,11 @@
   return {xp,gold,drops,levels,monster:m.name,completed};
  }
  function spawnPoint(x,z,r,cir,box){
-  const clear=(a,b)=>Math.hypot(a,b)<WORLD_RADIUS-5&&!CITY.safe(a,b)&&!CITY.blocked(a,b,r)&&!cir.some(c=>Math.hypot(a-c[0],b-c[1])<c[2]+r+.4)&&!box.some(c=>a>c[0]-r&&a<c[2]+r&&b>c[1]-r&&b<c[3]+r);
+  const f=WORLD.floor(x,z);const clear=(a,b)=>f===2?WORLD.floor(a,b)===2&&!WORLD.safe(a,b)&&WORLD.free(a,b,r+.15):Math.hypot(a,b)<WORLD_RADIUS-5&&!CITY.safe(a,b)&&!CITY.blocked(a,b,r)&&!cir.some(c=>Math.hypot(a-c[0],b-c[1])<c[2]+r+.4)&&!box.some(c=>a>c[0]-r&&a<c[2]+r&&b>c[1]-r&&b<c[3]+r);
   if(clear(x,z))return [x,z];
   for(let d=2;d<=18;d+=2)for(let j=0;j<16;j++){let a=x+Math.cos(j*Math.PI/8)*d,b=z+Math.sin(j*Math.PI/8)*d;if(clear(a,b))return [a,b];}
   return [x,z];
  }
- function region(x,z){return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,SPAWNS,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
+ function region(x,z){if(WORLD.floor(x,z)===2)return WORLD.safe(x,z)?'Refúgio de Lúmina':'Jardins de Lúmina';return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
+ return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,ALL_SPAWNS,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
 });

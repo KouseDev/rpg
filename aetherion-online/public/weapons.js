@@ -18,7 +18,8 @@
   training:['OrcSwords_Sword_01'],
   iron:['Weapon_Knight_Longsword','OrcSwords_Sword_02'],
   fang:['OrcSwords_Sword_03','OrcSwords_Sword_02'],
-  eclipse:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03']
+  eclipse:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03'],
+  luminaBlade:['Weapon_Knight_Longsword','OrcSwords_Sword_02']
  });
  const SOCKET=Object.freeze({position:[.014,-.029,.005],angle:Math.PI*.46});
  function swordFrame(name){
@@ -43,13 +44,14 @@
   const tpl=LOADOUT[weapon].map(n=>templates[n]).find(Boolean);
   const old=holder.getObjectByName('importedWeapon');
   if(!tpl){
-   if(old)holder.remove(old);if(fallback){fallback.visible=true;fallback.scale.y={training:.91,iron:1,fang:1.07,eclipse:1.23}[weapon]}
+   if(old)holder.remove(old);if(fallback){fallback.visible=true;fallback.scale.y={training:.91,iron:1,fang:1.07,eclipse:1.23,luminaBlade:1.10}[weapon]}
    return null;
   }
   if(fallback)fallback.visible=false;
   if(old&&old.userData.weapon===weapon&&old.userData.template===tpl.name){old.visible=true;return old}
   if(old)holder.remove(old);
-  const w=tpl.clone(true);w.name='importedWeapon';w.userData.weapon=weapon;w.userData.template=tpl.name;w.visible=true;holder.add(w);
+  const w=tpl.clone(true);
+  if(weapon==='luminaBlade'){w.traverse(o=>{if(o.isMesh&&o.material){const tint=m=>{const n=m.clone();if(n.color)n.color.multiply(new T.Color(0x81e5f1));if(n.emissive){n.emissive.setHex(0x19465b);n.emissiveIntensity=.6;}return n;};o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);}});}w.name='importedWeapon';w.userData.weapon=weapon;w.userData.template=tpl.name;w.visible=true;holder.add(w);
   return w;
  }
  return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip};

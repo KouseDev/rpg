@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Além da Vigília
+- Corrige placas de fachadas e banca: painéis fixos abaixo dos telhados. UVs próprias nas telhas, empenas e sombras aprimoradas.
+- Arauto de Âmbar (Nv. 18) com fase de fúria; derrota libera portal de Lúmina para todo o mundo e persiste no save.
+- Segundo andar com raio 88, refúgio seguro, portal de retorno, minimapa, 16 spawns de três novas espécies e dois novos equipamentos.
+- Movimento entre andares bloqueado fora dos portais; autoridade e persistência no servidor, save solo separado.
+- Mantém os 44 spawns originais, os equipamentos calibrados, progressão e seis missões anteriores.
+
 ## 0.5.6 — Empunhaduras da Vigília
 - Calibra cinco cabos de espada, inverte o eixo das lâminas Orc e centraliza as armas medievais na mão.
 - Nova mão direita com dedos curvados no encaixe, fallback centrado e troca robusta de modelos em solo e rede.

@@ -13,8 +13,8 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.5.4 — Escadas da Cidadela:** navegação por alturas, degraus, plataformas, varanda e sincronização multiplayer; ainda sem pisos sobrepostos e interiores.
 - **0.5.5 — Reino de Aetheria:** cidade construída em módulos, casas texturizadas, três interiores, avatares com deformação por pesos e colisores analíticos compartilhados.
 - **0.5.6 — Empunhaduras da Vigília:** ajuste individual de cabos e orientação de cinco espadas; mão direita fechada e troca consistente em rede.
-- **0.6.0 — O poder da espada:** maestria, habilidades, armas diferentes, aprimoramento/crafting, party com objetivos compartilhados.
-- **0.7.0 — A conquista:** dungeon, elites, chefe com padrões próprios e portal para o segundo andar; progresso coletivo salvo.
+- **0.6.0 — Além da Vigília:** placas físicas, telhados e sombras aprimorados, Arauto de Âmbar, conquista persistente por código de mundo, portal para Jardins de Lúmina, segundo andar com três espécies e dois equipamentos.
+- **0.7.0 — O poder da espada:** habilidades, maestria, aprimoramento/crafting, missões de Lúmina, party e dungeon/chefe com padrões próprios; expansão para o terceiro andar.
 - **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
 
 ## Princípios

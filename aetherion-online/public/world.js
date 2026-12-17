@@ -22,7 +22,19 @@ const decor=[
 ];
 const landmarks=[[-65,-130,'crystal'],[-126,-108,'crystal'],[-103,-174,'crystal'],[116,126,'obelisk'],[158,94,'obelisk'],[177,48,'obelisk'],[-218,-142,'crystal'],[231,101,'obelisk']];
 const FL=[[0,0,9,16],[HX,HZ,8,16],[-73,-20,7,13],[-214,-125,14,23],[218,122,18,28]].map(f=>[...f,H0(f[0],f[1])]);
-function H(x,z){let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(H0(0,0),h,sstep(0,18,CITY.terrainDistance(x,z)))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
+// Andar independente, separado por uma faixa intransitável. Coordenadas estáveis
+// permitem manter o protocolo e os saves antigos sem alterar o raio de Aetheria.
+const F2={x:1080,z:0,r:88,landing:[1080,50],portal:[1080,62],name:'Jardins de Lúmina'};
+const PORTAL=[0,-20],BOSS=[204,170];
+const floor=(x,z)=>Math.hypot(x-F2.x,z-F2.z)<=F2.r?2:Math.hypot(x,z)<=RADIUS?1:0;
+const safe=(x,z)=>floor(x,z)===2?(Math.hypot(x-F2.landing[0],z-F2.landing[1])<=12||Math.hypot(x-F2.portal[0],z-F2.portal[1])<=6):CITY.safe(x,z);
+function luminaHeight(x,z){const a=x-F2.x,b=z-F2.z,r=Math.hypot(a,b);
+ return (fbm(a*.025+12,b*.025+7)-.45)*7+Math.sin(a*.12)*.35+Math.cos(b*.09)*.3+sstep(75,98,r)*5;
+}
+const f2Props=[];for(let i=0;i<42;i++){const a=i*2.3999632297,r=20+(i*19%54),x=F2.x+Math.cos(a)*r,z=Math.sin(a)*r;
+ if(safe(x,z)||Math.abs(x-F2.x)<5||Math.abs(z)<4)continue;f2Props.push([x,z,1+(i%5)*.19,2.4+(i%4)*.6,i]);}
+const f2Landmarks=[[F2.x+14,-8,2.2,9,'tree'],[F2.x-34,-31,2.4,10,'tree'],[F2.x+32,27,1.8,7,'tree'],[F2.x-13,44,.62,3,'obelisk'],[F2.x+13,44,.62,3,'obelisk'],[F2.x-30,2,.88,4,'obelisk'],[F2.x+36,-38,.88,4,'obelisk'],[F2.x-12,2,.8,4,'obelisk']];
+function H(x,z){if(x>600)return luminaHeight(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(H0(0,0),h,sstep(0,18,CITY.terrainDistance(x,z)))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
 // Original terrain stays unchanged. Elevated city surfaces only affect feet.
 function walkHeight(x,z){const h=CITY.floorHeight(x,z),ground=H(x,z);return h>0?Math.max(ground,H(0,0)+h):ground}
 const nearHouse=(x,z,r)=>Math.hypot(x-HX,z-HZ)<r;
@@ -40,12 +52,15 @@ box.push([HX-3.25,HZ-2.75,HX+3.25,HZ+2.75,6]);for(const [x,z,k]of landmarks)cir.
 function rect(d,l,r,b,t,h){let pts=[[l,b],[l,t],[r,b],[r,t]].map(([x,z])=>[d.x+d.s*(x*(d.sx||1)*Math.cos(d.turn)+z*Math.sin(d.turn)),d.z+d.s*(-x*(d.sx||1)*Math.sin(d.turn)+z*Math.cos(d.turn))]);structureBoxes.push([Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1])),d.s*h])}
 for(const d of decor){if(d.gate){rect(d,-4,-1.35,-1.5,1.5,8);rect(d,1.35,4,-1.5,1.5,8)}else if(d.model.includes('Straight'))rect(d,-4,4,-1.42,1.42,7.4);else if(d.model.includes('Corner'))rect(d,-3.45,3.45,-3.45,3.45,14.5);else if(d.model.includes('Watchtower'))rect(d,-1.85,1.85,-1.85,1.85,9);else rect(d,-1.8,1.8,-1.9,1.9,9)}
 box.push(...structureBoxes);
+// Portal na praça, com vão de passagem e colunas sólidas.
+for(const [x,z] of [PORTAL,F2.portal])for(const dx of [-1.94,1.94])cir.push([x+dx,z,.46,3.5]);
+for(const [x,z,r,h] of [...f2Props,...f2Landmarks])cir.push([x,z,r,h]);
 // Corrimãos da ponte, não bloqueiam o tabuleiro central.
 box.push([-22.7,-12.25,-19.3,-10.75,1.05],[11.25,5.65,14.45,6.5,.95]);
 box.push([-2.9,24.5,-2.55,30.5,.95],[2.55,24.5,2.9,30.5,.95]);
 function distanceBox(x,z,b){const dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return dx*dx+dz*dz}
 // Broad-phase por bounding box do segmento e amostras de até 15 cm: evita atravessar objetos em esquivas.
-function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].every(Number.isFinite)||Math.hypot(bx,bz)>RADIUS+1e-6||!CITY.clearSegment(ax,az,bx,bz,r))return false;
+function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].every(Number.isFinite)||!floor(ax,az)||floor(ax,az)!==floor(bx,bz)||!CITY.clearSegment(ax,az,bx,bz,r))return false;
  const lowX=Math.min(ax,bx)-r,hiX=Math.max(ax,bx)+r,lowZ=Math.min(az,bz)-r,hiZ=Math.max(az,bz)+r;
  const cc=cir.filter(c=>c[0]+c[2]>=lowX&&c[0]-c[2]<=hiX&&c[1]+c[2]>=lowZ&&c[1]-c[2]<=hiZ),bb=box.filter(b=>b[2]>=lowX&&b[0]<=hiX&&b[3]>=lowZ&&b[1]<=hiZ);
  const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.15));
@@ -53,6 +68,6 @@ function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].e
  return true}
 // Solo, rede e migração consultam a mesma geometria.
 function free(x,z,r=PLAYER_RADIUS){return clearSegment(x,z,x,z,r)}
-function recover(x,z,r=PLAYER_RADIUS){if(!Number.isFinite(x)||!Number.isFinite(z)||Math.hypot(x,z)>RADIUS)return [0,0];if(free(x,z,r))return [x,z];for(let d=.5;d<=12;d+=.5)for(let a=0;a<32;a++){const xx=x+Math.cos(a*Math.PI/16)*d,zz=z+Math.sin(a*Math.PI/16)*d;if(free(xx,zz,r))return [xx,zz]}return [0,0]}
-return {PLAYER_RADIUS,RADIUS,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,free,recover,rng,fbm};
+function recover(x,z,r=PLAYER_RADIUS){if(!Number.isFinite(x)||!Number.isFinite(z)||!floor(x,z))return [0,0];if(free(x,z,r))return [x,z];for(let d=.5;d<=12;d+=.5)for(let a=0;a<32;a++){const xx=x+Math.cos(a*Math.PI/16)*d,zz=z+Math.sin(a*Math.PI/16)*d;if(floor(xx,zz)===floor(x,z)&&free(xx,zz,r))return [xx,zz]}return floor(x,z)===2?F2.landing.slice():[0,0]}
+return {PLAYER_RADIUS,RADIUS,F2,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,free,recover,rng,fbm};
 });
