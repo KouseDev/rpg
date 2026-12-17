@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.5.1.
+/* Aetherion Online — servidor 0.5.2.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -23,13 +23,13 @@ const PATHX = z => Math.sin(z * .03) * 12 + Math.sin(z * .011) * 8, pathDist = (
 function H0(x, z) { const r = Math.hypot(x, z);
   let h = (fbm(x * .011 + 3.1, z * .011 - 7.7) - .45) * 24 + (fbm(x * .07, z * .07) - .5) * 1.4;
   h *= .2 + .8 * sstep(2.5, 10, pathDist(x, z)); return h + sstep(208, 250, r) * (30 + fbm(x * .03, z * .03) * 34); }
-const HX = 18, HZ = 20, FL = [[0, 0, 9, 16], [HX, HZ, 8, 16]].map(f => [...f, H0(f[0], f[1])]);
-function H(x, z) { let h = H0(x, z); for (const f of FL) h = lerp(f[4], h, sstep(f[2], f[3], Math.hypot(x - f[0], z - f[1]))); return h; }
+const HX = 58, HZ = 36, FL = [[0, 0, 9, 16], [HX, HZ, 8, 16]].map(f => [...f, H0(f[0], f[1])]);
+function H(x, z) { let h = H0(x, z); for (const f of FL) h = lerp(f[4], h, sstep(f[2], f[3], Math.hypot(x - f[0], z - f[1]))); return lerp(H0(0,0),h,sstep(0,18,RPG.CITY.terrainDistance(x,z)))+RPG.CITY.channel(x,z); }
 const CIR = [], BOX = [], nearHouse = (x, z, r) => Math.hypot(x - HX, z - HZ) < r;
 { const R = rng(20260101); for (let i = 0; i < 324; i++) R(); // consome o RNG usado pelas nuvens no cliente
   const trees = [];
   for (let t = 0; t < 5000 && trees.length < 330; t++) { const x = (R() - .5) * 270, z = (R() - .5) * 270, r = Math.hypot(x, z);
-    if (r > 135 || r < 10 || pathDist(x, z) < 5 || nearHouse(x, z, 11)) continue;
+    if (r > 135 || RPG.CITY.terrainDistance(x,z)<3 || r < 10 || pathDist(x, z) < 5 || nearHouse(x, z, 11)) continue;
     if (fbm(x * .022 + 11, z * .022 - 4) < .46 && R() > .08) continue;
     if (Math.hypot(H(x + 1.5, z) - H(x - 1.5, z), H(x, z + 1.5) - H(x, z - 1.5)) > 1.6) continue;
     if (trees.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 6)) continue;
@@ -38,14 +38,14 @@ const CIR = [], BOX = [], nearHouse = (x, z, r) => Math.hypot(x - HX, z - HZ) < 
 {const rr=rng(60121);for(let i=0,n=0;i<8000&&n<370;i++){const x=(rr()-.5)*470,z=(rr()-.5)*470,r=Math.hypot(x,z);if(r<136||r>232||pathDist(x,z)<5)continue;if(fbm(x*.022+11,z*.022-4)<.44&&rr()>.1)continue;if(Math.hypot(H(x+1.5,z)-H(x-1.5,z),H(x,z+1.5)-H(x,z-1.5))>1.6)continue;if(trees.some(q=>(q[0]-x)**2+(q[1]-z)**2<9))continue;trees.push([x,z,.9+rr()*1.05,rr()*6.28,rr()]);n++;}}
   trees.forEach(t => CIR.push([t[0], t[1], .38 * t[2] + .1, 99]));
   const rocks = [];
-  for (let t = 0; t < 70; t++) { const cx = (R() - .5) * 250, cz = (R() - .5) * 250; if (Math.hypot(cx, cz) < 9 || nearHouse(cx, cz, 12)) continue;
+  for (let t = 0; t < 70; t++) { const cx = (R() - .5) * 250, cz = (R() - .5) * 250; if (RPG.CITY.terrainDistance(cx,cz)<5 || Math.hypot(cx, cz) < 9 || nearHouse(cx, cz, 12)) continue;
     for (let j = 0, n = 1 + (R() * 3 | 0); j < n; j++) { const x = cx + (R() - .5) * 5, z = cz + (R() - .5) * 5; if (pathDist(x, z) < 2.4) continue; rocks.push([x, z, .6 + R() * 1.5, R() * 6.28, R()]); } }
   rocks.forEach(r => CIR.push([r[0], r[1], r[2] * .95, r[2] * .8]));
   for (const [x, z] of [[HX + 3.6, HZ + 3.2], [HX + 4.5, HZ + 2.7], [HX - 3.8, HZ + 3.4]]) CIR.push([x, z, .5, 1]);
   BOX.push([HX - 3.25, HZ - 2.75, HX + 3.25, HZ + 2.75, 6]); }
 BOX.push(...RPG.VILLAGE_BOXES);
 for(const [x,z,kind] of RPG.LANDMARKS)CIR.push([x,z,1.35,kind==='crystal'?3.5:4.2]);
-function wallBetween(ax, az, bx, bz) { for (let i = 1; i < 6; i++) { const x = lerp(ax, bx, i / 6), z = lerp(az, bz, i / 6);
+function wallBetween(ax, az, bx, bz) { if(!RPG.CITY.clearSegment(ax,az,bx,bz,.12))return true;for (let i = 1; i < 6; i++) { const x = lerp(ax, bx, i / 6), z = lerp(az, bz, i / 6);
   for (const c of CIR) if (c[3] >= 50 && (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2]) return true;
   for (const b of BOX) if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) return true; } return false; }
 
@@ -67,7 +67,7 @@ function getWorld(code) { let w = worlds.get(code); if (!w) { w = { code, player
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const bc = (w, m, except) => { const s = JSON.stringify(m); for (const p of w.players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); };
 const pub = p => ({ id:p.id, name:p.name, hue:p.hue, level:p.rpg.level, weapon:p.rpg.equipment.weapon, armor:p.rpg.equipment.armor, appearance:p.rpg.appearance });
-const safe = (x,z) => Math.hypot(x,z)<RPG.SAFE_RADIUS;
+const safe = RPG.CITY.safe;
 function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,reward}); }
 function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp; dirty=true; }
 function award(w,e,killer) { for(const id of e.contributors) { const p=w.players.get(id); if(!p||p.dead||(p!==killer&&Math.hypot(p.x-e.x,p.z-e.z)>35))continue; const before=RPG.stats(p.rpg).maxHp, reward=RPG.reward(p.rpg,e.type); if(reward.levels)p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+RPG.stats(p.rpg).maxHp-before); persist(p); syncProfile(p,reward); } e.contributors.clear(); save(); }
@@ -94,7 +94,7 @@ function hitE(w, p, d) { const fx = Math.sin(p.atk.yaw), fz = Math.cos(p.atk.yaw
     else if (e.state !== 'charge' && e.state !== 'windup') { e.state = 'hurt'; e.t = 0; }
     bc(w, { t: 'hit', by: p.id, e: i, dmg, crit, k, x: r2(e.x), z: r2(e.z) }); }); }
 
-function ai(w, e, dt, t) { let tp = null, dist = 1e9;
+function ai(w, e, dt, t) {const prevX=e.x,prevZ=e.z; let tp = null, dist = 1e9;
   for (const p of w.players.values()) { if (p.dead || safe(p.x,p.z)) continue; const d = Math.hypot(p.x - e.x, p.z - e.z); if (d < dist) { dist = d; tp = p; } }
   const home = Math.hypot(e.x - e.hx, e.z - e.hz) || .01; let sp = 0; e.t += dt;
   const tx = tp ? (tp.x - e.x) / Math.max(dist,.01) : 0, tz = tp ? (tp.z - e.z) / Math.max(dist,.01) : 1, face = (a, b, r = 8) => { e.yaw += wrapA(Math.atan2(a, b) - e.yaw) * (1 - Math.exp(-dt * r)); };
@@ -115,7 +115,7 @@ function ai(w, e, dt, t) { let tp = null, dist = 1e9;
   if (sp && e.state !== 'charge') { e.x += Math.sin(e.yaw) * sp * dt; e.z += Math.cos(e.yaw) * sp * dt; }
   e.x += e.kx * dt; e.z += e.kz * dt; e.kx *= Math.exp(-dt * 6); e.kz *= Math.exp(-dt * 6);
   for (const c of CIR) { const ox = e.x - c[0], oz = e.z - c[1], rr = c[2] + e.r, d2 = ox * ox + oz * oz; if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); e.x = c[0] + ox / d * rr; e.z = c[1] + oz / d * rr; } }
-  for (const b of BOX) { const cx = clamp(e.x, b[0], b[2]), cz = clamp(e.z, b[1], b[3]), ox = e.x - cx, oz = e.z - cz, d2 = ox * ox + oz * oz; if (d2 < e.r * e.r && d2 > 1e-6) { const d = Math.sqrt(d2); e.x = cx + ox / d * e.r; e.z = cz + oz / d * e.r; } } }
+  for (const b of BOX) { const cx = clamp(e.x, b[0], b[2]), cz = clamp(e.z, b[1], b[3]), ox = e.x - cx, oz = e.z - cz, d2 = ox * ox + oz * oz; if (d2 < e.r * e.r && d2 > 1e-6) { const d = Math.sqrt(d2); e.x = cx + ox / d * e.r; e.z = cz + oz / d * e.r; } } if(RPG.CITY.safe(e.x,e.z)||!RPG.CITY.clearSegment(prevX,prevZ,e.x,e.z,e.r)){e.x=prevX;e.z=prevZ;e.state='return';e.kx=e.kz=0;} }
 
 function stepWorld(w, dt) { const t = now();
   for (const p of w.players.values()) { if(!p.dead&&safe(p.x,p.z))p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+6*dt); if (t > p.stT && !p.guard && !p.dead) p.stm = Math.min(100, p.stm + 25 * dt);
@@ -137,7 +137,7 @@ function join(c, m) { if(m.version&&m.version!==RPG.VERSION)return err(c,'Versã
   else { const salt = crypto.randomBytes(16); rec = DB[key] = { salt: salt.toString('hex'), hash: crypto.scryptSync(pass, salt, 32).toString('hex'), x: 0, z: 0 }; dirty = true; }
   const w = getWorld(code); if (w.players.size >= MAXP) return err(c, 'Mundo cheio (20 jogadores).');
   for (const q of w.players.values()) if (q.name.toLowerCase() === name.toLowerCase()) return err(c, 'Este personagem já está conectado.');
-  rec.rpg=RPG.profile(rec.rpg); dirty=true;
+  rec.rpg=RPG.profile(rec.rpg); if(!Number.isFinite(rec.x)||!Number.isFinite(rec.z)||RPG.CITY.blocked(rec.x,rec.z)||Math.hypot(rec.x,rec.z)>RPG.WORLD_RADIUS){rec.x=0;rec.z=0;} dirty=true;
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
   const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: 0, z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
@@ -151,7 +151,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'mv': { if (!num(m.x, -RPG.WORLD_RADIUS-5, RPG.WORLD_RADIUS+5) || !num(m.z, -RPG.WORLD_RADIUS-5, RPG.WORLD_RADIUS+5) || !num(m.y, -10, 100) || !num(m.yaw, -10, 10) || !num(m.sp, 0, 30)) return;
       const dt = Math.max(t - p.lastMv, .05); p.lastMv = t;
       if (p.dead) return;
-      if (Math.hypot(m.x - p.x, m.z - p.z) > 13 * dt + 1.5 || Math.hypot(m.x, m.z) > RPG.WORLD_RADIUS+5) { send(p.ws, { t: 'tp', x: r2(p.x), z: r2(p.z) }); return; }
+      if (Math.hypot(m.x - p.x, m.z - p.z) > 13 * dt + 1.5 || Math.hypot(m.x, m.z) > RPG.WORLD_RADIUS+5 || !RPG.CITY.clearSegment(p.x,p.z,m.x,m.z)) { send(p.ws, { t: 'tp', x: r2(p.x), z: r2(p.z) }); return; }
       p.x = m.x; p.y = m.y; p.z = m.z; p.yaw = m.yaw; p.sp = m.sp; p.anim = ANIMS.has(m.a) ? m.a : 'idle'; break; }
     case 'atk': { const d = Object.prototype.hasOwnProperty.call(AT, m.k) ? AT[m.k] : null; if (!d || p.dead || !num(m.yaw, -10, 10)) return;
       if (p.atk && t < p.atk.t0 + p.atk.d.w + p.atk.d.a) return; if (t - p.lastAtk < .1) return; if (p.stm < d.c) return;
@@ -174,9 +174,10 @@ function handle(p, m) { const t = now(), w = p.w;
 const ASSETS={
   '/': ['index.html','public/index.html','text/html; charset=utf-8'],
   '/index.html':['index.html','public/index.html','text/html; charset=utf-8'],
+  '/city.js':['city.js','public/city.js','application/javascript; charset=utf-8'],
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
-  '/skycastle.glb':['skycastle.glb','public/assets/skycastle.glb','model/gltf-binary'],
+  ...Object.fromEntries(['aetheria-city','forest-elf','ghoul','wendigo','orc-weapons'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
 };
 const srv=http.createServer((req,res)=>{
@@ -190,7 +191,7 @@ const srv=http.createServer((req,res)=>{
  if(u==='/health'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok')}
  if(u==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-cache'});return res.end(JSON.stringify({name:'Aetherion Online',version:RPG.VERSION}))}
  if(!Object.prototype.hasOwnProperty.call(ASSETS,u)){res.writeHead(404);return res.end()}
- const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead(asset==='skycastle.glb'?404:500);return res.end('erro')}res.writeHead(200,{'Content-Type':type,'Cache-Control':asset==='three.min.js'?'public, max-age=3600':'no-cache','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bin)};
+ const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead(asset.endsWith('.glb')?404:500);return res.end('erro')}res.writeHead(200,{'Content-Type':type,'Cache-Control':asset==='three.min.js'?'public, max-age=3600':'no-cache','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bin)};
  if(sea?.isSea()){try{done(null,Buffer.from(sea.getAsset(asset)))}catch(err){done(err)}}else fs.readFile(path.join(__dirname,file),done);
 });
 const wss = new WebSocketServer({ server: srv, maxPayload: 2048 });

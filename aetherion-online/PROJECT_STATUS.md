@@ -1,9 +1,11 @@
 # Estado do projeto
 
-Versão proposta: 0.5.1 (Horizontes de Aetheria). Base: 0.5.0. Consulte README e ROADMAP.
+Versão proposta: 0.5.2 (Cidadela de Aetheria), base 0.5.1.
 
-Implementados: progressão, inventário, equipamento, loot, ouro, 33 spawns de seis espécies, seis missões, três NPCs, comércio, minimapa, mundo expandido, praça com castelo suspenso, avatar personalizável e sincronizado, saída explícita do servidor local. Modelo externo opcional; arquivo original e GLB não incluídos no Git sem confirmação de licença.
+Implementados: praça e arquitetura em escala jogável no terreno, caminhos aos três portões, colisão compartilhada, zona segura, ponte, minimapa, elfa Lyra, armas importadas, visuais rigados proceduralmente para Wendigo e Devorador. Preservados os 33 spawns, seis espécies, seis missões, inventário, personalização, XP, comércio, progresso e encerramento.
 
-Validação: testes de regras, multiplayer, persistência, aparência, comércio e encerramento. Pacote Windows x64 produzido via SEA, ainda precisa de execução nativa e teste real pelo grupo. O castelo é um marco visual, o interior ainda não é navegável.
+Os modelos externos são opcionais no código e incorporados apenas ao teste privado; a licença precisa ser verificada antes da redistribuição. Interiores e pisos superiores ainda não são jogáveis.
 
-Próximo objetivo: feedback dos amigos, tornar o castelo visitável, fase 0.6 (habilidades e party).
+Validação: testes de regras, colisão, multiplayer, persistência, comércio e encerramento; cliente Chromium com todos os modelos. Executável Windows x64 gerado e pacote equivalente Linux testado; execução nativa Windows pendente.
+
+Próximo objetivo: validar com os amigos, lapidar cidade e seguir para 0.6 (habilidades e party).

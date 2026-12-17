@@ -20,15 +20,17 @@ test('multiplayer: migração, recompensa de combate, itens, isolamento e persis
   assert.equal(fw.profile.inventory.potion,3);assert.equal(fw.profile.level,1);
   const snap=await waitFor(()=>latest(c,'s'));assert.equal(snap.e.length,33);assert.equal(new Set(snap.e.map(e=>e[6])).size,6);assert.equal(snap.p.length,2);assert.equal((await waitFor(()=>latest(other,'s'))).p.length,1);
   c.send({t:'equip',id:'iron'});c.send({t:'profile',profile:{level:30,gold:90000}});await sleep(200);assert.equal(latest(c,'profile'),undefined);
+  async function go(tx,tz){for(let i=0;i<100;i++){const me=latest(c,'s').p.find(a=>a[0]===w.id),dx=tx-me[1],dz=tz-me[3],d=Math.hypot(dx,dz);if(d<.12)return;const step=Math.min(.85,d);c.send({t:'mv',x:me[1]+dx/d*step,z:me[3]+dz/d*step,y:0,yaw:Math.atan2(dx,dz),sp:6,a:'run'});await sleep(100)}throw Error('Caminho bloqueado: '+tx+','+tz)}
+  await go(-1,8);await go(1,10);await go(0,26);
   let x=0,z=0;const end=Date.now()+20000;let lastAtk=0;
   while(Date.now()<end&&!latest(c,'profile')?.reward){
    const state=latest(c,'s'),me=state.p.find(a=>a[0]===w.id);x=me[1];z=me[3];if(me[7]<=0){c.send({t:'rez'});await sleep(150);continue}
    const enemy=state.e.filter(e=>e[6]==='boar'&&e[3]!=='dead').sort((a,b)=>Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z))[0];
    if(!enemy)break;
    const dx=enemy[0]-x,dz=enemy[1]-z,d=Math.hypot(dx,dz)||.01,yaw=Math.atan2(dx,dz);
-   const step=d>2.2||Math.hypot(x,z)<7.4?Math.min(.85,d):0;
+   const step=d>2.2||RPG.CITY.safe(x,z)?Math.min(.85,d):0;
    c.send({t:'mv',x:x+dx/d*step,z:z+dz/d*step,y:0,yaw,sp:step?6:0,a:'run'});
-   if(d<3.1&&Math.hypot(x,z)>7&&Date.now()-lastAtk>1150&&state.me[1]>=25){c.send({t:'atk',k:'hv',yaw});lastAtk=Date.now()}
+   if(d<3.1&&!RPG.CITY.safe(x,z)&&Date.now()-lastAtk>1150&&state.me[1]>=25){c.send({t:'atk',k:'hv',yaw});lastAtk=Date.now()}
    await sleep(100);
   }
   const reward=await waitFor(()=>latest(c,'profile')?.reward&&latest(c,'profile'));assert.equal(reward.profile.level,2);assert.equal(reward.profile.gold,8);assert.equal(reward.profile.kills,1);assert.equal(reward.profile.inventory.meat,1);

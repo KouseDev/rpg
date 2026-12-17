@@ -7,3 +7,5 @@ data/
 
 dist/
 public/assets/skycastle.glb
+
+public/assets/*.glb

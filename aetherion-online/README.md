@@ -1,13 +1,13 @@
-# Aetherion Online — 0.5.1 | Horizontes de Aetheria
+# Aetherion Online — 0.5.2 | Cidadela de Aetheria
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.1-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.2-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.1-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.1.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.2-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.2.
 - A conexão funciona em LAN ou em rede VPN/servidor HTTPS já configurado. O executável não cria um túnel nem abre as portas do roteador. Não use HTTP não criptografado para enviar credenciais pela internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -41,16 +41,27 @@ Para amigos de fora da sua rede, use uma instância compartilhada com HTTPS e We
 | Enter | Chat |
 | Esc | Menu |
 
-O acampamento no centro do mapa é seguro e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
+A cidadela no centro do mapa é seguro e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
 
-## Conteúdo da 0.5.1 — Horizontes de Aetheria
+## Conteúdo da 0.5.2 — Cidadela de Aetheria
 
-- Região jogável de raio 240 (antes 140; cerca de 2,94 vezes a área), mantendo as posições dos NPCs e os spawns originais.
-- 33 spawns de seis espécies, incluindo lobos da geada (Nv. 12) nas Terras de Nivara e guardiões ancestrais (Nv. 16) nas Terras de Âmbar. Duas novas missões na Vigília, cristais, obeliscos e minimapa ampliado.
-- Humanoides articulados com silhueta arredondada, rosto, cabelos e trajes detalhados. I abre o painel de aparência com prévia: quatro tons de pele, seis cores de cabelo, cinco paletas de roupa e três penteados. A aparência e a armadura são sincronizadas e salvas. Nenhuma opção muda os atributos.
-- Praça de Aetheria renovada e castelo suspenso como marco visual ao norte. O modelo recebido é um diorama único, não um mapa com navegação: o interior ainda não é explorável.
-- Saída explícita e encerramento local autorizado por token efêmero; o anfitrião salva e avisa os clientes. Nunca encerra o servidor remoto de um amigo pelo botão local. A janela do navegador padrão pode precisar ser fechada manualmente.
-- Asset opcional importado de `skycastle.zip` fornecido pelo usuário. A versão de testes privada incorpora o GLB; o código funciona também com um castelo procedural original de reserva. A licença/autoria do modelo não foi informada: não publique nem redistribua sem verificar os direitos. Para importar o arquivo original autorizado: `blender -b -P scripts/import-skycastle.py -- /caminho/skycastle.zip`.
+- A cidadela não é mais um castelo flutuante: reaproveita as construções do diorama ao nível do terreno, com praça, ruas, pátios, três saídas, ponte e colisões compartilhadas pelo servidor e cliente. A área urbana é segura e possui minimapa ampliado. Interiores de prédios e plataformas superiores ainda não são exploráveis.
+- Lyra usa o modelo de elfa importado; Orin e Kael permanecem humanoides procedurais. As armas importadas aparecem no equipamento e na exposição de Kael.
+- O Wendigo da Geada e o Devorador Ancestral usam as novas malhas texturizadas, com rig e animações procedurais de movimento e combate. Seus IDs anteriores (direwolf e guardian) são preservados em saves e missões.
+- Mantém mapa de raio 240, 33 spawns em seis espécies, seis missões, personalização de personagem, comércio, equipamentos e saída segura da versão anterior. Spawns próximos foram recolocados fora da cidadela.
+- Os arquivos externos não têm licença informada; confirme autorização antes de redistribuir. O código mantém visuais de reserva e não depende desses arquivos para funcionar.
+
+### Importar os modelos autorizados (opcional, para desenvolvimento)
+
+Com os cinco ZIPs originais numa mesma pasta, Blender 4.x e Python/Pillow instalados:
+
+```bash
+python scripts/prepare-city.py /pasta/skycastle.zip /tmp/aetherion-city
+blender -b -P scripts/import-assets.py -- /pasta /tmp/aetherion-city
+npm test
+```
+
+O primeiro script também atualiza a grade de colisão em public/city.js. A versão privada de teste já incorpora todos os cinco GLBs; no Git ficam apenas os scripts, a grade e o código. Não publique assets de licença desconhecida.
 
 ## Conteúdo preservado da 0.5.0
 
@@ -72,7 +83,7 @@ O acampamento no centro do mapa é seguro e recupera vida. O HUD sugere a regiã
 
 `PORT` é opcional (3000). `DATA_FILE` seleciona o arquivo de dados (padrão: `data/chars.json`). O servidor salva recompensas/equipamentos imediatamente, periodicamente a cada 20 s, ao desconectar e no desligamento normal. Senhas são derivadas com scrypt e salt. Antes de atualizar, pare o servidor e faça uma cópia de `data/chars.json` fora do Git. O diretório `data/` não deve ser publicado.
 
-Não há migração reversa garantida depois de jogar na 0.5.1: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
+Não há migração reversa garantida depois de jogar na 0.5.2: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
 
 ## Testes
 
