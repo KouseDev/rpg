@@ -26,7 +26,11 @@
   solarBlade:['Weapon_Knight_Longsword','OrcSwords_Sword_03'],
   royalBlade:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03'],
   emberBlade:['OrcSwords_Sword_03','Weapon_Greatsword_Claymore'],
-  vesperBlade:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03']
+  vesperBlade:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03'],
+  hunterBow:[],frostBow:[],lunarBow:[],dawnBow:[],duskBow:[],
+  thiefDaggers:[],frostDaggers:[],lunarDaggers:[],dawnDaggers:[],duskDaggers:[],
+  guardSword:['Weapon_Knight_Longsword'],royalShield:['Weapon_Knight_Longsword'],
+  heavyIron:[],heavyMoon:[],heavyDusk:[],twinDawn:[],twinDusk:[]
  });
  const SOCKET=Object.freeze({position:[.014,-.029,.005],angle:Math.PI*.46});
  function swordFrame(name){
@@ -61,5 +65,42 @@
   const colors={luminaBlade:0x81e5f1,bronze:0xd4ad7e,frostBlade:0xa3dfff,moonBlade:0xb6a5ff,solarBlade:0xffcf73,royalBlade:0xffb754,emberBlade:0xf98052,vesperBlade:0xb396ff};if(colors[weapon]){w.traverse(o=>{if(o.isMesh&&o.material){const tint=m=>{const n=m.clone();if(n.color)n.color.multiply(new T.Color(colors[weapon]));if(n.emissive){n.emissive.setHex(colors[weapon]);n.emissiveIntensity=.16;}return n;};o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);}});}w.name='importedWeapon';w.userData.weapon=weapon;w.userData.template=tpl.name;w.visible=true;holder.add(w);
   return w;
  }
- return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip};
+ // Original class-specific meshes, centered on the grip. No named anime asset
+ // is reproduced here. Each offhand is independent and transforms with its wrist.
+ function classWeapon(style,id,offhand=false){
+  const g=new T.Group(),tier=/Dusk|dusk/.test(id)?4:/Dawn|dawn|royal/.test(id)?3:/Moon|lunar/.test(id)?2:/frost/.test(id)?1:0;
+  const col=[0xa79b83,0x8cccd7,0xa995e5,0xe5bf71,0xe181ab][tier],
+   metal=new T.MeshStandardMaterial({color:0xb9c4cd,metalness:.78,roughness:.28}),
+   inset=new T.MeshStandardMaterial({color:col,metalness:.52,roughness:.28,emissive:col,emissiveIntensity:tier*.10}),
+   grip=new T.MeshStandardMaterial({color:0x352923,roughness:.88}),
+   dark=new T.MeshStandardMaterial({color:0x253441,metalness:.53,roughness:.35});
+  function mesh(geo,m,x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;}
+  function cyl(r,h,m,y){return mesh(new T.CylinderGeometry(r,r*.94,h,12),m,0,y,0)}
+  function blade(length,width,heavy=false){const sh=new T.Shape();sh.moveTo(-width*.44,.12);sh.lineTo(-width*.57,length*.58);sh.lineTo(-width*.31,length*.88);sh.lineTo(0,length);sh.lineTo(width*.37,length*.85);sh.lineTo(width*.55,length*.55);sh.lineTo(width*.43,.12);sh.closePath();
+   const b=mesh(new T.ExtrudeGeometry(sh,{depth:.025,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008,steps:1}),metal,0,0,-.0125);
+   const q=new T.Shape();q.moveTo(-width*.19,.15);q.lineTo(-width*.15,length*.73);q.lineTo(0,length*.90);q.lineTo(width*.15,length*.73);q.lineTo(width*.17,.15);q.closePath();
+   mesh(new T.ExtrudeGeometry(q,{depth:.004,bevelEnabled:false}),inset,0,0,.022);
+   mesh(new T.ExtrudeGeometry(q,{depth:.004,bevelEnabled:false}),inset,0,0,-.026);
+   cyl(.021,heavy?.29:.18,grip,heavy?-.095:-.035);cyl(.030,.040,inset,heavy?-.26:-.14);
+   for(const side of [-1,1]){const o=mesh(new T.BoxGeometry(.15,.033,.045),inset,side*(width*.55+.031),.104,0);o.rotation.z=side*.48;}
+   const gem=mesh(new T.OctahedronGeometry(.041),inset,0,.107,.03);gem.scale.y=.85;
+  }
+  if(style==='dual'){blade(offhand?.90:1.08,offhand?.096:.115);}
+  else if(style==='assassin'){blade(.48,.078);}
+  else if(style==='great'){if(offhand)return null;blade(1.42,.16,true);}
+  else if(style==='archer'){
+   if(!offhand)return null;
+   const ps=[new T.Vector3(0,-.67,-.10),new T.Vector3(0,-.49,.075),new T.Vector3(0,-.23,.105),new T.Vector3(0,0,0),new T.Vector3(0,.23,.105),new T.Vector3(0,.49,.075),new T.Vector3(0,.67,-.10)];
+   const curve=new T.CatmullRomCurve3(ps);mesh(new T.TubeGeometry(curve,32,.028,9,false),tier?inset:grip);mesh(new T.CylinderGeometry(.035,.035,.19,12),dark);
+   const string=new T.Line(new T.BufferGeometry().setFromPoints([ps[0],new T.Vector3(0,0,-.10),ps[6]]),new T.LineBasicMaterial({color:0xf6ead8}));string.name='bowString';g.add(string);
+   for(const sign of [-1,1]){const ring=mesh(new T.SphereGeometry(.038,10,8),inset,0,.49*sign,.075);ring.scale.set(.7,1.4,.8)}
+  }else if(style==='shield'&&offhand){
+   const sh=new T.Shape();sh.moveTo(-.25,.24);sh.quadraticCurveTo(0,.38,.25,.24);sh.lineTo(.19,-.06);sh.quadraticCurveTo(.12,-.25,0,-.36);sh.quadraticCurveTo(-.12,-.25,-.19,-.06);sh.closePath();
+   mesh(new T.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelThickness:.015,bevelSize:.018}),metal,0,0,-.012);
+   const mark=mesh(new T.OctahedronGeometry(.105),inset,0,.02,.06);mark.scale.set(.8,1.5,.28);
+   mesh(new T.BoxGeometry(.06,.32,.028),dark,0,.025,.035);mesh(new T.BoxGeometry(.28,.06,.029),dark,0,.025,.036);
+  }else return null;
+  g.name='classWeapon';return g;
+ }
+ return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon};
 });

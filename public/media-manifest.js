@@ -12,7 +12,8 @@ const MEDIA_FILES=[
  ...Array.from({length:4},(_,i)=>'monster_longgrowl'+(i+1)), 'monster_longgrowl3a','monster_longgrowl3b',
  ...Array.from({length:22},(_,i)=>'monster_roar'+(i+1)), ...Array.from({length:4},(_,i)=>'monster_rumble'+(i+1)),
  'monster_shortroar1','monster_softgrowl1','monster_softgrowl2','monster_thud',
- ...Array.from({length:4},(_,i)=>'scifi_monster'+(i+1))].map(n=>'sfx-'+n+'.mp3')
+ ...Array.from({length:4},(_,i)=>'scifi_monster'+(i+1))].map(n=>'sfx-'+n+'.mp3'),
+  "ruin-stone.webp", "ruin-normal.webp"
 ];
 if(typeof module==='object')module.exports=MEDIA_FILES;
 else window.AETHERION_MEDIA=MEDIA_FILES;

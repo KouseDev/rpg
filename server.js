@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.7.0 Beta.
+/* Aetherion Online — servidor 0.7.1 Beta.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -18,8 +18,6 @@ const W=RPG.WORLD,{walkHeight:H,cir:CIR,box:BOX}=W;
 function wallBetween(ax,az,bx,bz){return !W.clearSegment(ax,az,bx,bz,.12);}
 
 /* ---- dados de combate (iguais ao cliente) ---- */
-const AT = { l0: { w: .16, a: .14, r: .24, d: 12, rg: 2.1, c: 10, p: 10 }, l1: { w: .14, a: .14, r: .24, d: 14, rg: 2.2, c: 10, p: 10 },
-  l2: { w: .2, a: .16, r: .38, d: 22, rg: 2.3, c: 14, p: 18 }, hv: { w: .45, a: .16, r: .5, d: 34, rg: 2.5, c: 25, p: 35, hv: true } };
 const PARRY = .25; // janela de parry (0,18 s do cliente + tolerância de latência)
 const ANIMS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'attack', 'attack0','attack1','attack2','heavy','guard', 'dodge', 'hit', 'dead']);
 
@@ -45,20 +43,20 @@ function hurt(w, p, dmg, ex, ez) { const t = now(); if (p.dead || t < p.inv || s
   const dx = ex - p.x, dz = ez - p.z, l = Math.hypot(dx, dz) || 1; let r = 'hit';
   if (p.guard && (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / l > .34) {
     if (t - p.gAt < PARRY) { r = 'parry'; dmg = 0; p.stm = Math.min(100, p.stm + 20); }
-    else { const c = dmg * 1.2; if (p.stm >= c) { p.stm -= c; p.stT = t + .9; dmg = Math.round(dmg * .1); r = 'block'; } else { p.stm = 0; r = 'gbreak'; } } }
+    else { const c = dmg * 1.2 * RPG.guardFactor(p.rpg); if (p.stm >= c) { p.stm -= c; p.stT = t + .9; dmg = Math.round(dmg * .1); r = 'block'; } else { p.stm = 0; r = 'gbreak'; } } }
   p.hp = Math.max(0, p.hp - dmg); if (r === 'hit' || r === 'gbreak') p.inv = t + .4;
   bc(w, { t: 'hurt', id: p.id, r, dmg, x: ex, z: ez });
   if (p.hp <= 0) { p.dead = true; p.guard = false; p.atk = null; bc(w, { t: 'died', id: p.id }); persist(p); save(); }
   return r; }
 
-function hitE(w, p, d) { const fx = Math.sin(p.atk.yaw), fz = Math.cos(p.atk.yaw); if(safe(p.x,p.z))return;
-  w.ens.forEach((e, i) => { if (!RPG.enemyCanBeHit(e) || p.atk.hit.has(i)) return;
-    const dx = e.x - p.x, dz = e.z - p.z, dist = Math.hypot(dx, dz) || .01;
-    if (dist > d.rg + e.r + .3 || (dx * fx + dz * fz) / dist < .3 || wallBetween(p.x, p.z, e.x, e.z)) return;
-    p.atk.hit.add(i); const crit = Math.random() < .12, dmg = Math.round((d.d + RPG.stats(p.rpg).power) * (crit ? 1.8 : 1) * (.9 + Math.random() * .2)), kb = d.hv ? 6 : 3;
-    const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)return;
+function hitE(w, p, d) {
+  for(const {e,i,dx,dz,dist} of RPG.attackTargets(w.ens,p.x,p.z,p.atk.yaw,d,p.atk.hit)){
+    p.atk.hit.add(i);const {crit,dmg}=RPG.attackDamage(p.rpg,d),kb=d.style==='archer'?.5:d.hv?6:3;
+    const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)continue;
     e.contributors.add(p.id);if(k==='dead')award(w,e,p);
-    bc(w, { t: 'hit', by: p.id, e: i, dmg, crit, k, x: r2(e.x), z: r2(e.z) }); }); }
+    bc(w,{t:'hit',by:p.id,e:i,dmg,crit,k,x:r2(e.x),z:r2(e.z)});
+  }
+}
 
 function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt))return;const prevX=e.x,prevZ=e.z,def=RPG.tempo(e.type,e.hp); let tp = null, dist = 1e9;
   for (const p of w.players.values()) { if (p.dead || W.floor(p.x,p.z)!==W.floor(e.x,e.z) || safe(p.x,p.z)) continue; const d = Math.hypot(p.x - e.x, p.z - e.z); if (d < dist) { dist = d; tp = p; } }
@@ -85,7 +83,7 @@ function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt))return;const prevX=e.x,pre
 
 function stepWorld(w, dt) { const t = now();
   for (const p of w.players.values()) { if(!p.dead&&safe(p.x,p.z))p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+6*dt); if (t > p.stT && !p.guard && !p.dead) p.stm = Math.min(100, p.stm + 25 * dt);
-    if (p.atk) { const d = p.atk.d; if (t >= p.atk.t0 + d.w && t < p.atk.t0 + d.w + d.a) hitE(w, p, d); else if (t >= p.atk.t0 + d.w + d.a + d.r) p.atk = null; } }
+    if (p.atk) { const d = p.atk.d; if (t >= p.atk.t0 + d.w && t < p.atk.t0 + d.w + d.a && (!p.atk.did || d.style!=='archer')) {if(!p.atk.did&&d.style==='archer')bc(w,{t:'arrow',id:p.id,x:r2(p.x),z:r2(p.z),yaw:p.atk.yaw,range:d.rg});p.atk.did=true;hitE(w, p, d);} else if (t >= p.atk.t0 + d.w + d.a + d.r) p.atk = null; } }
   for (const e of w.ens) ai(w, e, dt, t); }
 function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance]);
   const es = w.ens.map(e => [r2(e.x), r2(e.z), r2(e.yaw), e.state, e.hp, e.mhp,e.type,e.pattern||'charge']);
@@ -128,11 +126,16 @@ function handle(p, m) { const t = now(), w = p.w;
       if (p.dead) return;
       if (Math.hypot(m.x - p.x, m.z - p.z) > 13 * dt + 1.5 || (!W.floor(m.x,m.z)||W.floor(m.x,m.z)!==W.floor(p.x,p.z)) || !W.clearSegment(p.x,p.z,m.x,m.z)) { send(p.ws, { t: 'tp', x: r2(p.x), z: r2(p.z) }); return; }
       p.x = m.x; p.z = m.z; p.y = clamp(m.y,H(p.x,p.z),H(p.x,p.z)+1.55); p.yaw = m.yaw; p.sp = m.sp; p.anim = ANIMS.has(m.a) ? m.a : 'idle';const q=RPG.visitQuests(p.rpg,p.x,p.z);if(q.changed){persist(p);syncProfile(p);for(const name of q.ready)send(p.ws,{t:'notice',message:'Objetivo concluído: '+name});save();} break; }
-    case 'atk': { const d = Object.prototype.hasOwnProperty.call(AT, m.k) ? AT[m.k] : null; if (!d || p.dead || !num(m.yaw, -10, 10)) return;
-      if (p.atk && t < p.atk.t0 + p.atk.d.w + p.atk.d.a + p.atk.d.r - .06) return; if (t - p.lastAtk < .1) return; if (p.stm < d.c) return;
-      p.lastAtk = t; p.stm = Math.max(0, p.stm - d.c); p.stT = t + .9; p.guard = false; p.yaw = m.yaw; p.atk = { d, t0: t, hit: new Set(),yaw:m.yaw }; break; }
-    case 'guard': if (p.dead) return; if (m.on && !p.guard) p.gAt = t; p.guard = !!m.on; break;
-    case 'dodge': if (p.dead || p.stm < 18 || t < p.inv - .1) return; p.stm -= 18; p.stT = t + .9; p.inv = t + .24; p.guard = false; break;
+    case 'atk': { const d=RPG.attack(p.rpg,m.k);if(!d||p.dead||!num(m.yaw,-10,10))return;
+      const prev=p.atk,chain=m.k==='l1'||m.k==='l2';
+      // Only a legitimate combo can cancel recovery, after its active frames.
+      // An archer cannot submit fake combo finishers, and clients never set damage.
+      if(chain&&(!prev||prev.d.style!==d.style||d.style==='archer'||prev.d.key!=='l'+(Number(m.k[1])-1)||t<prev.t0+prev.d.w+prev.d.a-.035))return;
+      if(!chain&&prev&&t<prev.t0+prev.d.w+prev.d.a+prev.d.r-.06)return;
+      if(t-p.lastAtk<.1||p.stm<d.c||safe(p.x,p.z))return;
+      p.lastAtk=t;p.stm=Math.max(0,p.stm-d.c);p.stT=t+.9;p.guard=false;p.yaw=m.yaw;p.atk={d,t0:t,hit:new Set(),yaw:m.yaw};break; }
+    case 'guard': if (p.dead || (m.on&&p.atk)) return; if (m.on && !p.guard) p.gAt = t; p.guard = !!m.on; break;
+    case 'dodge': if (p.dead || p.stm < RPG.dodgeCost(p.rpg) || t < p.inv - .1 || (p.atk&&t<p.atk.t0+p.atk.d.w+p.atk.d.a-.03)) return; p.stm -= RPG.dodgeCost(p.rpg); p.stT = t + .9; p.inv = t + .24; p.guard = false; break;
     case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 200); if (!text || t - p.lastChat < .6) return; p.lastChat = t; bc(w, { t: 'chat', from: p.name, text }); break; }
     case 'portal': {if(p.dead||t-(p.lastPortal||-10)<1.25)return;const a=RPG.travel(p.x,p.z,w.unlocked);if(!a.ok){send(p.ws,{t:'notice',message:a.message});return;}
       p.lastPortal=t;[p.x,p.z]=a.position;p.y=H(p.x,p.z);p.atk=null;p.guard=false;p.anim='idle';p.sp=0;p.inv=t+1;p.lastMv=t;persist(p);save();
@@ -145,7 +148,7 @@ function handle(p, m) { const t = now(), w = p.w;
       send(p.ws,{t:'notice',message:result.message});break;
     }
     case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
-    case 'equip': if(!p.dead&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
+    case 'equip': if(!p.dead&&(!p.atk||RPG.styleOf(m.id)===RPG.styleOf(p.rpg)||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;p.hp=hp;persist(p);syncProfile(p);save();break; }
     case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = 100; p.x = 0; p.z = 0; p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
@@ -162,7 +165,7 @@ const ASSETS={
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
   '/weapons.js':['weapons.js','public/weapons.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
-  ...Object.fromEntries(['city-houses','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
+  ...Object.fromEntries(['city-houses','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
 };
 const srv=http.createServer((req,res)=>{

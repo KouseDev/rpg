@@ -1,13 +1,13 @@
-# Aetherion Online — 0.7.0 Beta | Expedição dos Reinos
+# Aetherion Online — 0.7.1 Beta | Caminhos das Lâminas
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.0-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.1-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.0-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.0 Beta.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.1-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.1 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -21,6 +21,24 @@ A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo.
 5. Quick Tunnel é público para quem tem a URL e destina-se a testes, não é hospedagem privada ou SLA. Não compartilhe o link publicamente; use código aleatório e senhas exclusivas. Não abra portas no roteador. Se já utiliza VPN privada, compartilhe seu IP da VPN e o código em vez do túnel. Se o túnel ficar indisponível, o link pode expirar.
 
 O ping aparece no HUD, e a lista de colegas informa distância/andar. Reconexão automática tem 12 tentativas progressivas. O servidor detecta conexões mortas, limita abertura de sessões/autenticações e descarta snapshots obsoletos quando a conexão está congestionada. Não há garantia de jogo sem lag; velocidade e latência dependem do anfitrião e da rede.
+
+## 0.7.1 Beta — Caminhos das Lâminas
+
+Cinco estilos determinados pela arma equipada, com 17 novos equipamentos e progressão por nível e reino. O servidor calcula a classe, dano, alcance, custo, postura e alvo usando exclusivamente o equipamento persistido. Não há perda de saves nem classe permanente; equipes podem trocar de estilo equipando uma arma que possuam. O arco dispara em cone estreito e atinge somente o primeiro inimigo válido, com linha de visão e sem dano em zona segura. O efeito da flecha é visual; acerto autoritativo instantâneo no momento de soltar a corda. O combo só pode encadear o próximo golpe legítimo depois dos frames ativos; cada golpe captura o poder da arma de início. Guarda e esquiva têm custo por estilo.
+
+| Estilo | Primeira arma | Nível | Preço |
+|---|---|---:|---:|
+| Cavaleiro | Espada de aprendiz | 1 | inicial |
+| Arqueiro | Arco do Batedor | 2 | 70 ouro |
+| Assassino | Adagas da Névoa | 3 | 145 ouro |
+| Espadachim pesado | Montante do Peregrino | 5 | 300 ouro |
+| Dançarino das Lâminas | Gêmeas do Firmamento | 34 | 23.500 ouro (Solária) |
+
+Gêmeas do Equinócio: Nv. 46, 46.000 ouro em Vesper. Ambas as armas duplas só estão disponíveis por compra nos ferreiros avançados. Outros estilos têm equipamentos de progressão na loja e drops raros adequados ao nível. Adagas privilegiam críticos, arco a distância, montante postura e cavaleiro defesa; dois sabres consomem mais stamina. As espadas duplas são designs originais, não cópias de espadas específicas de outras obras. Escudo e equipamentos continuam usando J/R/L/Q; arco usa mira e corda visual, montante tenta alcançar o cabo com a mão auxiliar.
+
+Novo visual Viajante 3D em Inventário > Aparência > Visual. Malha do aventureiro fornecido, retargetada para o esqueleto de gameplay mantendo o movimento e sockets. Personagens antigos preservam aparência; skins clássicas continuam disponíveis. Novos personagens começam com o Viajante; modelagem texturizada tem cabelo fixo e tintas aproximadas (pele, cabelo e roupa). Alguns comerciantes e guardas usam o modelo; Lyra e outros NPCs mantêm identidade anterior. Animais e sentinelas foram remodelados com silhuetas arredondadas, membros articulados, presas, olhos, pelagem, armaduras, chifres e materiais; Leão da Aurora quadrúpede e Soberano com asas. Criaturas externas wendigo e ghoul preservadas. Malhas compartilhadas para reduzir consumo de memória.
+
+Pure3D Medieval bld_13: OBJ com albedo e normal corretos, redimensionado à pegada sólida preexistente em algumas casas de Solária. Não prometemos interior no novo asset. HouseTexture.rar é atlas UV; recorte de pedra e normal foi usado em materiais de ruína, sem aplicar o atlas inteiro em UV incompatível. Arquivos duplicados, STL pesados e modelos de armas reconhecíveis de obras externas não foram importados indiscriminadamente. Revise licenças dos terceiros antes de publicar. Modelos e mídia derivados continuam no build privado; o repositório só guarda código, roteiro de importação e referência aos nomes dos assets.
 
 ## 0.7.0 Beta — Expedição dos Reinos
 
@@ -228,3 +246,12 @@ AETHERION_BUILD_TOOLS=/tmp/aeth-build npm run build:desktop -- win-x64 /tmp/aeth
 ```
 
 Resultado em `dist/` (fora do Git). O builder gera o blob SEA, inclui HTML, regras, mundo, Three.js, GLTFLoader, clipes retargetados e GLBs opcionais e injeta no PE do Node. A assinatura do runtime original é removida porque o binário é modificado. A distribuição privada de testes inclui as licenças das dependências. Um pacote Linux gerado pelo mesmo método foi executado e conferido; a execução nativa do .exe no Windows ainda requer teste do grupo.
+
+### Reproduzir os assets privados da 0.7.1
+
+```bash
+blender -b -P scripts/import-beta-house.py -- /pasta/Pure3D_Medieval_bld_13.zip
+python scripts/prepare-beta-assets.py /pasta/HouseTexture.rar /pasta/aetherion-adventurer-rig.glb
+```
+
+Esses arquivos não são baixados automaticamente de serviços externos. Utilize somente os assets de origem e com licenças compatíveis.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1 Beta — Caminhos das Lâminas
+- Cinco estilos por equipamento: cavaleiro, arqueiro, assassino, montante e espadas duplas lendárias. 17 armas novas, lojas escalonadas, drops de classe e duas armas duplas exclusivas de compra.
+- Cálculo de combate compartilhado, alvo único do arco com linha de visão, combos e stamina validados no servidor, poder de arma fixado durante golpe, efeitos de flecha sincronizados.
+- Modelo Viajante 3D original retargetado aos joints do personagem, tintas de roupa e opções clássicas; alguns NPCs de maior detalhe.
+- Javalis, lobos, sentinelas, slimes e chefes com formas suaves e detalhes, geometria compartilhada; wendigo/ghoul existentes preservados.
+- Armas originais com sockets esquerdo/direito, corda móvel, postura de arqueiro e mão auxiliar do montante. Casas Pure3D com mapas de textura e recorte compatível do atlas de pedra; pegadas de colisão preservadas.
+- Testes de estilos, compra e rede; sem migração de saves ou hospedagem.
+
 ## 0.7.0 Beta — Expedição dos Reinos
 - Primeiro release beta privado: quatro andares, 161 spawns, 26 tipos de criatura, 39 missões e 12 NPCs.
 - Nova progressão até Nv. 50, 14 equipamentos adicionais, materiais de Lúmina/Solária/Vesper e 4 chefes. Recompensas e conquistas autoritativas; saves antigos preservados.

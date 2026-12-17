@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.7.0', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.7.1', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -42,7 +42,64 @@
   royalSeal:{name:'Selo de Solária',rarity:'épico'},
   vesperSeal:{name:'Selo de Vesper',rarity:'épico'}
  });
- const APPEARANCE={skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta'],style:['Curto','Lateral','Comprido']};
+ // Combat styles are inferred from the equipped weapon, not from a client-claimed class.
+ const STYLES=Object.freeze({
+  knight:{name:'Cavaleiro',description:'Combate equilibrado, defesa e quebra de postura.',guard:1,crit:.12,dodge:18},
+  archer:{name:'Arqueiro',description:'Disparos precisos à distância; apenas um alvo por flecha. Guarda frágil.',guard:1.65,crit:.16,dodge:16},
+  assassin:{name:'Assassino',description:'Adagas velozes, críticos frequentes e alcance curto. Evite enfrentar golpes de frente.',guard:1.5,crit:.28,dodge:14},
+  dual:{name:'Dançarino das Lâminas',description:'Duas espadas, combos amplos e ataque forte. Exige domínio e bastante stamina.',guard:1.25,crit:.18,dodge:19},
+  great:{name:'Espadachim pesado',description:'Uma espada de duas mãos, ataques lentos e forte quebra de postura.',guard:.95,crit:.12,dodge:22}
+ });
+ Object.assign(ITEMS,{
+  hunterBow:{name:'Arco do Batedor',rarity:'incomum',slot:'weapon',style:'archer',power:3,level:2},
+  frostBow:{name:'Arco da Geada',rarity:'raro',slot:'weapon',style:'archer',power:24,level:12},
+  lunarBow:{name:'Arco da Lua Crescente',rarity:'épico',slot:'weapon',style:'archer',power:43,level:23},
+  dawnBow:{name:'Arco da Aurora',rarity:'lendário',slot:'weapon',style:'archer',power:72,level:32},
+  duskBow:{name:'Arco das Estrelas',rarity:'lendário',slot:'weapon',style:'archer',power:115,level:44},
+  thiefDaggers:{name:'Adagas da Névoa',rarity:'incomum',slot:'weapon',style:'assassin',power:4,level:3},
+  frostDaggers:{name:'Garras de Nivara',rarity:'raro',slot:'weapon',style:'assassin',power:26,level:12},
+  lunarDaggers:{name:'Presas da Lua',rarity:'épico',slot:'weapon',style:'assassin',power:44,level:23},
+  dawnDaggers:{name:'Agulhas da Coroa',rarity:'lendário',slot:'weapon',style:'assassin',power:71,level:32},
+  duskDaggers:{name:'Lâminas do Silêncio',rarity:'lendário',slot:'weapon',style:'assassin',power:116,level:44},
+  guardSword:{name:'Espada e escudo da Vigília',rarity:'raro',slot:'weapon',style:'knight',shield:true,power:11,level:4},
+  royalShield:{name:'Espada e escudo da Coroa',rarity:'lendário',slot:'weapon',style:'knight',shield:true,power:76,level:32},
+  heavyIron:{name:'Montante do Peregrino',rarity:'raro',slot:'weapon',style:'great',power:13,level:5},
+  heavyMoon:{name:'Montante da Lua',rarity:'épico',slot:'weapon',style:'great',power:45,level:23},
+  heavyDusk:{name:'Montante de Obsidiana',rarity:'lendário',slot:'weapon',style:'great',power:111,level:44},
+  twinDawn:{name:'Gêmeas do Firmamento',rarity:'lendário',slot:'weapon',style:'dual',power:82,level:34},
+  twinDusk:{name:'Gêmeas do Equinócio',rarity:'lendário',slot:'weapon',style:'dual',power:132,level:46}
+ });
+ const BASE_ATTACKS={
+  l0:{w:.16,a:.14,r:.24,d:12,rg:2.1,c:10,p:10,tilt:.9},
+  l1:{w:.14,a:.14,r:.24,d:14,rg:2.2,c:10,p:10,tilt:0},
+  l2:{w:.2,a:.16,r:.38,d:22,rg:2.3,c:14,p:18,tilt:-.9},
+  hv:{w:.45,a:.16,r:.5,d:34,rg:2.5,c:25,p:35,tilt:1.45,hv:true}
+ };
+ const styleOf=p=>ITEMS[typeof p==='string'?p:p?.equipment?.weapon]?.style||'knight';
+ function attack(p,key){
+  if(!Object.prototype.hasOwnProperty.call(BASE_ATTACKS,key))return null;
+  const style=styleOf(p),heavy=key==='hv',d={...BASE_ATTACKS[key],key,style,crit:STYLES[style].crit,arc:.3,targets:Infinity,power:stats(p).power};
+  if(style==='archer')Object.assign(d,{w:heavy?.75:.36,a:.13,r:heavy?.58:.37,d:heavy?32:15,rg:heavy?17:12,c:heavy?28:13,p:heavy?15:4,arc:heavy?.965:.94,targets:1,power:Math.round(d.power*.89)});
+  if(style==='assassin')Object.assign(d,{w:d.w*.7,a:d.a*.8,r:d.r*.64,d:d.d*.75,rg:heavy?1.95:1.6,c:heavy?22:8,p:d.p*.55,arc:.5,power:Math.round(d.power*.73)});
+  if(style==='dual')Object.assign(d,{w:d.w*.95,a:d.a,r:d.r*.86,d:d.d*1.36,rg:heavy?2.85:2.5,c:heavy?34:key==='l2'?21:16,p:d.p*1.12,arc:heavy?-.1:.12,power:Math.round(d.power*1.07)});
+  if(style==='great')Object.assign(d,{w:d.w*1.55,a:d.a*1.1,r:d.r*1.35,d:d.d*1.46,rg:heavy?3.3:2.75,c:heavy?31:15,p:d.p*1.7,arc:.14,power:Math.round(d.power*1.1)});
+  return d;
+ }
+ function attackTargets(enemies,x,z,yaw,d,hit){
+  if(WORLD.safe(x,z)||!WORLD.floor(x,z))return [];
+  const fx=Math.sin(yaw),fz=Math.cos(yaw),eligible=[];
+  for(let i=0;i<enemies.length;i++){const e=enemies[i];if(hit?.has(i)||!enemyCanBeHit(e)||WORLD.floor(e.x,e.z)!==WORLD.floor(x,z))continue;
+   const dx=e.x-x,dz=e.z-z,dist=Math.hypot(dx,dz)||.01,aim=(dx*fx+dz*fz)/dist;
+   if(dist>d.rg+e.r+.12||aim<(d.arc??.3)||!WORLD.clearSegment(x,z,e.x,e.z,.12))continue;
+   eligible.push({e,i,dx,dz,dist,aim});
+  }
+  eligible.sort((a,b)=>a.dist-b.dist||b.aim-a.aim||a.i-b.i);
+  const cap=d.targets??Infinity;return eligible.slice(0,Math.max(0,cap-(hit?.size||0)));
+ }
+ function attackDamage(p,d,random=Math.random){const crit=random()<(d.crit??.12);return {crit,dmg:Math.max(1,Math.round((d.d+(d.power??stats(p).power))*(crit?1.8:1)*(.9+random()*.2)))}}
+ const guardFactor=p=>ITEMS[p.equipment.weapon]?.shield?.74:STYLES[styleOf(p)].guard;
+ const dodgeCost=p=>STYLES[styleOf(p)].dodge;
+ const APPEARANCE={skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta'],style:['Curto','Lateral','Comprido','Viajante 3D (modelo texturizado)']};
  function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
  const MONSTERS={
   boar:{name:'Javali selvagem',level:1,hp:60,posture:40,r:.60,damage:18,speed:4.6,charge:10,aggro:13,range:6.8,windup:.75,active:.65,recover:1.1,respawn:18,xp:26,gold:8,loot:[['meat',1],['potion',.35],['iron',.16],['leather',.20]]},
@@ -78,6 +135,14 @@
  MONSTERS.warden.boss=true;
  for(const id of ['luminaBoss','solarBoss','vesperBoss'])MONSTERS[id].pulse=true;
  MONSTERS.lumina.loot.push(['crystal',.4]);MONSTERS.luminaWolf.loot.push(['crystal',.7]);MONSTERS.luminaSentinel.loot.push(['crystal',1]);
+ // Alternative class gear can also be found during the normal adventure.
+ // Each new drop belongs to that species only (variant loot arrays may share references).
+ for(const [type,items] of Object.entries({
+  boar:[['hunterBow',.10]],mossBoar:[['thiefDaggers',.12]],wolf:[['guardSword',.10],['heavyIron',.07]],
+  direwolf:[['frostBow',.12],['frostDaggers',.12]],moonStalker:[['lunarBow',.16],['lunarDaggers',.16]],
+  crystalKnight:[['heavyMoon',.14]],solarBoss:[['dawnBow',.33],['dawnDaggers',.33],['royalShield',.30]],
+  emberWraith:[['duskBow',.16],['duskDaggers',.16],['heavyDusk',.16]]
+ })){MONSTERS[type].loot=[...MONSTERS[type].loot,...items];}
  const BOSS_UNLOCK={warden:2,luminaBoss:3,solarBoss:4};
  const unlockValue=v=>Number.isInteger(v)?Math.max(1,Math.min(4,v)):1;
  function tempo(type,hp){const d=MONSTERS[type];return d.boss&&hp<=d.hp*.5?{...d,charge:d.charge*1.33,windup:d.windup*.66,damage:d.damage+Math.round(d.damage*.17),recover:d.recover*.71}:d;}
@@ -189,6 +254,12 @@
  solarSmith:{buy:{potion:12,solarBlade:3550,solarArmor:3900,royalBlade:5400,royalArmor:5700},sell:{sunstone:85}},
  solarTrader:{buy:{potion:12},sell:{sunstone:85,crystal:50}},
  vesperSmith:{buy:{potion:12,emberBlade:7200,emberArmor:7900,vesperBlade:11200,vesperArmor:12000},sell:{ember:125,sunstone:85}}};
+ // Tiered class sets follow the same region economy. Twins are deliberately rare
+ // purchases in later realms; there is no cheap loot bypass.
+ Object.assign(SHOP.smith.buy,{hunterBow:70,thiefDaggers:145,guardSword:225,heavyIron:300,frostBow:850,frostDaggers:850});
+ Object.assign(SHOP.luminaTrader.buy,{lunarBow:2600,lunarDaggers:2600,heavyMoon:2800});
+ Object.assign(SHOP.solarSmith.buy,{dawnBow:5400,dawnDaggers:5400,royalShield:5600,twinDawn:23500});
+ Object.assign(SHOP.vesperSmith.buy,{duskBow:11200,duskDaggers:11200,heavyDusk:11800,twinDusk:46000});
  const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const int=(v,min,max,def)=>Number.isSafeInteger(v)?Math.min(max,Math.max(min,v)):def;
@@ -204,7 +275,7 @@
   for(const slot of Object.keys(equipment)){const id=eq[slot];if(typeof id==='string'&&own(ITEMS,id)&&ITEMS[id].slot===slot&&inv[id]&&ITEMS[id].level<=level)equipment[slot]=id;}
   const quests={};
   if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active',completed:int(saved.completed,0,999999,saved.state==='claimed'?1:0)};}}
-  const result={level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
+  const result={level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance||(!raw?{style:3}:{}))};refreshQuestItems(result);return result;
  }
  function stats(p){return {maxHp:100+12*(p.level-1),power:(p.level-1)*2+ITEMS[p.equipment.weapon].power,armor:(p.level-1)+ITEMS[p.equipment.armor].armor};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
@@ -354,5 +425,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,region};
+ return {VERSION,STYLES,styleOf,attack,attackTargets,attackDamage,guardFactor,dodgeCost,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,region};
 });
