@@ -1,0 +1,10 @@
+{
+  "name": "aetherion-online",
+  "version": "0.3.0",
+  "description": "Aetherion Online — servidor multiplayer (Fase 3)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "UNLICENSED"
+}
