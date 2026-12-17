@@ -1,10 +1,10 @@
 /* Regras compartilhadas por cliente solo e servidor. No multiplayer, só o servidor concede recompensas. */
 (function(root,factory){
- if(typeof module==='object'&&module.exports) module.exports=factory(require('./city'));
- else root.AetherionRPG=factory(root.AetherionCity);
-})(typeof globalThis!=='undefined'?globalThis:this,function(CITY){
+ if(typeof module==='object'&&module.exports) module.exports=factory(require('./city'),require('./world'));
+ else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
+})(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.5.2', MAX_LEVEL=30, WORLD_RADIUS=240, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.5.3', MAX_LEVEL=30, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -37,7 +37,8 @@
   ['golem',53,61],['golem',69,72],['golem',79,53],
   ['wolf',-105,-65],['wolf',-124,-45],['golem',116,78],['golem',105,98],
   ['direwolf',-85,-145],['direwolf',-115,-150],['direwolf',-145,-120],['direwolf',-155,-90],['direwolf',-95,-185],['direwolf',-42,-180],
-  ['guardian',130,88],['guardian',152,110],['guardian',166,60],['guardian',185,35],['guardian',141,143],['guardian',93,160]
+  ['guardian',130,88],['guardian',152,110],['guardian',166,60],['guardian',185,35],['guardian',141,143],['guardian',93,160],
+  ['direwolf',-202,-144],['direwolf',-232,-110],['direwolf',-235,-143],['wolf',-245,25],['wolf',-190,115],['golem',179,190],['guardian',239,105],['guardian',228,146],['guardian',188,185],['boar',-27,110],['slime',89,-175]
  ];
  // Vila e pontos de interação compartilhados por cliente e servidor.
  const NPCS={
@@ -45,7 +46,7 @@
   merchant:{name:'Orin',role:'Mercador',x:-21,z:-8,dialog:'Ouro por provisões, e materiais de caça por ouro. Fazemos bons negócios!'},
   smith:{name:'Kael',role:'Ferreiro',x:11,z:5,dialog:'Uma lâmina confiável faz toda a diferença. Escolha uma arma ou armadura para sua próxima jornada.'}
  };
- const LANDMARKS=[[-65,-130,'crystal'],[-126,-108,'crystal'],[-103,-174,'crystal'],[116,126,'obelisk'],[158,94,'obelisk'],[177,48,'obelisk']];
+ const LANDMARKS=WORLD.landmarks;
  const VILLAGE_BOXES=[];
  const QUESTS={
   first_hunt:{name:'Primeiros passos',desc:'Derrote 3 javalis nos Campos de Valen.',type:'boar',target:3,level:1,xp:60,gold:36,potions:2},
@@ -125,5 +126,5 @@
   return [x,z];
  }
  function region(x,z){return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,CITY,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,SPAWNS,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
+ return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,SPAWNS,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
 });
