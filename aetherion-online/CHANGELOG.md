@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 — Cidadela de Aetheria
+- Reconstrução em escala jogável: praça no terreno, ruas, ponte, três saídas e área segura, sem base rochosa flutuante.
+- Colisão derivada das construções, compartilhada pelo cliente/servidor; spawns externos, proteção e recuperação de saves em posições bloqueadas.
+- Lyra com modelo de elfa; novos visuais texturizados de Wendigo e Devorador, animação procedural e armas reais no equipamento.
+- Minimap local, zonas seguras, navegação e compras testadas; progresso antigo mantido.
+- Importadores reprodutíveis, fallback procedural e cinco modelos embutidos na distribuição privada, pendente verificação de licença.
+
 ## 0.5.1 — Horizontes de Aetheria
 - Mapa expandido, novas regiões e 33 spawns de seis espécies; duas missões adicionais.
 - Avatares articulados mais detalhados, aparência personalizável persistente e sincronizada, prévia 3D, armaduras visíveis.
