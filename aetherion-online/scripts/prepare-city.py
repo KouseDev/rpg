@@ -26,7 +26,7 @@ comps=collections.defaultdict(list)
 for i in range(len(v)):comps[root(i)].append(i)
 scale=.8
 def world(p,shift=0):return ((p[0]-15)*scale,(p[1]-25.7-shift)*scale,(p[2]-45)*scale)
-valid={};transformed=[None]*len(v)
+valid={};bounds={};transformed=[None]*len(v)
 for k,ii in comps.items():
     lo=[min(v[i][j] for i in ii) for j in range(3)];hi=[max(v[i][j] for i in ii) for j in range(3)]
     mid=[(a+b)/2 for a,b in zip(lo,hi)]
@@ -34,8 +34,27 @@ for k,ii in comps.items():
     shift=17.1 if lo[1]>=42.4 and -13<mid[0]<17 and -36<mid[2]<-14 else 0
     # Retira módulos da muralha exatamente onde ficam novos portões sul e leste.
     if (10<mid[0]<20 and 64.6<mid[2]<70.6) or (47<mid[0]<52 and 29<mid[2]<36.5):continue
+    # Retira pedras finas do chão do diorama (eram visuais sem volume útil).
+    if 25.3<=lo[1]<=26.25 and hi[1]-lo[1]<.52 and max(hi[0]-lo[0],hi[2]-lo[2])<3.6:continue
+    # Desmonta bonecos e objetos estáticos sobre o caminho de saída da praça.
+    wx,_,wz=world(mid,shift)
+    if -.9<wx<6.7 and 2.6<wz<9.4:continue
     valid[k]=True
     for i in ii:transformed[i]=world(v[i],shift)
+    a,b=world(lo,shift),world(hi,shift);bounds[k]=(a,b)
+# Remove componentes órfãos no ar: só mantemos o que está ancorado ao chão
+# ou toca outra peça já apoiada. Tolerância para enfeites/encaixes de telhado.
+supported={k for k,(a,b) in bounds.items() if a[1]<=.60}
+remaining=set(valid)-supported
+while remaining:
+    added=set()
+    for k in remaining:
+        a,b=bounds[k]
+        if any(all(a[j]<=bounds[t][1][j]+.42 and b[j]>=bounds[t][0][j]-.42 for j in (0,1,2)) for t in supported):added.add(k)
+    if not added:break
+    supported.update(added);remaining-=added
+for k in remaining:valid.pop(k,None)
+print('componentes suspensos removidos:',len(remaining))
 # Mantém índices OBJ e UV originais; pontos não utilizados não entram no GLB.
 used=[f for f in faces if root(vid(f[0])) in valid]
 mapping={i:idx+1 for idx,i in enumerate(sorted({vid(t) for f in used for t in f}))}
@@ -74,8 +93,7 @@ data={'x':X,'z':Z,'step':STEP,'w':W,'h':H,'bits':b}
 # Mantenha a grade compartilhada sincronizada com o cenário exportado.
 target=pathlib.Path(__file__).resolve().parent.parent/'public/city.js'
 source=target.read_text()
-source,count=re.subn(r'const D=\{[^
-]+?\},bytes=',lambda _:'const D='+json.dumps(data,separators=(',',':'))+',bytes=',source,count=1)
+source,count=re.subn(r'const D=\{[^\n]+?\},bytes=',lambda _:'const D='+json.dumps(data,separators=(',',':'))+',bytes=',source,count=1)
 if count!=1:raise RuntimeError('Não foi possível sincronizar a grade de colisão')
 target.write_text(source)
 

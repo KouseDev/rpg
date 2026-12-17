@@ -9,3 +9,7 @@ dist/
 public/assets/skycastle.glb
 
 public/assets/*.glb
+
+public/assets/motion.json
+
+__pycache__/

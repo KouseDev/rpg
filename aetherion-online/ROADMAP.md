@@ -9,6 +9,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.5.0 — Um mundo vivo (entrega de testes):** vila com zona segura, três NPCs, quatro missões, comércio, minimapa e executável Windows x64. Critérios pendentes: rodar no PC dos amigos e ajustar balanceamento.
 - **0.5.1 — Horizontes de Aetheria:** personalização e visual humanoide, expansão de mapa, seis espécies e seis missões, praça/castelo suspenso e saída segura. 
 - **0.5.2 — Cidadela de Aetheria:** cidade no terreno com colisão, três portões, NPC importado, novos visuais de monstros e armas. Próximo: interiores, feedback da cidade e party.
+- **0.5.3 — Caminhos da Vigília:** física compartilhada, limpeza da cidade, portões e mercado, animações retargetadas, raio 300, 44 spawns e postos de exploração.
 - **0.6.0 — O poder da espada:** maestria, habilidades, armas diferentes, aprimoramento/crafting, party com objetivos compartilhados.
 - **0.7.0 — A conquista:** dungeon, elites, chefe com padrões próprios e portal para o segundo andar; progresso coletivo salvo.
 - **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.

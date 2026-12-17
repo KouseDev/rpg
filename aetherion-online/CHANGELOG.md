@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.3 — Caminhos da Vigília
+- Física compartilhada com teste de trajetória em todas as estruturas, árvores e rochas; recuperação de saves em obstáculos e correção de empurrões.
+- Raio 300, 44 spawns, postos externos e vegetação aprimorada.
+- Cidade limpa de componentes no ar, pedras dispersas e peças estáticas na saída da praça. Estradas em pedra e nova banca.
+- Onze modelos FBX medievais (portões, torres, muralhas, armas), texturas PBR e facção azul. Placas nos arcos e minimapa coerente.
+- Espadas alinhadas pelo eixo longo e pivô na empunhadura. Clipes UAL1/2 retargetados, Lyra e NPCs animados; trecho MCO para golpe pesado.
+- Testes de colisão compartilhada, rotas e preservação de progresso.
+
 ## 0.5.2 — Cidadela de Aetheria
 - Reconstrução em escala jogável: praça no terreno, ruas, ponte, três saídas e área segura, sem base rochosa flutuante.
 - Colisão derivada das construções, compartilhada pelo cliente/servidor; spawns externos, proteção e recuperação de saves em posições bloqueadas.

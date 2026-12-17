@@ -1,13 +1,13 @@
-# Aetherion Online — 0.5.2 | Cidadela de Aetheria
+# Aetherion Online — 0.5.3 | Caminhos da Vigília
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.2-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.3-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.2-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.2.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.3-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.3.
 - A conexão funciona em LAN ou em rede VPN/servidor HTTPS já configurado. O executável não cria um túnel nem abre as portas do roteador. Não use HTTP não criptografado para enviar credenciais pela internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -41,7 +41,28 @@ Para amigos de fora da sua rede, use uma instância compartilhada com HTTPS e We
 | Enter | Chat |
 | Esc | Menu |
 
-A cidadela no centro do mapa é seguro e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
+A cidadela no centro do mapa é segura e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
+
+## Conteúdo da 0.5.3 — Caminhos da Vigília
+
+- Raio do mapa passa de 240 a 300 (56,25% de área adicional), com 44 pontos de aparecimento de seis espécies, os mesmos níveis, seis missões, inventário, comércio e saves.
+- Terreno e distribuição de árvores, rochas, estruturas e obstáculos compartilhados de forma determinística por cliente e servidor. Movimento varrido, não apenas posição final; colisões de paredes, árvores, rochas, portões abertos, corrimãos, banca e exposição de armas. Recoloca saves antigos que estejam dentro de algum obstáculo.
+- Cidadela limpa de pedras baixas e componentes suspensos; caminhos em pedra acompanhando o solo, praça, três portões físicos com placas e letras no minimapa, banca de provisões e novos postos nas regiões distantes.
+- Onze modelos do pacote Medieval Kingdom FBX Part 2 convertidos para GLB otimizado (arquitetura, torres, equipamento e armas); materiais de facção Royal Blue. Portões e estruturas são posicionados por código, não por diorama. O jogador mantém o avatar personalizável; lâminas alinhadas pelo eixo e centro da empunhadura.
+- Clipes UAL1 e UAL2 de Quaternius (CC0) adaptados para os pivôs do avatar e para o rig original de Lyra; marcha, corrida, parada, defesa, salto, ataque, esquiva e NPCs vivos. Ataque pesado usa um trecho in-place do combo MCO. Física, dano e tempo de combate continuam determinados pelas regras do jogo.
+- Vegetação mais suave, cores/texturas, visibilidade por distância dos monstros e placas de NPC menores. As malhas dos monstros enviados anteriormente continuam com rig procedural; não foram fornecidas animações específicas para eles.
+
+### Importar os assets autorizados da 0.5.3
+
+Use os scripts antigos (abaixo) para gerar a cidadela, elfa, monstros e armas Orc; depois:
+
+```bash
+blender -b -P scripts/import-medieval.py -- /pasta/dos/zips
+python scripts/prepare-motion.py /pasta/dos/zips
+blender -b -P scripts/prepare-mco.py -- /pasta/dos/zips
+```
+
+O script de movimento requer NumPy/SciPy. Os arquivos .blend do catálogo e demonstrações indicam Blender 5.3, incompatível com Blender 4.3 disponível na preparação; o FBX Pack Part 2 e texturas bônus foram usados em seu lugar. O manifesto foi consultado para escalas. O build privado inclui os arquivos convertidos, sem publicar as malhas no Git. UAL é CC0; licenças dos demais modelos e MCO precisam ser verificadas antes da redistribuição.
 
 ## Conteúdo da 0.5.2 — Cidadela de Aetheria
 
@@ -83,7 +104,7 @@ O primeiro script também atualiza a grade de colisão em public/city.js. A vers
 
 `PORT` é opcional (3000). `DATA_FILE` seleciona o arquivo de dados (padrão: `data/chars.json`). O servidor salva recompensas/equipamentos imediatamente, periodicamente a cada 20 s, ao desconectar e no desligamento normal. Senhas são derivadas com scrypt e salt. Antes de atualizar, pare o servidor e faça uma cópia de `data/chars.json` fora do Git. O diretório `data/` não deve ser publicado.
 
-Não há migração reversa garantida depois de jogar na 0.5.2: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
+Não há migração reversa garantida depois de jogar na 0.5.3: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
 
 ## Testes
 
@@ -95,7 +116,7 @@ Testes de regras, autenticação/migração, combate via WebSocket, recompensas,
 
 ## Limitações
 
-A posição continua enviada pelo cliente e validada com limites básicos; não é anti-cheat completo. A IA usa uma máquina de estados compartilhada com parâmetros por criatura, sem navegação avançada. A capacidade de 20 jogadores por mundo é configurada, não testada sob carga real. O comércio inicial usa ouro e materiais; ainda não há crafting, party, dungeon ou chefes. Equipar armas altera a cor da lâmina; armaduras têm visual e cor distintos no avatar. Os personagens ainda são modelos estilizados procedurais, não modelos humanos realistas. O balanceamento é inicial e será ajustado em partidas reais.
+A posição continua enviada pelo cliente e validada com limites básicos; não é anti-cheat completo. A IA usa uma máquina de estados compartilhada com parâmetros por criatura, sem navegação avançada. A capacidade de 20 jogadores por mundo é configurada, não testada sob carga real. O comércio inicial usa ouro e materiais; ainda não há crafting, party, dungeon ou chefes. Equipar armas altera a malha ou a aparência da lâmina; armaduras têm visual e cor distintos no avatar. Os personagens ainda são modelos estilizados procedurais, não modelos humanos realistas. O balanceamento é inicial e será ajustado em partidas reais.
 
 ## Reproduzir o executável
 
@@ -111,4 +132,4 @@ cd /caminho/para/aetherion-online
 AETHERION_BUILD_TOOLS=/tmp/aeth-build npm run build:desktop -- win-x64 /tmp/aeth-build/package/bin/node.exe
 ```
 
-Resultado em `dist/` (fora do Git). O builder gera o blob SEA, inclui HTML, regras, Three.js, GLTFLoader e o GLB opcional e injeta no PE do Node. A assinatura do runtime original é removida porque o binário é modificado. A distribuição privada de testes inclui as licenças das dependências. Um pacote Linux gerado pelo mesmo método foi executado e conferido; a execução nativa do .exe no Windows ainda requer teste do grupo.
+Resultado em `dist/` (fora do Git). O builder gera o blob SEA, inclui HTML, regras, mundo, Three.js, GLTFLoader, clipes retargetados e GLBs opcionais e injeta no PE do Node. A assinatura do runtime original é removida porque o binário é modificado. A distribuição privada de testes inclui as licenças das dependências. Um pacote Linux gerado pelo mesmo método foi executado e conferido; a execução nativa do .exe no Windows ainda requer teste do grupo.
