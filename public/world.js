@@ -65,11 +65,12 @@ const f2Props=[];for(let i=0;i<42;i++){const a=i*2.3999632297,r=20+(i*19%54),x=F
 for(let i=0;i<42;i++){const a=i*2.39996323+.64,r=82+i%4*6,x=F2.x+Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-F2.boss[0],z-F2.boss[1])<13||safe(x,z)||Math.abs(x-F2.x)<5)continue;f2Props.push([x,z,1.15+i%4*.24,3.6+i%5*.63,42+i]);}
 const f2Landmarks=[[F2.x+14,-8,2.2,9,'tree'],[F2.x-34,-31,2.4,10,'tree'],[F2.x+32,27,1.8,7,'tree'],[F2.x-13,44,.62,3,'obelisk'],[F2.x+13,44,.62,3,'obelisk'],[F2.x-30,2,.88,4,'obelisk'],[F2.x+36,-38,.88,4,'obelisk'],[F2.x-12,2,.8,4,'obelisk']];
 const livingPools=[];
-function baseHeight(x,z){if(x>2700)return upperHeight(F4,x,z);if(x>1600)return upperHeight(F3,x,z);if(x>600)return luminaHeight(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(H0(0,0),h,sstep(0,18,CITY.terrainDistance(x,z)))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
+const CITY_BASE=H0(0,0);
+function baseHeight(x,z){if(x>2700)return upperHeight(F4,x,z);if(x>1600)return upperHeight(F3,x,z);if(x>600)return luminaHeight(x,z);const dist=CITY.terrainDistance(x,z);if(dist<=0)return CITY_BASE+CITY.channel(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(CITY_BASE,h,sstep(0,18,dist))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
 // Small bounded basins: the terrain itself is lowered within the shoreline.
 function H(x,z){let h=baseHeight(x,z);for(const p of livingPools){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>p.r+2||Math.abs(dz)>p.r+2)continue;const d=Math.hypot(dx,dz);h=lerp(p.y-.75,h,sstep(p.r*.68,p.r+1.6,d));}return h;}
 // Original terrain stays unchanged. Elevated city surfaces only affect feet.
-function walkHeight(x,z){const h=CITY.floorHeight(x,z),ground=H(x,z);return h>0?Math.max(ground,H(0,0)+h):ground}
+function walkHeight(x,z){const h=CITY.floorHeight(x,z),ground=H(x,z);return h>0?Math.max(ground,CITY_BASE+h):ground}
 const nearHouse=(x,z,r)=>Math.hypot(x-HX,z-HZ)<r;
 const nearDecor=(x,z,r=4)=>decor.some(d=>Math.hypot(x-d.x,z-d.z)<r+5*d.s);
 const trees=[],rocks=[],cir=[],box=[],structureBoxes=[];
@@ -90,8 +91,8 @@ for(const {point:[x,z]} of PORTALS)for(const dx of [-1.94,1.94])cir.push([x+dx,z
 for(const [x,z,r,h] of [...f2Props,...f2Landmarks,...upperProps])cir.push([x,z,r,h]);
 for(const o of [...upperHouses,...upperWalls,upperKeep,...refugeShelters])box.push([o.x-o.w/2,o.z-o.d/2,o.x+o.w/2,o.z+o.d/2,o.h||5.5]);
 for(const o of [...upperTowers,upperFountain,...refugeFires])cir.push([o.x,o.z,o.r,o.h]);
-// Corrimãos da ponte, não bloqueiam o tabuleiro central.
-box.push([-22.7,-12.25,-19.3,-10.75,1.05],[11.25,5.65,14.45,6.5,.95]);
+// Só os dois corrimãos da ponte sul ainda existem na cena.
+// Removed legacy railings at the inn/forge: no visible object occupies them.
 box.push([-2.9,24.5,-2.55,30.5,.95],[2.55,24.5,2.9,30.5,.95]);
 function distanceBox(x,z,b){const dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return dx*dx+dz*dz}
 // Spatial grid: consistent collision queries without scanning the whole map.
@@ -110,6 +111,26 @@ function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].e
 // Solo, rede e migração consultam a mesma geometria.
 // Match the client's short wall-sliding path, without accepting a teleport
 // through a corner. Only one short packet's displacement can use this fallback.
+function cameraDistance(ax,ay,az,dx,dy,dz,length,r=.20){
+ const bx=ax+dx*length,bz=az+dz*length;
+ const [cc,bb]=nearbyColliders(Math.min(ax,bx)-r,Math.min(az,bz)-r,Math.max(ax,bx)+r,Math.max(az,bz)+r);
+ const city=CITY.cameraBounds.filter(b=>b[0]-r<=Math.max(ax,bx)&&b[2]+r>=Math.min(ax,bx)&&b[1]-r<=Math.max(az,bz)&&b[3]+r>=Math.min(az,bz));
+ const n=Math.max(1,Math.ceil(length/.30));
+ for(let i=1;i<=n;i++){
+  const t=i/n*length,x=ax+dx*t,y=ay+dy*t,z=az+dz*t,ground=walkHeight(x,z);
+  let blocked=y<ground+.35;
+  if(!blocked)for(const b of city)if(distanceBox(x,z,b)<r*r&&y+r>CITY_BASE+(b[5]||0)&&y-r<CITY_BASE+b[4]){blocked=true;break;}
+  if(!blocked)for(const c of cc)if((x-c[0])**2+(z-c[1])**2<(c[2]+r)**2&&y<ground+c[3]+r){blocked=true;break;}
+  if(!blocked)for(const b of bb)if(distanceBox(x,z,b)<r*r&&y<ground+b[4]+r){blocked=true;break;}
+  if(blocked)return Math.max(.60,(i-1)/n*length-.10);
+ }
+ return length;
+}
+// Ground support sampled at center and corners: roof/body move as one unit.
+function buildingBase(x,z,w,d,turn=0){
+ const ys=[H(x,z)],c=Math.cos(turn),s=Math.sin(turn);for(const a of [-1,1])for(const b of [-1,1]){const dx=a*w*.46,dz=b*d*.46;ys.push(H(x+dx*c+dz*s,z-dx*s+dz*c));}
+ const top=Math.max(...ys),bottom=Math.min(...ys)-.10;return {top,bottom,height:top-bottom};
+}
 function movementSegment(ax,az,bx,bz,r=PLAYER_RADIUS){
  if(clearSegment(ax,az,bx,bz,r))return true;
  if(Math.hypot(bx-ax,bz-az)>1.5)return false;
@@ -231,5 +252,5 @@ function populateLiving(protectedPoints=[]){
  const counts={};
  for(const p of livingPools){const i=counts[p.floor]||0;counts[p.floor]=i+1;p.id='living-pool-'+p.floor+'-'+i;p.name=names[p.floor][i]||'Lago '+(i+1);const [x,z]=recover(p.x,p.z,.48);pointsOfInterest.push({id:p.id,floor:p.floor,x,z,name:p.name,level:levels[p.floor],living:true});}
 }
-return {PLAYER_RADIUS,RADIUS,F2,F3,F4,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,movementSegment,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad};
+return {PLAYER_RADIUS,RADIUS,F2,F3,F4,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,movementSegment,cameraDistance,buildingBase,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad};
 });

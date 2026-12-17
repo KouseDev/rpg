@@ -1,8 +1,15 @@
-# Aetherion Online — 0.7.6 Beta Combate
+# Aetherion Online — 0.7.7 Beta Estabilidade
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
-## 0.7.6 Beta Combate
+## 0.7.7 Beta Estabilidade
+- Acesso à forja do Kael e à taverna sem colisores obsoletos; câmera com consulta de colisão única por raio e iluminação interna estável.
+- Telhados, empenas, torres e fundações corrigidos; casas importadas assentadas como unidades completas em terreno irregular.
+- NPCs viram antes de caminhar, com marcha baseada em deslocamento e eixo anatômico dos modelos importados.
+- 161 spawns preservados com espaçamento mínimo de 14 m (24 m dos chefes); renascimento espera a área ficar livre, seguido de alguns segundos de graça. Iniciantes enfrentam até um perseguidor regular por vez, e demais jogadores até dois; ataques comuns se alternam.
+- Saves e conquistas individuais preservados; atualização de protocolo 0.7.7 requer o mesmo EXE para todos.
+
+## 0.7.6 Beta Combate (histórico)
 
 - Arco: mantenha clique esquerdo ou J para tiro normal, R para tiro forte. Solte para disparar; quanto maior a carga, maior o dano e alcance. Q, guarda, menu ou troca de equipamento cancelam a carga.
 - Escudo (Espada e Escudo ou equipamento equivalente): segure botão direito ou L e mire na direção do inimigo. Bloqueio frontal consome stamina, mas não HP; golpes de trás e quebra de guarda causam dano.
@@ -12,21 +19,21 @@ RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por 
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e do protocolo é 0.7.6. Todos devem atualizar o executável; os assets privados continuam embutidos no EXE. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e do protocolo é 0.7.7. Todos devem atualizar o executável; os assets privados continuam embutidos no EXE. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
 3. Em Environment Variables: `SUPABASE_URL=https://SEU-PROJETO.supabase.co` e `SUPABASE_SECRET_KEY=sb_secret_...` (a chave secreta do painel Supabase; nunca Git, cliente, chat ou log). O Render fornece `PORT`. A ausência/configuração inválida de credenciais no Render interrompe o servidor em vez de começar um save vazio.
-4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos completos, abram o EXE 0.7.6, que preenche o endereço do Render automaticamente. O EXE 0.7.4 também funciona: colem a URL HTTPS no campo Servidor de um amigo. Usem Copiar convite para enviar o endereço e o código exato de mundo juntos, e senhas exclusivas. Para hospedar no computador, apague o endereço ou use `--local`. O modo solo mantém seu save separado. Após repouso do Render Free, aguarde as tentativas de reconexão durante o despertar. Se a página estiver parada mesmo após carregar, confira WebGL e aceleração gráfica.
+4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos completos, abram o EXE 0.7.7, que preenche o endereço do Render automaticamente. O EXE 0.7.4 também funciona: colem a URL HTTPS no campo Servidor de um amigo. Usem Copiar convite para enviar o endereço e o código exato de mundo juntos, e senhas exclusivas. Para hospedar no computador, apague o endereço ou use `--local`. O modo solo mantém seu save separado. Após repouso do Render Free, aguarde as tentativas de reconexão durante o despertar. Se a página estiver parada mesmo após carregar, confira WebGL e aceleração gráfica.
 5. Use uma única instância do servidor. Escritas de snapshot são serializadas, com revisão condicional para rejeitar sobrescritas de uma segunda instância e repetição segura quando a resposta é perdida. Se falhar, o servidor mantém alterações na memória e tenta novamente; uma interrupção abrupta durante falha de rede pode perder mudanças ainda não confirmadas. Não é um sistema de backup: exporte o save periodicamente de forma privada.
 
 Sem as duas variáveis e fora do Render, mantém o arquivo JSON local, com escrita atômica. Não use o mesmo banco em várias instâncias/testes. A migração de personagens do PC exige backup e importação deliberada, sem sobrescrever o banco ativo. O plano grátis pode suspender por inatividade, e capacidade/latência sob carga ainda precisam de playtest. O Supabase guarda o progresso; não simula o jogo nem renderiza 3D.
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.4-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.7-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.4-win-x64.exe --port 3001` no terminal.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.7-win-x64.exe --port 3001` no terminal.
 - Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.6 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.

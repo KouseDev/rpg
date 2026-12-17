@@ -1,6 +1,13 @@
 # Estado do projeto
 
-Versão proposta: 0.7.6 Beta Combate, base 0.7.5.
+Versão proposta: 0.7.7 Beta Estabilidade, base 0.7.6.
+
+- Acesso à forja do Kael e à taverna sem colisores obsoletos; câmera com consulta de colisão única por raio e iluminação interna estável.
+- Telhados, empenas, torres e fundações corrigidos; casas importadas assentadas como unidades completas em terreno irregular.
+- NPCs viram antes de caminhar, com marcha baseada em deslocamento e eixo anatômico dos modelos importados.
+- 161 spawns preservados com espaçamento mínimo de 14 m (24 m dos chefes); renascimento espera a área ficar livre, seguido de alguns segundos de graça. Iniciantes enfrentam até um perseguidor regular por vez, e demais jogadores até dois; ataques comuns se alternam.
+- Saves e conquistas individuais preservados; atualização de protocolo 0.7.7 requer o mesmo EXE para todos.
+
 
 Arco por carga e soltura, escudo frontal, poses de arma por IK, entrega do golpe independente do quadro, movimento curto e recuperação de colisão. Conquista individual por contribuição real ao chefe, migração dos acessos de personagens antigos. Testes automatizados; validação visual Windows e playtest cloud em grupo pendentes.
 

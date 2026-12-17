@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.7 Beta Estabilidade
+- Acesso à forja do Kael e à taverna sem colisores obsoletos; câmera com consulta de colisão única por raio e iluminação interna estável.
+- Telhados, empenas, torres e fundações corrigidos; casas importadas assentadas como unidades completas em terreno irregular.
+- NPCs viram antes de caminhar, com marcha baseada em deslocamento e eixo anatômico dos modelos importados.
+- 161 spawns preservados com espaçamento mínimo de 14 m (24 m dos chefes); renascimento espera a área ficar livre, seguido de alguns segundos de graça. Iniciantes enfrentam até um perseguidor regular por vez, e demais jogadores até dois; ataques comuns se alternam.
+- Saves e conquistas individuais preservados; atualização de protocolo 0.7.7 requer o mesmo EXE para todos.
+
 ## 0.7.6 Beta Combate
 - Arco: segure J/clique ou R e solte; carga, dano, alcance e alvo decididos pelo servidor, flecha sincronizada e indicador discreto.
 - Montante: ambas as mãos ajustadas ao cabo por IK de dois ossos; escudo apontado para frente na guarda, dano frontal bloqueado enquanto houver stamina, flancos vulneráveis.

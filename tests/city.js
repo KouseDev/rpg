@@ -57,3 +57,17 @@ test('reino modular: três interiores acessíveis, paredes, móveis e nove resid
  for(const d of C.walls){const p=(z)=>C.worldPoint(d,0,z);assert.equal(W.clearSegment(...p(-1.8),...p(1.8)),false,'muralha contínua')}
  assert.equal(R.SPAWNS.length,44);
 });
+
+test('forja: acesso sem colisor fantasma e câmera distingue parede de passagem',()=>{
+ const W=R.WORLD,y=W.H(0,0);
+ assert.ok(W.clearSegment(10.5,6,15,6));
+ assert.ok(!W.box.some(b=>b[0]===11.25&&b[1]===5.65));
+ assert.ok(!W.box.some(b=>b[0]===-22.7&&b[1]===-12.25));
+ assert.equal(W.cameraDistance(13,y+1.45,5,1,0,0,6),6);
+ assert.ok(W.cameraDistance(13,y+1.45,7.2,1,0,0,6)<3);
+ assert.equal(W.cameraDistance(13,y+7,7.2,1,0,0,6),6);
+ for(const p of W.livingProps.filter(p=>p.kind.startsWith('house'))){
+  const b=W.buildingBase(p.x,p.z,p.w,p.d,p.turn);
+  assert.ok(b.top>=W.H(p.x,p.z)&&b.bottom<W.H(p.x,p.z)&&b.height>0);
+ }
+});

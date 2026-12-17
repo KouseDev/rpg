@@ -85,6 +85,9 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   if(!chunks.has(key)){const group=new T.Group();PERF?.pruneHidden(group);group.visible=false;world.add(group);chunks.set(key,{floor,x:(a+.5)*42,z:(b+.5)*42,group,buckets:new Map(),bounds:[],box:new T.Box3()});}
   return chunks.get(key);
  }
+ const isHouse=p=>p.kind.startsWith('house');
+ const supports=new WeakMap();
+ function support(p){if(!supports.has(p)){const y=W.H(p.x,p.z);supports.set(p,isHouse(p)?W.buildingBase(p.x,p.z,p.w,p.d,p.turn):{top:y,height:0,bottom:y});}return supports.get(p);}
  function rebuild(){
   for(const c of chunks.values()){c.group.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose()});world.remove(c.group);}chunks.clear();cols=[];parts=0;
   const cache=new Map();
@@ -96,6 +99,11 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   for(const c of chunks.values())for(const [key,placements] of c.buckets){
    const first=placements[0];let source=cache.get(key);
    if(!source){source=!moreAuthored.has(first.kind)&&templates[first.kind]?templates[first.kind]:generated(first.kind,first.floor);source.updateMatrixWorld(true);cache.set(key,source);}
+   if(isHouse(first)){
+    const foundation=new T.InstancedMesh(boxGeo,stone,placements.length);foundation.castShadow=foundation.receiveShadow=true;foundation.frustumCulled=false;
+    for(let i=0;i<placements.length;i++){const p=placements[i],base=support(p);foundation.setMatrixAt(i,placeMatrix.compose(pos.set(p.x,(base.top+base.bottom)/2,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set(p.w*.98,base.height+.08,p.d*.98)));}
+    foundation.instanceMatrix.needsUpdate=true;c.group.add(foundation);if(PERF){const bounds=PERF.instanceBounds(T,foundation);c.bounds.push({mesh:foundation,bounds});c.box.union(bounds);PERF.pruneHidden(foundation);}
+   }
    // Combine duplicate prototype meshes that share one geometry/material, e.g. tree foliage.
    const groups=new Map(),inverse=source.matrixWorld.clone().invert();
    source.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const k=o.geometry.uuid+'|'+(Array.isArray(o.material)?o.material.map(m=>m.uuid).join(','):o.material.uuid);
@@ -103,7 +111,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
     groups.get(k).transforms.push(new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld));});
    for(const part of groups.values()){
     const b=new T.InstancedMesh(part.geometry,part.material,placements.length*part.transforms.length);b.frustumCulled=false;b.receiveShadow=true;b.castShadow=first.kind.startsWith('house')||['pine','oak','silverTree','emberTree','ruin','canopy','well'].includes(first.kind);let i=0;
-    for(const p of placements){placeMatrix.compose(pos.set(p.x,W.H(p.x,p.z)-.04,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set(p.w,p.h,p.d));for(const m of part.transforms)b.setMatrixAt(i++,instanceMatrix.multiplyMatrices(placeMatrix,m));}
+    for(const p of placements){placeMatrix.compose(pos.set(p.x,support(p).top-.04,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set(p.w,p.h,p.d));for(const m of part.transforms)b.setMatrixAt(i++,instanceMatrix.multiplyMatrices(placeMatrix,m));}
     b.instanceMatrix.needsUpdate=true;c.group.add(b);if(PERF){const bounds=PERF.instanceBounds(T,b);c.bounds.push({mesh:b,bounds});c.box.union(bounds);PERF.pruneHidden(b);}parts++;
    }
   }
@@ -134,7 +142,8 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   const root=new T.Group(),cache=new Map();
   for(const p of W.livingProps){if(p.floor!==floor)continue;
    if(!cache.has(p.kind))cache.set(p.kind,cheapPrototype(p.kind,floor));
-   const o=cache.get(p.kind).clone(true);o.position.set(p.x,W.H(p.x,p.z)-.04,p.z);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
+   const base=support(p),o=cache.get(p.kind).clone(true);o.position.set(p.x,base.top-.04,p.z);
+   if(isHouse(p))box(root,stone,p.x,(base.top+base.bottom)/2,p.z,p.w*.98,base.height+.08,p.d*.98,p.turn);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
   }
   const batch=PERF.bakeStatic(T,root,28);batch.name='Lightweight scenery '+floor;world.add(batch);cheapFloors.set(floor,batch);return batch;
  }
@@ -200,17 +209,21 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
     let end=null;for(let j=0;j<16;j++){const a=rnd()*Math.PI*2,d=2.8+rnd()*5,tx=x+Math.cos(a)*d,tz=z+Math.sin(a)*d;if(isClear(tx,tz)&&W.clearSegment(x,z,tx,tz,.43)){end=[tx,tz];break;}}
     if(!end)continue;
     const source=models[(n+(f.id-1)*2)%models.length],o=cloneRig(source),wrapper=new T.Group();wrapper.add(o);PERF?.pruneHidden(wrapper);people.add(wrapper);wrapper.position.set(x,W.walkHeight(x,z),z);wrapper.visible=false;wrapper.updateMatrixWorld(true);
-    const bones={};o.traverse(b=>{if(b.isBone){const name=b.name.toLowerCase();for(const part of ['upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','thigh_l','thigh_r','calf_l','calf_r','head','spine_03'])if(name.endsWith('_'+part)){
-      const inv=b.getWorldQuaternion(new T.Quaternion()).invert();bones[part]={b,base:b.quaternion.clone(),ax:v3(1,0,0).applyQuaternion(inv),az:v3(0,0,-1).applyQuaternion(inv),ay:v3(0,1,0).applyQuaternion(inv)};
+    const bones={},feet={};o.traverse(b=>{if(b.isBone){const name=b.name.toLowerCase();if(name.endsWith('_foot_l'))feet.foot=b;if(name.endsWith('_ball_l')||name.endsWith('_toe_l'))feet.toe=b;}});
+    const front=feet.foot&&feet.toe?feet.toe.getWorldPosition(v3(0,0,0)).sub(feet.foot.getWorldPosition(v3(0,0,0))):v3(0,0,1),forwardOffset=Math.atan2(front.x,front.z);
+    // Use the dominant anatomical axis (not the toe's slight outward splay).
+    const frontYaw=Math.round(forwardOffset/(Math.PI/2))*(Math.PI/2);
+    o.traverse(b=>{if(b.isBone){const name=b.name.toLowerCase();for(const part of ['upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','thigh_l','thigh_r','calf_l','calf_r','head','spine_03'])if(name.endsWith('_'+part)){
+      const inv=b.getWorldQuaternion(new T.Quaternion()).invert();bones[part]={b,base:b.quaternion.clone(),ax:v3(Math.cos(frontYaw),0,-Math.sin(frontYaw)).applyQuaternion(inv),az:v3(-Math.sin(frontYaw),0,-Math.cos(frontYaw)).applyQuaternion(inv),ay:v3(0,1,0).applyQuaternion(inv)};
     }}});
-    actors.push({g:wrapper,model:o,bones,floor:f.id,x,z,end,phase:rnd()*19,speed:.72+rnd()*.26,travel:Math.hypot(end[0]-x,end[1]-z)});n++;
+    actors.push({g:wrapper,model:o,bones,frontYaw,floor:f.id,x,z,end,phase:rnd()*19,speed:.72+rnd()*.26,travel:Math.hypot(end[0]-x,end[1]-z)});n++;
    }
   }
   assetStatus.people=true;
  }
  const tmpQ=new T.Quaternion(),tmpQ2=new T.Quaternion();
- function pose(a,t,walking){
-  const wave=walking?Math.sin(t*6.1):0;
+ function pose(a,t,walking,travelled=0){
+  const wave=walking?Math.sin(travelled*2*Math.PI/.95):0;
   for(const [key,part] of Object.entries(a.bones)){const side=key.endsWith('_l')?1:-1;part.b.quaternion.copy(part.base);
    if(key.startsWith('upperarm')){part.b.quaternion.multiply(tmpQ.setFromAxisAngle(part.ax,-wave*side*.28));part.b.quaternion.multiply(tmpQ2.setFromAxisAngle(part.az,side*1.30));}
    else if(key.startsWith('lowerarm'))part.b.quaternion.multiply(tmpQ.setFromAxisAngle(part.ax,-.13-Math.max(0,wave*side)*.19));
@@ -302,8 +315,12 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
    const travelTime=a.travel/a.speed,cycle=travelTime*2+6,phase=(time+a.phase)%cycle;
    const forward=phase<travelTime,back=phase>=travelTime+3&&phase<2*travelTime+3;
    const p=forward?phase/travelTime:phase<travelTime+3?1:back?1-(phase-travelTime-3)/travelTime:0;
-   const x=a.x+(a.end[0]-a.x)*p,z=a.z+(a.end[1]-a.z)*p;const walking=forward||back;const yaw=Math.atan2(a.end[0]-a.x,a.end[1]-a.z)+(back||phase>=2*travelTime+3?Math.PI:0);
-   a.g.position.set(x,W.walkHeight(x,z)+(walking?Math.abs(Math.sin(time*6.1))*.018:0),z);a.g.rotation.y=yaw;pose(a,time+a.phase,walking);
+   const x=a.x+(a.end[0]-a.x)*p,z=a.z+(a.end[1]-a.z)*p,walking=forward||back,travelled=(back?1-p:p)*a.travel;
+   // Turn during the stop at each end, rather than strafing or reversing instantly.
+   const smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
+   const turn=forward?0:back?Math.PI:phase<travelTime+3?Math.PI*smooth((phase-travelTime)/2.4):Math.PI+Math.PI*smooth((phase-2*travelTime-3)/2.4);
+   const yaw=Math.atan2(a.end[0]-a.x,a.end[1]-a.z)+turn-a.frontYaw;
+   a.g.position.set(x,W.walkHeight(x,z)+(walking?Math.abs(Math.sin(travelled*2*Math.PI/.95))*.018:0),z);a.g.rotation.y=yaw;pose(a,time+a.phase,walking,travelled);
   }
   started=true;
  }

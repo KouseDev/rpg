@@ -57,6 +57,12 @@ for(const d of halls){
  rect(d,-a,b-t,-e,b,d.h);rect(d,e,b-t,a,b,d.h);
  for(const f of d.furniture)rect(d,f.x-f.w/2,f.z-f.d/2,f.x+f.w/2,f.z+f.d/2,f.h);
 }
+// Camera uses real vertical extents instead of extruding every wall to 12 m.
+const cameraBounds=blocks.map(b=>[...b,0]);
+cameraBounds.push([plaza.x-plaza.pedestal,plaza.z-plaza.pedestal,plaza.x+plaza.pedestal,plaza.z+plaza.pedestal,3.4,0]);
+function cameraRect(d,x0,z0,x1,z1,top,bottom){const v=[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].map(p=>worldPoint(d,...p));
+ cameraBounds.push([Math.min(...v.map(p=>p[0])),Math.min(...v.map(p=>p[1])),Math.max(...v.map(p=>p[0])),Math.max(...v.map(p=>p[1])),top,bottom]);}
+for(const d of halls){const a=d.w/2,b=d.d/2,t=.34,e=d.door/2;cameraRect(d,-e,b-t,e,b,d.h,2.7);cameraRect(d,-a-.35,-b-.35,a+.35,b+.35,d.h+1.65,d.h-.12);}
 function distBox(x,z,b){const dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return dx*dx+dz*dz}
 function blocked(x,z,r=.30){if(x<bounds.x0-r||x>bounds.x1+r||z<bounds.z0-r||z>bounds.z1+r)return false;if(Math.hypot(x-plaza.x,z-plaza.z)<plaza.pedestal+r)return true;return blocks.some(b=>distBox(x,z,b)<r*r||r===0&&distBox(x,z,b)===0)}
 function floorHeight(x,z){const d=Math.hypot(x-plaza.x,z-plaza.z);let h=0;
@@ -69,5 +75,5 @@ const safe=(x,z)=>x>=bounds.x0+1.5&&x<=bounds.x1-1.5&&z>=bounds.z0+1.5&&z<=bound
 // Flat ground under every modular building and gate. The world beyond is unchanged.
 const terrainDistance=(x,z)=>Math.max(bounds.x0-2-x,x-bounds.x1-2,bounds.z0-2-z,z-bounds.z1-2);
 function channel(x,z){const a=Math.max(0,1-Math.abs(z-27.5)/3),b=Math.max(0,Math.min(1,(15-Math.abs(x))/2)),c=Math.max(0,Math.min(1,(Math.abs(x)-2.65)/.7));return -.82*a*b*c;}
-return {bounds,houses,halls,plaza,roads,walls,towers,blocks,worldPoint,safe,terrainDistance,channel,blocked,clearSegment,exits,cell,rawHeight,floorHeight};
+return {bounds,houses,halls,plaza,roads,walls,towers,blocks,cameraBounds,worldPoint,safe,terrainDistance,channel,blocked,clearSegment,exits,cell,rawHeight,floorHeight};
 });

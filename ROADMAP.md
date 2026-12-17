@@ -1,7 +1,7 @@
 # Aetherion Online — visão e roadmap
 
 ## Visão
-Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares será compartilhada por mundo.
+Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
 - **0.3.0 (base):** cenário, física, combate, multiplayer por código de mundo.
@@ -21,6 +21,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.7.2 Beta — Reinos Vivos:** quatro biomas enriquecidos, 740 posições de cenário, 14 locais novos, 8 bacias, 31 moradores cosméticos e 47 missões; mitigação de desempenho e testes de colisão/rotas.
 - **0.7.3 Beta — Interface da Vigília:** HUD responsivo, controlador de telas, inventário e serviços por abas, mapa/diário/bestiário com rolagem e correções de sobreposição.
 - **0.7.4 Beta — Expedição Leve:** preset de desempenho, tiles, culling, lotes de cenário, carregamento sob demanda e métricas de FPS. Playtest em hardware antigo pendente.
+- **0.7.7 Beta Estabilidade:** correções de colisão, câmera, telhados e orientação dos NPCs; distribuição e renascimento de monstros com aggro coordenado; playtest em grupo pendente.
 - **0.7.6 Beta Combate:** arco carregável, escudo funcional, encaixes do montante, regressão de movimento e conquista individual; validar animações e colisões em sessão Windows com amigos.
 - **0.7.5 Beta Cloud:** persistência Supabase, configuração Render, protocolo 0.7.4 mantido; teste de implantação real e carga pendentes.
 - **0.7.x Beta:** correções de playtest e desempenho; habilidades, maestria, aprimoramento/crafting, formação de grupos, dungeon e importação opcional de saves locais para armazenamento em nuvem.

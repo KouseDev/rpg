@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.7.6', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.7.7', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -215,6 +215,22 @@
  // Reserve every pre-existing spawn, named destination and quest NPC before
  // adding new solid scenery. Placement is deterministic and does not alter IDs.
  WORLD.populateLiving([...ALL_SPAWNS.map(([id,x,z])=>[x,z,MONSTERS[id].r+3]),...Object.values(NPCS).map(n=>[n.x,n.z,2.6])]);
+ // Preserve every legacy index and monster type; resolve the final homes in one
+ // deterministic pass, with boss arenas reserved before ordinary mobs.
+ function spacedSpawns(){
+  const homes=[],out=new Array(ALL_SPAWNS.length);
+  const order=ALL_SPAWNS.map((v,i)=>i).sort((a,b)=>Number(!!MONSTERS[ALL_SPAWNS[b][0]].boss)-Number(!!MONSTERS[ALL_SPAWNS[a][0]].boss)||a-b);
+  for(const i of order){const [type,x,z]=ALL_SPAWNS[i],def=MONSTERS[type],floor=WORLD.floor(x,z);
+   const legal=(a,b)=>WORLD.floor(a,b)===floor&&!WORLD.safe(a,b)&&WORLD.free(a,b,def.r+.15)&&homes.every(q=>q.floor!==floor||Math.hypot(q.x-a,q.z-b)>=(q.boss||def.boss?Math.max(24,q.r+def.r+12):14));
+   let chosen=legal(x,z)?[x,z]:null;
+   for(let d=2;!chosen&&d<=48;d+=2)for(let j=0;!chosen&&j<24;j++){
+    const a=j*Math.PI/12,xx=x+Math.cos(a)*d,zz=z+Math.sin(a)*d;if(legal(xx,zz))chosen=[xx,zz];
+   }
+   if(!chosen)chosen=spawnPoint(x,z,def.r);
+   out[i]=[type,...chosen];homes.push({x:chosen[0],z:chosen[1],floor,r:def.r,boss:!!def.boss});
+  }return out;
+ }
+ const SPAWN_LAYOUT=spacedSpawns();
  const LANDMARKS=WORLD.landmarks;
  const VILLAGE_BOXES=[];
  const QUESTS={
@@ -324,7 +340,7 @@
  function refreshQuestItems(p){let changed=false;for(const [id,q] of Object.entries(p.quests)){const d=QUESTS[id];if(d.kind!=='gather'||q.state==='claimed')continue;const n=Math.min(d.target,p.inventory[d.item]||0),st=n>=d.target?'ready':'active';if(n!==q.count||st!==q.state){q.count=n;q.state=st;changed=true;}}return changed}
  function visitQuests(p,x,z){const ready=[];let changed=false;for(const [id,q] of Object.entries(p.quests)){const d=QUESTS[id];if(d.kind!=='explore'||q.state!=='active')continue;const t=poi(d.points[q.count]);if(!t||WORLD.floor(x,z)!==t.floor||Math.hypot(x-t.x,z-t.z)>7)continue;q.count++;changed=true;if(q.count>=d.target){q.state='ready';ready.push(d.name);}}return {changed,ready}}
  function questTarget(p,id,x,z){const d=QUESTS[id],q=p.quests[id];if(!d||!q||!['active','ready'].includes(q.state))return null;const n=NPCS[d.giver];if(q.state==='ready')return {x:n.x,z:n.z,floor:d.floor,name:n.name,kind:'return'};if(d.kind==='explore'){const a=poi(d.points[q.count]);return {...a,kind:'explore'}}
-  if(d.kind==='hunt'){const matches=ALL_SPAWNS.filter(a=>a[0]===d.type);const t=poi(d.where);if(matches.length){const src=matches.slice().sort((a,b)=>Math.hypot(a[1]-(WORLD.floor(x,z)===d.floor?x:t.x),a[2]-(WORLD.floor(x,z)===d.floor?z:t.z))-Math.hypot(b[1]-(WORLD.floor(x,z)===d.floor?x:t.x),b[2]-(WORLD.floor(x,z)===d.floor?z:t.z)))[0];return {x:src[1],z:src[2],floor:d.floor,name:MONSTERS[d.type].name,kind:'hunt'}}}
+  if(d.kind==='hunt'){const matches=SPAWN_LAYOUT.filter(a=>a[0]===d.type);const t=poi(d.where);if(matches.length){const src=matches.slice().sort((a,b)=>Math.hypot(a[1]-(WORLD.floor(x,z)===d.floor?x:t.x),a[2]-(WORLD.floor(x,z)===d.floor?z:t.z))-Math.hypot(b[1]-(WORLD.floor(x,z)===d.floor?x:t.x),b[2]-(WORLD.floor(x,z)===d.floor?z:t.z)))[0];return {x:src[1],z:src[2],floor:d.floor,name:MONSTERS[d.type].name,kind:'hunt'}}}
   return {...poi(d.where),kind:d.kind};
  }
  function questReward(p,id){const d=QUESTS[id],repeat=!!p.quests[id]?.completed,k=repeat?.65:1;return {xp:Math.round(d.xp*k),gold:Math.round(d.gold*k),potions:repeat?Math.max(1,Math.floor(d.potions/2)):d.potions};}
@@ -387,7 +403,7 @@
  }
  function enemyReset(e){
   e.x=e.hx;e.z=e.hz;e.hp=e.mhp;e.pst=e.def.posture;e.state='idle';e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;
-  e.contributors?.clear();e.hs?.clear();e.did=false;e.pattern=null;e.turns=0;e.defeated=false;e.rewarded=false;
+  e.contributors?.clear();e.hs?.clear();e.targetId=null;e.spawnGrace=2+Math.abs(Math.sin(e.hx*.13+e.hz*.71));e.did=false;e.pattern=null;e.turns=0;e.defeated=false;e.rewarded=false;
  }
  // Patrolling uses a reproducible home-relative route and never crosses the
  // safe-zone boundary. Idle mobs outside a player's vicinity do no path work.
@@ -402,10 +418,38 @@
   if(enemyDetour(e,ax,az,dx/d*step,dz/d*step)){e.yaw=Math.atan2(e.x-ax,e.z-az);return speed;}
   return 0;
  }
+ const engaged=e=>['chase','windup','charge','recover','hurt','stun'].includes(e.state);
+ // Two ordinary enemies at most per target; only one is telegraphing/charging
+ // at once. Bosses always get an attack slot, and discourage incidental adds.
+ function canEngage(e,ens,targetId,level=1){
+  if(e.spawnGrace>0)return false;if(e.def.boss)return true;
+  let n=0;for(const q of ens){if(q===e||q.targetId!==targetId||!engaged(q))continue;if(q.def.boss)return false;++n;}
+  return n<(level<=3?1:2);
+ }
+ function canWindup(e,ens,targetId){
+  if(e.spawnGrace>0)return false;if(e.def.boss)return true;
+  return !ens.some(q=>q!==e&&q.targetId===targetId&&engaged(q)&&(q.def.boss||q.state==='windup'||q.state==='charge'));
+ }
+ // Small separating forces; never push through structures or into a safe zone.
+ // Only close pairs use swept collision tests, and bosses/charging mobs are anchors.
+ function separateEnemies(ens){
+  const cells=new Map(),cell=4;
+  for(const e of ens){if(e.hp<=0||e.state==='dead'||e.state==='return')continue;
+   const cx=Math.floor(e.x/cell),cz=Math.floor(e.z/cell);
+   for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++)for(const q of cells.get(x+','+z)||[]){
+    const dx=e.x-q.x,dz=e.z-q.z,d=Math.hypot(dx,dz),want=e.r+q.r+.28;if(d>=want)continue;
+    const nx=d>.001?dx/d:1,nz=d>.001?dz/d:0;
+    const movable=a=>!a.def.boss&&a.state!=='charge';
+    const amount=Math.min(.38,(want-d)*.55),move=(a,xx,zz)=>{if(movable(a)&&enemyPath(a,a.x,a.z,a.x+xx,a.z+zz)){a.x+=xx;a.z+=zz;}};
+    move(e,nx*amount,nz*amount);move(q,-nx*amount,-nz*amount);
+   }
+   const key=cx+','+cz;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(e);
+  }
+ }
  function canAggro(e,x,z){return WORLD.floor(x,z)===WORLD.floor(e.x,e.z)&&!WORLD.safe(x,z)&&WORLD.clearSegment(e.x,e.z,x,z,.12);}
  function enemyReturn(e){
   if(e.hp<=0||e.state==='dead'||e.defeated||e.state==='return')return;
-  e.state='return';e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;e.contributors?.clear();
+  e.state='return';e.targetId=null;e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;e.contributors?.clear();
  }
  function enemyPath(e,ax,az,bx,bz){
   return !WORLD.safe(bx,bz)&&WORLD.clearSegment(ax,az,bx,bz,e.r);
@@ -422,11 +466,14 @@
  }
  // Retorno não recebe dano e não regenera no caminho. Se não houver rota,
  // reassenta no spawn depois de alguns segundos, sem uma nova recompensa.
- function enemyLifecycle(e,dt){
+ function enemyLifecycle(e,dt,players=[]){
+  if(e.spawnGrace>0)e.spawnGrace=Math.max(0,e.spawnGrace-dt);
   if(e.state==='dead'||e.hp<=0||e.defeated){
    if(e.state!=='dead'){e.state='dead';e.t=0;}
    e.hp=0;e.kx=e.kz=0;e.t+=dt;
-   if(e.t>=e.def.respawn)enemyReset(e);
+   // Never bring a creature to life under a nearby player. The timer
+   // remains expired so it respawns as soon as the encounter area clears.
+   if(e.t>=e.def.respawn&&!Array.from(players).some(p=>!p.dead&&Math.hypot(p.x-e.hx,p.z-e.hz)<(e.def.boss?18:10)+e.r))enemyReset(e);
    return true;
   }
   if(e.state!=='return')return false;
@@ -455,5 +502,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,region};
+ return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

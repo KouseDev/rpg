@@ -22,7 +22,7 @@ test('instance bounds include scaled rotated meshes; hidden matrix pruning resum
  root.visible=true;root.updateMatrixWorld(true);assert.equal(child.matrixWorld.elements[12],5);
 });
 test('enemy visuals are lazy and separate from gameplay state',()=>{
- const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8');assert.match(html,/function makeEnemy\(type,sx,sz\)[\s\S]*?deferredVisual:true/);assert.match(html,/if\(e.deferredVisual\)hydrateEnemy\(e\);/);assert.match(html,/if\(!e.g.visible\)return; if\(e.deferredVisual\)/);
+ const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8');assert.match(html,/function makeEnemy\(type,sx,sz(?:,resolved=false)?\)[\s\S]*?deferredVisual:true/);assert.match(html,/if\(e.deferredVisual\)hydrateEnemy\(e\);/);assert.match(html,/if\(!e.g.visible\)return; if\(e.deferredVisual\)/);
 });
 test('static batches preserve world bounds and retain signs separately',()=>{
  const g=new T.Group(),opaque=new T.Mesh(new T.BoxGeometry(2,4,2),new T.MeshLambertMaterial({color:0xcc9944})),sign=new T.Mesh(new T.PlaneGeometry(2,1),new T.MeshBasicMaterial({transparent:true}));

@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.7.6 Beta Combat.
+/* Aetherion Online — servidor 0.7.7 Beta Estabilidade.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -43,7 +43,7 @@ function save() {
 /* ---- mundos ---- */
 const worlds = new Map(); let nextId = 0;
 const mkE = (type, sx, sz) => { const def = RPG.MONSTERS[type], [x,z] = RPG.spawnPoint(sx,sz,def.r,CIR,BOX); return { type, def, x, z, hx:x, hz:z, hp:def.hp, mhp:def.hp, pst:def.posture, state:'idle', t:0, yaw:Math.PI, r:def.r, kx:0, kz:0, dx:0, dz:1, hs:new Set(), contributors:new Set() }; };
-function getWorld(code) { let w = worlds.get(code); if (!w) { w = { code, players: new Map(), unlocked:RPG.unlockValue(DB['#world/'+code]?.unlocked),completed:DB['#world/'+code]?.completed===true, ens: RPG.ALL_SPAWNS.map(h => mkE(...h)) }; worlds.set(code, w); } return w; }
+function getWorld(code) { let w = worlds.get(code); if (!w) { w = { code, players: new Map(), unlocked:RPG.unlockValue(DB['#world/'+code]?.unlocked),completed:DB['#world/'+code]?.completed===true, ens: RPG.SPAWN_LAYOUT.map(h => mkE(...h)) }; worlds.set(code, w); } return w; }
 const send = (ws, m) => { if (ws.readyState === 1 && (m.t!=='s'||ws.bufferedAmount<256*1024)) ws.send(JSON.stringify(m)); };
 const bc = (w, m, except) => { const s = JSON.stringify(m); for (const p of w.players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); };
 const pub = p => ({ id:p.id, name:p.name, hue:p.hue, level:p.rpg.level, weapon:p.rpg.equipment.weapon, armor:p.rpg.equipment.armor, appearance:p.rpg.appearance });
@@ -89,18 +89,20 @@ function hitE(w, p, d) {
   for(const {e,i,dx,dz,dist} of targets){
     p.atk.hit.add(i);const {crit,dmg}=RPG.attackDamage(p.rpg,d),kb=d.style==='archer'?.5:d.hv?6:3;
     const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)continue;
-    e.contributors.add(p.id);if(k==='dead')award(w,e,p);
+    e.contributors.add(p.id);if(k!=='dead'&&e.targetId==null)e.targetId=p.id;if(k==='dead')award(w,e,p);
     bc(w,{t:'hit',by:p.id,e:i,dmg,crit,k,x:r2(e.x),z:r2(e.z)});
   }
 }
 
-function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt))return;const prevX=e.x,prevZ=e.z,def=RPG.tempo(e.type,e.hp); let tp = null, dist = 1e9;
+function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt,w.players.values()))return;const prevX=e.x,prevZ=e.z,def=RPG.tempo(e.type,e.hp); let tp = null, dist = 1e9;
   for (const p of w.players.values()) { if (p.dead || W.floor(p.x,p.z)!==W.floor(e.x,e.z) || safe(p.x,p.z)) continue; const d = Math.hypot(p.x - e.x, p.z - e.z); if (d < dist) { dist = d; tp = p; } }
+  // Keep a valid target while it is in the encounter, avoiding erratic swaps.
+  const locked=w.players.get(e.targetId);if(locked&&!locked.dead&&!safe(locked.x,locked.z)&&W.floor(locked.x,locked.z)===W.floor(e.x,e.z)&&Math.hypot(locked.x-e.x,locked.z-e.z)<(def.boss?44:32)){tp=locked;dist=Math.hypot(tp.x-e.x,tp.z-e.z);}
   const home = Math.hypot(e.x - e.hx, e.z - e.hz) || .01; let sp = 0, charged=false; e.t += dt;
   const tx = tp ? (tp.x - e.x) / Math.max(dist,.01) : 0, tz = tp ? (tp.z - e.z) / Math.max(dist,.01) : 1, face = (a, b, r = 8) => { e.yaw += wrapA(Math.atan2(a, b) - e.yaw) * (1 - Math.exp(-dt * r)); };
   switch (e.state) {
-    case 'idle': if (tp && dist < def.aggro && RPG.canAggro(e,tp.x,tp.z)) { e.state = 'chase'; e.t = 0; } else {RPG.enemyPatrol(e,dt,dist);return;} break;
-    case 'chase': if (!tp || dist > (def.boss?44:32) || home > (def.boss?47:38)) { RPG.enemyReturn(e); break; } face(tx, tz); sp = def.speed; if (dist < def.range && e.t > .4 && !wallBetween(e.x,e.z,tp.x,tp.z)) { RPG.enemyWindup(e);sp=0; } break;
+    case 'idle': if (tp && dist < def.aggro && RPG.canAggro(e,tp.x,tp.z)&&RPG.canEngage(e,w.ens,tp.id,tp.rpg?.level||1)) { e.state = 'chase';e.targetId=tp.id; e.t = 0; } else {RPG.enemyPatrol(e,dt,dist);return;} break;
+    case 'chase': if (!tp || dist > (def.boss?44:32) || home > (def.boss?47:38)) { RPG.enemyReturn(e); break; } e.targetId=tp.id;face(tx, tz);sp=dist<Math.max(e.r+.8,def.range*.68)?0:def.speed; if (dist < def.range && e.t > .4 && RPG.canWindup(e,w.ens,tp.id)&&!wallBetween(e.x,e.z,tp.x,tp.z)) { RPG.enemyWindup(e);sp=0; } break;
     case 'windup': if (!tp||dist>def.range+5){e.state='recover';e.t=0;break;} if (tp&&e.t<def.windup*.74) face(tx, tz, 12); if (e.t > def.windup) { e.state = 'charge'; e.t = 0; e.dx = Math.sin(e.yaw); e.dz = Math.cos(e.yaw); e.hs = new Set(); } break;
     case 'charge': {charged=true;const pulse=e.pattern==='pulse';sp=pulse?0:def.charge;e.x += e.dx * sp * dt; e.z += e.dz * sp * dt;
       for (const p of w.players.values()) { if (p.dead || e.hs.has(p.id) || e.state !== 'charge') continue;
@@ -125,7 +127,7 @@ function stepWorld(w, dt) { const t = now();
       if(elapsed>=d.w&&(!p.atk.did||(d.style!=='archer'&&elapsed<d.w+d.a))){hitE(w,p,d);p.atk.did=true;}
       if(elapsed>=d.w+d.a+d.r)p.atk=null;
     } }
-  for (const e of w.ens) ai(w, e, dt, t); }
+  for (const e of w.ens) ai(w, e, dt, t); w.spaceClock=(w.spaceClock||0)+dt;if(w.spaceClock>=.10){RPG.separateEnemies(w.ens);w.spaceClock=0;} }
 function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0]);
   const es = w.ens.map(e => [r2(e.x), r2(e.z), r2(e.yaw), e.state, e.hp, e.mhp,e.type,e.pattern||'charge']);
   for (const p of w.players.values()) send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(p.stm),RPG.stats(p.rpg).maxHp] }); }

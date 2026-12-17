@@ -69,3 +69,22 @@ test('servidor lento: golpe atrasado ainda dá dano uma única vez; escudo front
   assert.equal(hurt(w,p,20,p.x+1,p.z),'hit');assert.equal(p.guard,false);
  }finally{close()}
 });
+
+test('todos os spawns mantêm espécies e andares, afastados entre si e dos chefes',()=>{
+ const layout=RPG.SPAWN_LAYOUT;assert.equal(layout.length,RPG.ALL_SPAWNS.length);
+ for(let i=0;i<layout.length;i++){
+  const [kind,x,z]=layout[i],orig=RPG.ALL_SPAWNS[i],d=RPG.MONSTERS[kind];assert.equal(kind,orig[0]);assert.equal(W.floor(x,z),W.floor(orig[1],orig[2]));
+  assert.ok(W.free(x,z,d.r)&&!W.safe(x,z),kind);
+  for(let j=0;j<i;j++){const [k,xx,zz]=layout[j];if(W.floor(x,z)!==W.floor(xx,zz))continue;assert.ok(Math.hypot(x-xx,z-zz)>=(d.boss||RPG.MONSTERS[k].boss?24:14)-.001,[kind,k,x,z,xx,zz]);}
+ }
+});
+test('spawn protegido: espera jogador se afastar, intervalo de graça e sem ataques em massa',()=>{
+ const e=monster();RPG.enemyHit(e,1000,20,0,0);RPG.enemyLifecycle(e,def.respawn+2,[{x:e.hx+1,z:e.hz,dead:false}]);assert.equal(e.hp,0);
+ RPG.enemyLifecycle(e,.1,[{x:e.hx+50,z:e.hz,dead:false}]);assert.equal(e.state,'idle');assert.ok(e.spawnGrace>0);assert.equal(RPG.canEngage(e,[e],1,20),false);
+ RPG.enemyLifecycle(e,4);assert.ok(RPG.canEngage(e,[e],1,1));
+ const a=monster(),b=monster(),c=monster();a.targetId=b.targetId=1;c.state='idle';a.state='chase';b.state='idle';
+ assert.equal(RPG.canEngage(c,[a,b,c],1,1),false);assert.equal(RPG.canEngage(c,[a,b,c],1,4),true);
+ b.state='windup';assert.equal(RPG.canEngage(c,[a,b,c],1,20),false);assert.equal(RPG.canWindup(c,[a,b,c],1),false);
+ b.state='chase';assert.equal(RPG.canWindup(c,[a,b,c],1),true);b.def={...def,boss:true};assert.equal(RPG.canWindup(c,[a,b,c],1),false);
+ const [kind,x,z]=RPG.SPAWN_LAYOUT.find(s=>s[0]==='boar');Object.assign(a,{x,z,state:'idle'});Object.assign(c,{x,z,state:'idle'});RPG.separateEnemies([a,c]);assert.ok(Math.hypot(a.x-c.x,a.z-c.z)>0);assert.ok(W.free(a.x,a.z,a.r)&&W.free(c.x,c.z,c.r));
+});
