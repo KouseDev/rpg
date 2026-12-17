@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.2 Beta — Reinos Vivos
+- 740 novos pontos de cenário; 14 locais de exploração e 8 lagoas/bacias, com terreno e colisões compartilhadas.
+- 31 moradores ambientais animados nos quatro refúgios. Novos anexos de arquitetura, mobiliário, armas expostas e roupas em manequins.
+- Vegetação dinâmica instanciada, biomas distintos, água animada, aves, barcos, calçamento revisado e céu dourado de Solária.
+- Oito contratos de exploração repetíveis (47 missões totais), registrados no atlas e no diário.
+- Otimização das casas antigas, culling por setores/qualidade, testes de acessibilidade dos pontos, colisão e recuperação real via WebSocket.
+- Mantém progressão, equipamentos, chefes e modo Internet da beta anterior.
+
 ## 0.7.1 Beta — Caminhos das Lâminas
 - Cinco estilos por equipamento: cavaleiro, arqueiro, assassino, montante e espadas duplas lendárias. 17 armas novas, lojas escalonadas, drops de classe e duas armas duplas exclusivas de compra.
 - Cálculo de combate compartilhado, alvo único do arco com linha de visão, combos e stamina validados no servidor, poder de arma fixado durante golpe, efeitos de flecha sincronizados.

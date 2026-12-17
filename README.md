@@ -1,13 +1,13 @@
-# Aetherion Online — 0.7.1 Beta | Caminhos das Lâminas
+# Aetherion Online — 0.7.2 Beta | Reinos Vivos
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.1-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.2-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.1-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.1 Beta.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.2-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.2 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -21,6 +21,21 @@ A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo.
 5. Quick Tunnel é público para quem tem a URL e destina-se a testes, não é hospedagem privada ou SLA. Não compartilhe o link publicamente; use código aleatório e senhas exclusivas. Não abra portas no roteador. Se já utiliza VPN privada, compartilhe seu IP da VPN e o código em vez do túnel. Se o túnel ficar indisponível, o link pode expirar.
 
 O ping aparece no HUD, e a lista de colegas informa distância/andar. Reconexão automática tem 12 tentativas progressivas. O servidor detecta conexões mortas, limita abertura de sessões/autenticações e descarta snapshots obsoletos quando a conexão está congestionada. Não há garantia de jogo sem lag; velocidade e latência dependem do anfitrião e da rede.
+
+## 0.7.2 Beta — Reinos Vivos
+
+A atualização transforma a aparência dos **quatro andares** e os torna mais interessantes de explorar sem reiniciar a campanha. Mantém os 161 pontos de spawn, 26 criaturas, cinco estilos, 41 equipamentos, 12 NPCs interativos e nível máximo 50.
+
+- 740 posições de cenário sólido (edifícios, árvores, bancas, postes, carroças, poços, bancos, suprimentos, fogueiras e mobiliário), 14 vilas/entrepostos/acampamentos/santuários e 8 bacias de água ou lava, com borda natural. As bacias são obstáculos, não há natação nem dano de lava nesta versão. As novas residências e tendas são fechadas; os três interiores existentes continuam acessíveis.
+- 31 moradores ambientais derivados do pack de pessoas com texturas e rigs, percursos curtos validados pelas colisões, caminhada, movimentos de cabeça, pausas e roupas variadas. Não substituem os NPCs de missão e são cosméticos locais, não replicados pelo servidor. Os conjuntos Quaternius de roupa são usados como manequins de alfaiataria, não sobrepostos ao rig incompatível do jogador. Armas do pack Kickin' It Studios foram usadas em mostruários da forja; equipamentos e grips da 0.7.1 foram mantidos.
+- Folhagem próxima instanciada e adaptada à qualidade: gramíneas ao vento, arbustos/ flores, fungos e cristais de Lúmina, folhagem dourada de Solária, árvores secas e brasas de Vesper. Águas animadas, barcos, aves, calçamento humano, montanhas suavizadas e paletas de céu por andar.
+- 8 contratos repetíveis de exploração ligados aos novos locais; total de 47 missões, pontos acessíveis e registrados no Atlas [M], diário [U] e marcador existente. As regras de progresso e resgate continuam autoritativas, sem alteração dos IDs antigos.
+- As residências antigas usam uma variante de malha decimada com mesmos materiais, cerca de 42% das faces originais. Instâncias de árvores e rochas são agrupadas por setores e renderizadas conforme distância e qualidade; objetos de decoração distante são ocultados, sem alterar IA, alcance de detecção ou colisões. Quedas de FPS continuam possíveis em PCs fracos, especialmente na capital.
+- Cenário determinístico idêntico em Node e browser, com colisão compartilhada. Os pontos de nascimento/portais/NPCs antigos são reservados, caminhos comprovados por busca em grade, recuperação de saves dentro de obstáculos novos. Nenhuma alteração no armazenamento ou no modo internet. Todos os anfitriões devem atualizar para 0.7.2.
+
+Assets de cenário privados: execute `blender -b -t 3 -P scripts/import-living-world.py -- /pasta/upload` com os conjuntos enviados (CraftPix, coleção modular, Kickin' It Studios e Quaternius). Roupas são convertidas como manequins e os moradores mantêm seu esqueleto. A variante de casas existentes é gerada por `blender -b -t 3 -P scripts/optimize-city-houses.py` a partir de `public/assets/city-houses.glb`. Não é necessário instalar Blender para jogar. Os GLBs e materiais privados não entram no Git; os arquivos originais não são redistribuídos. Consulte os termos de cada artista antes de publicar o jogo. Os arquivos anteriores e sistemas de combate continuam integrados.
+
+Validação: suíte Node + WebSocket, screenshots reais dos quatro refúgios e da lagoa de Lúmina em navegador com renderização por software; testes adicionais de rotas e novos contratos. Desempenho e execução nativa Windows ainda exigem o playtest com amigos.
 
 ## 0.7.1 Beta — Caminhos das Lâminas
 

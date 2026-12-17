@@ -161,11 +161,12 @@ const ASSETS={
   '/index.html':['index.html','public/index.html','text/html; charset=utf-8'],
   '/city.js':['city.js','public/city.js','application/javascript; charset=utf-8'],
  '/world.js':['world.js','public/world.js','application/javascript; charset=utf-8'],
+ '/living-world.js':['living-world.js','public/living-world.js','application/javascript; charset=utf-8'],
  '/motion.json':['motion.json','public/assets/motion.json','application/json'],
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
   '/weapons.js':['weapons.js','public/weapons.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
-  ...Object.fromEntries(['city-houses','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
+  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
 };
 const srv=http.createServer((req,res)=>{

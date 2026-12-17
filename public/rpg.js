@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.7.1', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.7.2', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -198,6 +198,9 @@
   vesperKeeper:{name:'Nyra',role:'Vigia do Crepúsculo',x:3235,z:68,dialog:'Vesper nunca dorme. Devemos extinguir o soberano e restaurar a passagem.'},
   vesperSmith:{name:'Bram',role:'Ferreiro de obsidiana',x:3245,z:68,dialog:'As melhores lâminas resistem às brasas. Escolha suas armas com cuidado.'}
  });
+ // Reserve every pre-existing spawn, named destination and quest NPC before
+ // adding new solid scenery. Placement is deterministic and does not alter IDs.
+ WORLD.populateLiving([...ALL_SPAWNS.map(([id,x,z])=>[x,z,MONSTERS[id].r+3]),...Object.values(NPCS).map(n=>[n.x,n.z,2.6])]);
  const LANDMARKS=WORLD.landmarks;
  const VILLAGE_BOXES=[];
  const QUESTS={
@@ -246,6 +249,19 @@
   obsidian_hunt:hunt('O peso da obsidiana','obsidianGolem',5,37,6500,3900,'vesperKeeper','obsidian','ashes_hunt'),
   wraith_hunt:hunt('Carrascos de Vesper','emberWraith',5,40,8500,5000,'vesperKeeper','ember','obsidian_hunt'),
   vesper_conquest:hunt('O último soberano','vesperBoss',1,43,12000,6800,'vesperKeeper','spire','wraith_hunt')
+ });
+ // Eight local contracts give the new scenery a gameplay purpose. The points
+ // are on accessible ground just outside buildings or along the water's bank.
+ const site=id=>'living-site-'+id,pool=(f,i)=>'living-pool-'+f+'-'+i;
+ Object.assign(QUESTS,{
+  living_valen:explore('Por entre aldeias',[site(0),site(1),site(2)],3,285,170,'scout'),
+  living_frontier:explore('O correio dos entrepostos',[site(3),site(4),pool(1,2)],10,790,420,'scout','living_valen'),
+  living_lumina_camps:explore('A chama dos refúgios',[site(5),site(6)],19,1650,880,'luminaKeeper'),
+  living_lumina_lakes:explore('Águas de safira',[pool(2,0),site(7),pool(2,1)],22,2250,1250,'luminaTrader'),
+  living_solar_villages:explore('Estrada dos artesãos',[site(8),site(9),pool(3,0)],27,2650,1450,'solarTrader'),
+  living_solar_ruins:explore('O legado do sol',[site(10),pool(3,1)],30,3100,1650,'solarCaptain'),
+  living_vesper_camps:explore('Entre brasas e abrigo',[site(11),site(12)],35,4300,2450,'vesperKeeper'),
+  living_vesper_memorial:explore('Vigília da última chama',[site(13),pool(4,0)],39,5400,2950,'vesperSmith')
  });
  for(const [id,q] of Object.entries(QUESTS)){q.giver=q.giver||'captain';q.kind=q.kind||'hunt';q.where=q.where||({first_hunt:'valen',marsh:'lumen',wolf_pack:'eldryn',ruins:'eclipse',frost:'nivara',ancient:'amber'}[id]);q.floor=WORLD.floor(NPCS[q.giver].x,NPCS[q.giver].z);q.repeatable=true;}
  const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,bronze:120,fang:160,hide:140,rangerArmor:300,eclipse:450,stone:390,frostBlade:850,amberArmor:1100,luminaBlade:1450,luminaArmor:1600},sell:{}},
