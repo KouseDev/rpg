@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.5 — Reino de Aetheria
+- Cidade modular substitui o diorama: nove casas texturizadas, três interiores públicos, ruas, muralhas, praça e portões.
+- Dimensões e obstáculos compartilhados pelo renderizador e servidor; quatro degraus circulares e portas sem colisão de bloco inteiro.
+- Texturas originais processuais para madeira, estuque, pedra, vidro, metal e telhados; importador Blender reprodutível.
+- Avatares com malhas ponderadas nos cotovelos e joelhos, cabelos, botas e acessórios redesenhados. Orin e Kael com roupas próprias.
+- Preserva mapa, 44 spawns, missões e saves. Novos testes de entrada, saída e paredes.
+
 ## 0.5.4 — Escadas da Cidadela
 - Piso caminhável extraído da malha, com altura e espaço livre, em vez de bloquear toda uma estrutura pela projeção plana.
 - Escadas do cristal e varanda habitável; degraus suavizados e raio de passagem ajustado. Colisão de paredes, corrimãos e pedestal preservada.

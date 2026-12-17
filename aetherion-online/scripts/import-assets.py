@@ -1,11 +1,11 @@
-"""Blender: blender -b -P scripts/import-assets.py -- /pasta/dos/zips /tmp/aetherion-city
-Antes: python scripts/prepare-city.py .../skycastle.zip /tmp/aetherion-city.
+"""Blender: blender -b -P scripts/import-assets.py -- /pasta/dos/zips [diretório do diorama legado, opcional]
+A cidade modular 0.5.5 é importada por import-houses.py.
 Só importe arquivos cuja licença permita o uso pretendido.
 """
 import bpy, pathlib, sys, zipfile, tempfile, io, math
 from mathutils import Vector
 args=sys.argv[sys.argv.index('--')+1:]
-source=pathlib.Path(args[0]); city=pathlib.Path(args[1])
+source=pathlib.Path(args[0]); city=pathlib.Path(args[1]) if len(args)>1 else None
 out=pathlib.Path(__file__).resolve().parent.parent/'public/assets';out.mkdir(exist_ok=True)
 def reset():bpy.ops.wm.read_factory_settings(use_empty=True)
 def image(p,maxsize=1024,normal=False):
@@ -29,7 +29,8 @@ def assign(mat):
             for p in o.data.polygons:p.material_index=0
 def export(name):bpy.ops.export_scene.gltf(filepath=str(out/name),export_format='GLB',export_yup=True,export_animations=True)
 def obj(path):bpy.ops.wm.obj_import(filepath=str(path),forward_axis='NEGATIVE_Z',up_axis='Y')
-reset();obj(city/'city.obj');assign(material(city/'palette.png',pixel=True));export('aetheria-city.glb')
+if city is not None:
+    reset();obj(city/'city.obj');assign(material(city/'palette.png',pixel=True));export('aetheria-city.glb')
 with zipfile.ZipFile(source/'low-poly-forest-elf-rigged-3d-character.zip') as z:(out/'forest-elf.glb').write_bytes(z.read('source/forest_elf.glb'))
 with tempfile.TemporaryDirectory() as td:
     t=pathlib.Path(td)

@@ -1,13 +1,13 @@
-# Aetherion Online — 0.5.4 | Escadas da Cidadela
+# Aetherion Online — 0.5.5 | Reino de Aetheria
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.4-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.5-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.4-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.4.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.5-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.5.
 - A conexão funciona em LAN ou em rede VPN/servidor HTTPS já configurado. O executável não cria um túnel nem abre as portas do roteador. Não use HTTP não criptografado para enviar credenciais pela internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -43,6 +43,23 @@ Para amigos de fora da sua rede, use uma instância compartilhada com HTTPS e We
 
 A cidadela no centro do mapa é segura e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
 
+## Conteúdo da 0.5.5 — Reino de Aetheria
+
+- Substitui o diorama por uma cidade modular original em escala jogável: nove residências, muralhas e torres, três portões, ruas de pedra e praça do cristal. O terreno externo preserva raio 300 e 44 spawns.
+- A casa medieval fornecida recebeu sete materiais com texturas originais processuais embutidas no GLB, incluindo três variações de telhado. Os formatos duplicados e os STL de bases de mansão não foram usados.
+- Salão da Vigília, Estalagem da Lua e Forja de Kael têm entradas e interiores acessíveis. Dimensões de paredes, vãos, mobília e alturas dos quatro degraus da praça são compartilhadas entre renderizador e servidor em `public/city.js`, sem projeção aproximada do diorama. As casas residenciais permanecem fechadas; ainda não há múltiplos andares nem habilidade de escalada.
+- Avatares personalizáveis com braços e pernas de malha contínua, pesos de deformação para cotovelos e joelhos, cabelos, botas, roupa, acessórios e diferenciação dos dois NPCs procedurais. Mantém clipes e modelos importados da 0.5.3. Os personagens continuam estilizados.
+- Saves, combate, missões, níveis, inventário, comércio e world codes preservados. Testes de rotas, portas, móveis e rede.
+
+### Importar a nova cidade (Blender 4.x)
+
+```bash
+blender -b -P scripts/import-houses.py -- /pasta/com/Medieval_Small_House.blend
+blender -b -P scripts/import-assets.py -- /pasta/dos/zips
+```
+
+O primeiro script não altera o .blend original; exporta a casa com materiais procedurais em `public/assets/city-houses.glb`. O segundo importa NPC, monstros e armas existentes. Use os importadores medievais e movimento abaixo para os demais assets. As malhas vindas de terceiros não são publicadas no Git. Confirme as permissões antes de redistribuir.
+
 ## Conteúdo da 0.5.4 — Escadas da Cidadela
 
 - Piso de navegação compartilhado extraído da malha da cidade em células de 20 cm com alturas em intervalos de 5 cm. A rasterização identifica faces caminháveis, espaço para o corpo e caminhos conectados ao terreno; paredes e pedestais continuam obstáculos.
@@ -62,7 +79,7 @@ A cidadela no centro do mapa é segura e recupera vida. O HUD sugere a região a
 
 ### Importar os assets autorizados da 0.5.3
 
-Use os scripts antigos (abaixo) para gerar a cidadela, elfa, monstros e armas Orc; depois:
+Use import-assets.py acima para gerar elfa, monstros e armas Orc; depois:
 
 ```bash
 blender -b -P scripts/import-medieval.py -- /pasta/dos/zips
@@ -80,7 +97,7 @@ O script de movimento requer NumPy/SciPy. Os arquivos .blend do catálogo e demo
 - Mantém mapa de raio 240, 33 spawns em seis espécies, seis missões, personalização de personagem, comércio, equipamentos e saída segura da versão anterior. Spawns próximos foram recolocados fora da cidadela.
 - Os arquivos externos não têm licença informada; confirme autorização antes de redistribuir. O código mantém visuais de reserva e não depende desses arquivos para funcionar.
 
-### Importar os modelos autorizados (opcional, para desenvolvimento)
+### Importação histórica do diorama (somente na branch 0.5.4 ou anterior)
 
 Com os cinco ZIPs originais numa mesma pasta, Blender 4.x e Python/Pillow/NumPy instalados:
 
@@ -90,7 +107,7 @@ blender -b -P scripts/import-assets.py -- /pasta /tmp/aetherion-city
 npm test
 ```
 
-O primeiro script também chama prepare-city-navigation.py e atualiza as grades de colisão e alturas em public/city.js. A versão privada de teste já incorpora todos os cinco GLBs; no Git ficam apenas os scripts, a grade e o código. Não publique assets de licença desconhecida.
+Na versão 0.5.4, o primeiro script também chama prepare-city-navigation.py e atualiza as grades de colisão e alturas em public/city.js. Os importadores de diorama são históricos e não modificam a cidade modular da 0.5.5. Não publique assets de licença desconhecida.
 
 ## Conteúdo preservado da 0.5.0
 
@@ -112,7 +129,7 @@ O primeiro script também chama prepare-city-navigation.py e atualiza as grades 
 
 `PORT` é opcional (3000). `DATA_FILE` seleciona o arquivo de dados (padrão: `data/chars.json`). O servidor salva recompensas/equipamentos imediatamente, periodicamente a cada 20 s, ao desconectar e no desligamento normal. Senhas são derivadas com scrypt e salt. Antes de atualizar, pare o servidor e faça uma cópia de `data/chars.json` fora do Git. O diretório `data/` não deve ser publicado.
 
-Não há migração reversa garantida depois de jogar na 0.5.4: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
+Não há migração reversa garantida depois de jogar na 0.5.5: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
 
 ## Testes
 
@@ -124,7 +141,7 @@ Testes de regras, autenticação/migração, combate via WebSocket, recompensas,
 
 ## Limitações
 
-A posição continua enviada pelo cliente e validada com limites básicos; não é anti-cheat completo. A IA usa uma máquina de estados compartilhada com parâmetros por criatura, sem navegação avançada. A capacidade de 20 jogadores por mundo é configurada, não testada sob carga real. O comércio inicial usa ouro e materiais; ainda não há crafting, party, dungeon ou chefes. Equipar armas altera a malha ou a aparência da lâmina; armaduras têm visual e cor distintos no avatar. Os personagens ainda são modelos estilizados procedurais, não modelos humanos realistas. O balanceamento é inicial e será ajustado em partidas reais.
+A posição continua enviada pelo cliente e validada com limites básicos; não é anti-cheat completo. A IA usa uma máquina de estados compartilhada com parâmetros por criatura, sem navegação avançada. A capacidade de 20 jogadores por mundo é configurada, não testada sob carga real. O comércio inicial usa ouro e materiais; ainda não há crafting, party, dungeon ou chefes. Equipar armas altera a malha ou a aparência da lâmina; armaduras têm visual e cor distintos no avatar. Os avatares usam malha estilizada com deformação por pesos, não modelos humanos realistas. As residências fechadas não são acessíveis; três edifícios públicos são transitáveis no térreo. O balanceamento é inicial e será ajustado em partidas reais.
 
 ## Reproduzir o executável
 

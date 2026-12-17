@@ -11,6 +11,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.5.2 — Cidadela de Aetheria:** cidade no terreno com colisão, três portões, NPC importado, novos visuais de monstros e armas. Próximo: interiores, feedback da cidade e party.
 - **0.5.3 — Caminhos da Vigília:** física compartilhada, limpeza da cidade, portões e mercado, animações retargetadas, raio 300, 44 spawns e postos de exploração.
 - **0.5.4 — Escadas da Cidadela:** navegação por alturas, degraus, plataformas, varanda e sincronização multiplayer; ainda sem pisos sobrepostos e interiores.
+- **0.5.5 — Reino de Aetheria:** cidade construída em módulos, casas texturizadas, três interiores, avatares com deformação por pesos e colisores analíticos compartilhados.
 - **0.6.0 — O poder da espada:** maestria, habilidades, armas diferentes, aprimoramento/crafting, party com objetivos compartilhados.
 - **0.7.0 — A conquista:** dungeon, elites, chefe com padrões próprios e portal para o segundo andar; progresso coletivo salvo.
 - **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.

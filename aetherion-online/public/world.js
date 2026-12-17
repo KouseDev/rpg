@@ -12,12 +12,8 @@ function H0(x,z){const r=Math.hypot(x,z);let h=(fbm(x*.011+3.1,z*.011-7.7)-.45)*
 const gates=CITY.exits;
 const decor=[
  ...gates.map(g=>({model:'Wall_Castle_Gatehouse_8m',...g,s:1,gate:true})),
- {model:'Wall_Castle_Straight_8m',x:-8,z:22.5,turn:0,s:1},
- {model:'Wall_Castle_Straight_8m',x:8,z:22.5,turn:0,s:1},
- {model:'Tower_Castle_Corner_Round',x:15,z:22.5,turn:0,s:.85},
- {model:'Tower_Castle_Corner_Round',x:-15,z:22.5,turn:0,s:.85},
- {model:'Tower_Wooden_Watchtower',x:13,z:-30,turn:0,s:.85},
- {model:'Siege_Tower_Mobile',x:-17,z:-17,turn:.2,s:.7},
+ ...CITY.walls,...CITY.towers,
+ {model:'Tower_Wooden_Watchtower',x:11,z:-22,turn:.15,s:.75},
  {model:'Tower_Wooden_Watchtower',x:-210,z:-125,turn:.25,s:1.15},
  {model:'Wall_Castle_Straight_8m',x:-218,z:-125,turn:0,s:1},
  {model:'Tower_Castle_Corner_Round',x:214,z:119,turn:0,s:1.2},
@@ -41,7 +37,7 @@ for(let t=0;t<108;t++){const cx=(R()-.5)*560,cz=(R()-.5)*560;if(Math.hypot(cx,cz
 rocks.forEach(r=>cir.push([r[0],r[1],r[2]*.88,r[2]*.85]));
 for(const [x,z] of [[HX+3.6,HZ+3.2],[HX+4.5,HZ+2.7],[HX-3.8,HZ+3.4]])cir.push([x,z,.5,1]);
 box.push([HX-3.25,HZ-2.75,HX+3.25,HZ+2.75,6]);for(const [x,z,k]of landmarks)cir.push([x,z,1.35,k==='crystal'?3.5:4.2]);
-function rect(d,l,r,b,t,h){let pts=[[l,b],[l,t],[r,b],[r,t]].map(([x,z])=>[d.x+d.s*(x*Math.cos(d.turn)+z*Math.sin(d.turn)),d.z+d.s*(-x*Math.sin(d.turn)+z*Math.cos(d.turn))]);structureBoxes.push([Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1])),d.s*h])}
+function rect(d,l,r,b,t,h){let pts=[[l,b],[l,t],[r,b],[r,t]].map(([x,z])=>[d.x+d.s*(x*(d.sx||1)*Math.cos(d.turn)+z*Math.sin(d.turn)),d.z+d.s*(-x*(d.sx||1)*Math.sin(d.turn)+z*Math.cos(d.turn))]);structureBoxes.push([Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1])),d.s*h])}
 for(const d of decor){if(d.gate){rect(d,-4,-1.35,-1.5,1.5,8);rect(d,1.35,4,-1.5,1.5,8)}else if(d.model.includes('Straight'))rect(d,-4,4,-1.42,1.42,7.4);else if(d.model.includes('Corner'))rect(d,-3.45,3.45,-3.45,3.45,14.5);else if(d.model.includes('Watchtower'))rect(d,-1.85,1.85,-1.85,1.85,9);else rect(d,-1.8,1.8,-1.9,1.9,9)}
 box.push(...structureBoxes);
 // Corrimãos da ponte, não bloqueiam o tabuleiro central.
