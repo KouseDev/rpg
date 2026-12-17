@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4 — Escadas da Cidadela
+- Piso caminhável extraído da malha, com altura e espaço livre, em vez de bloquear toda uma estrutura pela projeção plana.
+- Escadas do cristal e varanda habitável; degraus suavizados e raio de passagem ajustado. Colisão de paredes, corrimãos e pedestal preservada.
+- Dois bonecos decorativos removidos das escadas e poste afastado de uma escada diagonal.
+- Solo e servidor usam a mesma altura, incluindo reconexão e correção de posição. Testes de navegação, dois clientes, saves e colisão de subida lateral.
+
 ## 0.5.3 — Caminhos da Vigília
 - Física compartilhada com teste de trajetória em todas as estruturas, árvores e rochas; recuperação de saves em obstáculos e correção de empurrões.
 - Raio 300, 44 spawns, postos externos e vegetação aprimorada.

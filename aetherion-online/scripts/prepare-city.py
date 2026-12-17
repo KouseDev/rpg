@@ -1,7 +1,7 @@
 """Prepara o arquivo entregue pelo usuário. Requer Python com Pillow; Blender converte o OBJ recortado.
 python scripts/prepare-city.py /caminho/skycastle.zip /tmp/aetherion-city
 """
-import base64, collections, io, json, math, pathlib, re, sys, zipfile
+import base64, collections, io, json, math, pathlib, re, subprocess, sys, zipfile
 from PIL import Image, ImageDraw
 src=pathlib.Path(sys.argv[1]); out=pathlib.Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(src) as zz,zipfile.ZipFile(io.BytesIO(zz.read('source/model.zip'))) as z:
@@ -39,9 +39,17 @@ for k,ii in comps.items():
     # Desmonta bonecos e objetos estáticos sobre o caminho de saída da praça.
     wx,_,wz=world(mid,shift)
     if -.9<wx<6.7 and 2.6<wz<9.4:continue
+    a,b=world(lo,shift),world(hi,shift)
+    # Two static diorama characters stood directly on the fountain staircase.
+    # Remove only their separate components, not the steps or their railings.
+    if -1.8<=a[0] and b[0]<=-.30 and -5.60<=a[2] and b[2]<=-2.65 and a[1]>=.79 and b[1]<=3.05:continue
+    # The lamp/post assembly intersects the diagonal house stair approach.
+    # Shift the whole assembly (including lamp head) to the side of the path.
+    move=(.6,0,2.4) if -10.45<=a[0] and b[0]<=-9.15 and 5.35<=a[2] and b[2]<=6.67 else (0,0,0)
+    def shifted(p):return tuple(q+d for q,d in zip(world(p,shift),move))
     valid[k]=True
-    for i in ii:transformed[i]=world(v[i],shift)
-    a,b=world(lo,shift),world(hi,shift);bounds[k]=(a,b)
+    for i in ii:transformed[i]=shifted(v[i])
+    a,b=shifted(lo),shifted(hi);bounds[k]=(a,b)
 # Remove componentes órfãos no ar: só mantemos o que está ancorado ao chão
 # ou toca outra peça já apoiada. Tolerância para enfeites/encaixes de telhado.
 supported={k for k,(a,b) in bounds.items() if a[1]<=.60}
@@ -98,3 +106,5 @@ if count!=1:raise RuntimeError('Não foi possível sincronizar a grade de colis�
 target.write_text(source)
 
 print('city:',len(valid),'components,',len(used),'faces,',len(mapping),'verts; collision',W,H,'occupied',sum(im.getdata()))
+
+subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('prepare-city-navigation.py')),str(out)],check=True)

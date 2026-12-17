@@ -1,7 +1,7 @@
 // Terreno, posições e colisões compartilhados. Não depende de Three.js.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./city'));else root.AetherionWorld=factory(root.AetherionCity)})(typeof globalThis!=='undefined'?globalThis:this,CITY=>{
 'use strict';
-const RADIUS=300,HX=58,HZ=36,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const PLAYER_RADIUS=.30,RADIUS=300,HX=58,HZ=36,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const hash=(x,y)=>{const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)};
 function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
@@ -27,6 +27,8 @@ const decor=[
 const landmarks=[[-65,-130,'crystal'],[-126,-108,'crystal'],[-103,-174,'crystal'],[116,126,'obelisk'],[158,94,'obelisk'],[177,48,'obelisk'],[-218,-142,'crystal'],[231,101,'obelisk']];
 const FL=[[0,0,9,16],[HX,HZ,8,16],[-73,-20,7,13],[-214,-125,14,23],[218,122,18,28]].map(f=>[...f,H0(f[0],f[1])]);
 function H(x,z){let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(H0(0,0),h,sstep(0,18,CITY.terrainDistance(x,z)))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
+// Original terrain stays unchanged. Elevated city surfaces only affect feet.
+function walkHeight(x,z){const h=CITY.floorHeight(x,z),ground=H(x,z);return h>0?Math.max(ground,H(0,0)+h):ground}
 const nearHouse=(x,z,r)=>Math.hypot(x-HX,z-HZ)<r;
 const nearDecor=(x,z,r=4)=>decor.some(d=>Math.hypot(x-d.x,z-d.z)<r+5*d.s);
 const trees=[],rocks=[],cir=[],box=[],structureBoxes=[];
@@ -47,14 +49,14 @@ box.push([-22.7,-12.25,-19.3,-10.75,1.05],[11.25,5.65,14.45,6.5,.95]);
 box.push([-2.9,24.5,-2.55,30.5,.95],[2.55,24.5,2.9,30.5,.95]);
 function distanceBox(x,z,b){const dx=Math.max(b[0]-x,0,x-b[2]),dz=Math.max(b[1]-z,0,z-b[3]);return dx*dx+dz*dz}
 // Broad-phase por bounding box do segmento e amostras de até 15 cm: evita atravessar objetos em esquivas.
-function clearSegment(ax,az,bx,bz,r=.35,opts={}){if(![ax,az,bx,bz,r].every(Number.isFinite)||Math.hypot(bx,bz)>RADIUS+1e-6||!CITY.clearSegment(ax,az,bx,bz,r))return false;
+function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].every(Number.isFinite)||Math.hypot(bx,bz)>RADIUS+1e-6||!CITY.clearSegment(ax,az,bx,bz,r))return false;
  const lowX=Math.min(ax,bx)-r,hiX=Math.max(ax,bx)+r,lowZ=Math.min(az,bz)-r,hiZ=Math.max(az,bz)+r;
  const cc=cir.filter(c=>c[0]+c[2]>=lowX&&c[0]-c[2]<=hiX&&c[1]+c[2]>=lowZ&&c[1]-c[2]<=hiZ),bb=box.filter(b=>b[2]>=lowX&&b[0]<=hiX&&b[3]>=lowZ&&b[1]<=hiZ);
  const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.15));
  for(let i=1;i<=n;i++){const x=lerp(ax,bx,i/n),z=lerp(az,bz,i/n);for(const c of cc){const dr=c[2]+r;if((x-c[0])**2+(z-c[1])**2<dr*dr&&(!opts.cameraY||opts.cameraY<H(c[0],c[1])+c[3]))return false}for(const b of bb)if(distanceBox(x,z,b)<r*r&&(!opts.cameraY||opts.cameraY<H(x,z)+b[4]))return false;}
  return true}
 // Solo, rede e migração consultam a mesma geometria.
-function free(x,z,r=.35){return clearSegment(x,z,x,z,r)}
-function recover(x,z,r=.35){if(!Number.isFinite(x)||!Number.isFinite(z)||Math.hypot(x,z)>RADIUS)return [0,0];if(free(x,z,r))return [x,z];for(let d=.5;d<=12;d+=.5)for(let a=0;a<32;a++){const xx=x+Math.cos(a*Math.PI/16)*d,zz=z+Math.sin(a*Math.PI/16)*d;if(free(xx,zz,r))return [xx,zz]}return [0,0]}
-return {RADIUS,H,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,free,recover,rng,fbm};
+function free(x,z,r=PLAYER_RADIUS){return clearSegment(x,z,x,z,r)}
+function recover(x,z,r=PLAYER_RADIUS){if(!Number.isFinite(x)||!Number.isFinite(z)||Math.hypot(x,z)>RADIUS)return [0,0];if(free(x,z,r))return [x,z];for(let d=.5;d<=12;d+=.5)for(let a=0;a<32;a++){const xx=x+Math.cos(a*Math.PI/16)*d,zz=z+Math.sin(a*Math.PI/16)*d;if(free(xx,zz,r))return [xx,zz]}return [0,0]}
+return {PLAYER_RADIUS,RADIUS,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,free,recover,rng,fbm};
 });

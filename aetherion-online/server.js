@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.5.3.
+/* Aetherion Online — servidor 0.5.4.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -14,7 +14,7 @@ const sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * 
 const r2 = v => Math.round(v * 100) / 100, wrapA = a => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 
 /* ---- terreno e colisões compartilhados com o cliente ---- */
-const W=RPG.WORLD,{H,cir:CIR,box:BOX}=W;
+const W=RPG.WORLD,{walkHeight:H,cir:CIR,box:BOX}=W;
 function wallBetween(ax,az,bx,bz){return !W.clearSegment(ax,az,bx,bz,.12);}
 
 /* ---- dados de combate (iguais ao cliente) ---- */
@@ -107,7 +107,7 @@ function join(c, m) { if(m.version&&m.version!==RPG.VERSION)return err(c,'Versã
   for (const q of w.players.values()) if (q.name.toLowerCase() === name.toLowerCase()) return err(c, 'Este personagem já está conectado.');
   rec.rpg=RPG.profile(rec.rpg); [rec.x,rec.z]=W.recover(rec.x,rec.z); dirty=true;
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
-  const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: 0, z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
+  const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
   send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, version:RPG.VERSION });
   bc(w, { t: 'join', p: pub(p) }, p); }
@@ -137,7 +137,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
     case 'equip': if(!p.dead&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;p.hp=hp;persist(p);syncProfile(p);save();break; }
-    case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = 100; p.x = 0; p.z = 0; p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
+    case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = 100; p.x = 0; p.z = 0; p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
 const ASSETS={
   '/': ['index.html','public/index.html','text/html; charset=utf-8'],
