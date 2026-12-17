@@ -1,7 +1,7 @@
 // Visual simulation only. All solid footprints are declared in world.js.
 (function(root){
 'use strict';
-function create(T,scene,W,RPG,getAsset,pathMaterial){
+function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPerformance){
  const world=new T.Group();world.name='Living realms';scene.add(world);
  const chunks=new Map(),dynamic=new T.Group(),people=new T.Group(),waters=[],actors=[],templates={},assetStatus={props:false,people:false,outfits:false};
  world.add(dynamic,people);
@@ -82,7 +82,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
  const instanceMatrix=new T.Matrix4(),placeMatrix=new T.Matrix4(),quat=new T.Quaternion(),scale=new T.Vector3(),pos=new T.Vector3(),yawAxis=v3(0,1,0);
  function chunkFor(floor,x,z){
   const a=Math.floor(x/42),b=Math.floor(z/42),key=floor+'|'+a+'|'+b;
-  if(!chunks.has(key)){const group=new T.Group();group.visible=false;world.add(group);chunks.set(key,{floor,x:(a+.5)*42,z:(b+.5)*42,group,buckets:new Map()});}
+  if(!chunks.has(key)){const group=new T.Group();PERF?.pruneHidden(group);group.visible=false;world.add(group);chunks.set(key,{floor,x:(a+.5)*42,z:(b+.5)*42,group,buckets:new Map(),bounds:[],box:new T.Box3()});}
   return chunks.get(key);
  }
  function rebuild(){
@@ -104,16 +104,49 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
    for(const part of groups.values()){
     const b=new T.InstancedMesh(part.geometry,part.material,placements.length*part.transforms.length);b.frustumCulled=false;b.receiveShadow=true;b.castShadow=first.kind.startsWith('house')||['pine','oak','silverTree','emberTree','ruin','canopy','well'].includes(first.kind);let i=0;
     for(const p of placements){placeMatrix.compose(pos.set(p.x,W.H(p.x,p.z)-.04,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set(p.w,p.h,p.d));for(const m of part.transforms)b.setMatrixAt(i++,instanceMatrix.multiplyMatrices(placeMatrix,m));}
-    b.instanceMatrix.needsUpdate=true;c.group.add(b);parts++;
+    b.instanceMatrix.needsUpdate=true;c.group.add(b);if(PERF){const bounds=PERF.instanceBounds(T,b);c.bounds.push({mesh:b,bounds});c.box.union(bounds);PERF.pruneHidden(b);}parts++;
    }
   }
  }
- // Actual assets stream asynchronously; fallback structures still match the collision.
- rebuild();
- let rebuildQueued=false;
+ // Ultra-low fallback scenery is still present at every solid footprint,
+ // but uses small, vertex-colored batches instead of hundreds of GLTF draws.
+ const cheapFloors=new Map(),cheapBall=new T.IcosahedronGeometry(.5,0);
+ function cheapPrototype(kind,floor){
+  const g=new T.Group(),color=floor===3?goldLeaf:floor===2?silverLeaf:floor===4?emberLeaf:leaf;
+  if(['pine','oak','silverTree','emberTree'].includes(kind)){
+   cyl(g,bark,0,.34,0,.12,.68,.12);
+   if(kind==='pine'){for(let i=0;i<3;i++)cone(g,color,0,.43+i*.18,0,.98-i*.26,.51,.98-i*.26);}
+   else if(kind==='emberTree'){for(let i=0;i<3;i++){const a=i*2.094,o=cone(g,dark,Math.sin(a)*.22,.64,Math.cos(a)*.22,.10,.62,.10);o.rotation.z=(i-1)*.34;}}
+   else{for(let i=0;i<3;i++){const a=i*2.094;mesh(g,cheapBall,color,Math.sin(a)*.21,.73,Math.cos(a)*.21,.64,.62,.64);}if(kind==='silverTree')cone(g,blue,0,.95,0,.14,.26,.14);}
+  }else if(kind==='bench'){box(g,wood,0,.75,0,1,.21,1);for(const z of [-.35,.35])box(g,wood,0,.32,z,.84,.64,.10);}
+  else if(kind==='fence'){for(const z of [-.43,.43])box(g,wood,0,.5,z,.8,1,.10);for(const h of [.35,.75])box(g,wood,0,h,0,.65,.13,1);}
+  else if(kind==='woodpile'){for(let i=0;i<3;i++){const s=cyl(g,wood,(i-1)*.29,.25,0,.27,1,.27);s.rotation.x=Math.PI/2;}const a=cyl(g,wood,0,.63,0,.27,.94,.27);a.rotation.x=Math.PI/2;}
+  else if(kind==='cartbarrels'){box(g,wood,0,.30,0,1,.45,.98);for(const x of [-.47,.47])for(const z of [-.27,.27]){const c=cyl(g,dark,x,.22,z,.43,.12,.43);c.rotation.z=Math.PI/2;}for(const z of [-.25,.25])cyl(g,wood,0,.73,z,.77,.72,.42);}
+  else if(kind==='trough'){box(g,wood,0,.28,0,.98,.55,.98);box(g,blue,0,.57,0,.86,.025,.8);}
+  else if(kind==='rack'){box(g,wood,0,.35,0,1,.12,.9);for(const x of [-.43,.43])box(g,wood,x,.55,-.33,.10,1,.10);box(g,wood,0,.8,-.33,.9,.14,.12);for(let i=0;i<4;i++)box(g,stone,(i-1.5)*.19,.61,-.19,.04,.67,.04);}
+  else if(kind.endsWith('outfit')){cyl(g,wood,0,.12,0,.8,.24,.8);box(g,color,0,.60,0,.75,.68,.58);sphere(g,cream,0,.97,0,.30,.28,.30);}
+  else if(kind==='garden'){cyl(g,stone,0,.21,0,1,.42,1);mesh(g,cheapBall,leaf,0,.61,0,.90,.73,.90);}
+  else return generated(kind,floor);
+  return normalize(g);
+ }
+ function cheapFloor(floor){
+  if(cheapFloors.has(floor))return cheapFloors.get(floor);
+  const root=new T.Group(),cache=new Map();
+  for(const p of W.livingProps){if(p.floor!==floor)continue;
+   if(!cache.has(p.kind))cache.set(p.kind,cheapPrototype(p.kind,floor));
+   const o=cache.get(p.kind).clone(true);o.position.set(p.x,W.H(p.x,p.z)-.04,p.z);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
+  }
+  const batch=PERF.bakeStatic(T,root,28);batch.name='Lightweight scenery '+floor;world.add(batch);cheapFloors.set(floor,batch);return batch;
+ }
+ // Optional detailed decorations and resident rigs load only after a higher preset is requested.
+ let detailedRequested=false,rebuildQueued=false;const boatRequests=[];
  function enqueue(){if(!rebuildQueued){rebuildQueued=true;setTimeout(()=>{rebuildQueued=false;rebuild();},0)}}
- getAsset('living-props').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.props=true;enqueue()});
- getAsset('living-outfits').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.outfits=true;enqueue()});
+ function ensureDetailed(){
+  if(detailedRequested)return;detailedRequested=true;rebuild();
+  getAsset('living-props').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.props=true;for(const add of boatRequests)add(g);enqueue()});
+  getAsset('living-outfits').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.outfits=true;enqueue()});
+  getAsset('living-people').then(g=>{if(g)addResidents(g)});
+ }
  // Terrain pools: animated water/embers with a natural rock border.
  const walkways=[];
  if(pathMaterial){
@@ -131,22 +164,22 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
  }
  const waterUniforms=[];
  function pool(p){
-  const g=new T.Group();g.position.set(p.x,p.y,p.z);scene.add(g);
+  const g=new T.Group();PERF?.pruneHidden(g);g.position.set(p.x,p.y,p.z);scene.add(g);
   const uniforms=T.UniformsUtils.merge([T.UniformsLib.fog,{t:{value:0},lava:{value:p.lava?1:0},tint:{value:new T.Color(p.lava?0xec4b15:p.floor===2?0x54b9c6:0x3b9aab).convertSRGBToLinear()}}]);
   const waterMaterial=new T.ShaderMaterial({uniforms,fog:true,side:T.DoubleSide,
    vertexShader:'varying vec2 vUv; uniform float t; #include <fog_pars_vertex>\nvoid main(){vUv=uv;vec3 q=position;q.z+=.018*sin(q.x*3.+q.y*2.+t*2.);vec4 mvPosition=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
    fragmentShader:'varying vec2 vUv; uniform float t;uniform float lava;uniform vec3 tint;\n#include <fog_pars_fragment>\nvoid main(){vec2 a=(vUv-.5)*2.;float r=length(a);float w=sin(a.x*28.+a.y*19.+sin(a.y*17.+t*.8)*2.-t*1.65)*.5+.5;float w2=sin(a.x*12.-a.y*26.+t*1.2)*.5+.5;float foam=smoothstep(.82,.96,r)*(.5+.5*w2);vec3 c=tint*(.88+.18*w)+vec3(.055,.075,.086)*pow(w*w2,6.);c=mix(c,vec3(.56,.78,.78),foam*.70*(1.-lava));c=mix(c,mix(vec3(.18,.025,.018),vec3(1.,.36,.045),smoothstep(.42,.77,w*w2))*1.2,lava);gl_FragColor=vec4(c,1.);\n#include <fog_fragment>\n#include <encodings_fragment>\n}'.replace('; #include',';\n#include')});
   // Shader chunks must begin on their own line.
   waterMaterial.vertexShader=waterMaterial.vertexShader.replace('; #include',';\n#include');
-  const surface=new T.Mesh(new T.CircleGeometry(p.r,64),waterMaterial);surface.rotation.x=-Math.PI/2;g.add(surface);waterUniforms.push(uniforms);
+  const surface=new T.Mesh(new T.CircleGeometry(p.r,64),waterMaterial);const simpleWater=new T.MeshBasicMaterial({color:p.lava?0xac4d25:p.floor===2?0x4a929e:0x397b99});surface.rotation.x=-Math.PI/2;g.add(surface);waterUniforms.push(uniforms);
   const rocks=new T.InstancedMesh(ballGeo,p.lava?dark:stone,34);rocks.receiveShadow=true;rocks.frustumCulled=false;const rand=W.rng(Math.floor(p.x*17+p.z));
   for(let i=0;i<34;i++){const a=i/34*Math.PI*2,rr=p.r+.05+rand()*.18,x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=.70+rand()*.46,y=Math.max(p.y+.03,W.H(p.x+x,p.z+z));
    rocks.setMatrixAt(i,placeMatrix.compose(pos.set(x,y-p.y+.04,z),quat.setFromAxisAngle(yawAxis,a),scale.set(s,.48+rand()*.31,s*.85)));}
   g.add(rocks);
   if(!p.lava){const angle=rand()*6.28;for(let i=0;i<12;i++){const a=i*2.39996,rr=p.r*(.80+rand()*.08),x=Math.cos(a)*rr,z=Math.sin(a)*rr;const reed=cyl(g,leaf,x,.17,z,.08,.34,.08);reed.rotation.z=(i%3-1)*.19;const top=sphere(g,goldLeaf,x,.34,z,.12,.10,.12);if(i%3===0)sphere(g,p.floor===2?silverLeaf:leaf,x*.88,.035,z*.88,.46,.045,.37);}
-   getAsset('living-props').then(asset=>{const source=asset?.getObjectByName('boat');if(!source)return;const boat=source.clone(true);boat.scale.set(1.2,.58,2.25);boat.position.set(Math.cos(angle)*p.r*.63,-.10,Math.sin(angle)*p.r*.63);boat.rotation.y=angle+Math.PI/2;g.add(boat);});
+   boatRequests.push(asset=>{const source=asset?.getObjectByName('boat');if(!source)return;const boat=source.clone(true);boat.scale.set(1.2,.58,2.25);boat.position.set(Math.cos(angle)*p.r*.63,-.10,Math.sin(angle)*p.r*.63);boat.rotation.y=angle+Math.PI/2;g.add(boat);});
   }
-  waters.push({p,g});
+  waters.push({p,g,surface,waterMaterial,simpleWater});
  }
  W.livingPools.forEach(pool);
  // Ambient villagers use private, client-side pedestrian routes. Never grant
@@ -166,7 +199,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
     if(!isClear(x,z)||actors.some(a=>Math.hypot(a.x-x,a.z-z)<2.4))continue;
     let end=null;for(let j=0;j<16;j++){const a=rnd()*Math.PI*2,d=2.8+rnd()*5,tx=x+Math.cos(a)*d,tz=z+Math.sin(a)*d;if(isClear(tx,tz)&&W.clearSegment(x,z,tx,tz,.43)){end=[tx,tz];break;}}
     if(!end)continue;
-    const source=models[(n+(f.id-1)*2)%models.length],o=cloneRig(source),wrapper=new T.Group();wrapper.add(o);people.add(wrapper);wrapper.position.set(x,W.walkHeight(x,z),z);wrapper.visible=false;wrapper.updateMatrixWorld(true);
+    const source=models[(n+(f.id-1)*2)%models.length],o=cloneRig(source),wrapper=new T.Group();wrapper.add(o);PERF?.pruneHidden(wrapper);people.add(wrapper);wrapper.position.set(x,W.walkHeight(x,z),z);wrapper.visible=false;wrapper.updateMatrixWorld(true);
     const bones={};o.traverse(b=>{if(b.isBone){const name=b.name.toLowerCase();for(const part of ['upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','thigh_l','thigh_r','calf_l','calf_r','head','spine_03'])if(name.endsWith('_'+part)){
       const inv=b.getWorldQuaternion(new T.Quaternion()).invert();bones[part]={b,base:b.quaternion.clone(),ax:v3(1,0,0).applyQuaternion(inv),az:v3(0,0,-1).applyQuaternion(inv),ay:v3(0,1,0).applyQuaternion(inv)};
     }}});
@@ -175,7 +208,6 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
   }
   assetStatus.people=true;
  }
- getAsset('living-people').then(g=>{if(g)addResidents(g)});
  const tmpQ=new T.Quaternion(),tmpQ2=new T.Quaternion();
  function pose(a,t,walking){
   const wave=walking?Math.sin(t*6.1):0;
@@ -218,8 +250,9 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
  const hash=(x,z)=>{const a=Math.sin(x*127.1+z*311.7)*43758.5453;return a-Math.floor(a);};
  function populateDetail(P,floor,q){
   const gx=Math.floor(P.x/8),gz=Math.floor(P.z/8),key=floor+'|'+gx+'|'+gz+'|'+q;if(key===lastKey)return;lastKey=key;
-  const radius=q==='low'?23:q==='high'?43:33,spacing=q==='low'?1.18:q==='high'?.77:.91,pal=colors[floor],c=new T.Color();
+  const radius=q==='potato'?0:q==='low'?18:q==='high'?43:31,spacing=q==='low'?1.42:q==='high'?.77:.96,pal=colors[floor],c=new T.Color();
   for(const a of Object.values(local))a.k=0;
+  if(!radius){for(const a of Object.values(local)){a.o.count=0;a.o.visible=false;}return;}for(const a of Object.values(local))a.o.visible=true;
   const a0=Math.floor((gx*8-radius)/spacing),a1=Math.ceil((gx*8+radius+8)/spacing),b0=Math.floor((gz*8-radius)/spacing),b1=Math.ceil((gz*8+radius+8)/spacing);
   function add(kind,x,z,s,ry,v){const a=local[kind];if(a.k>=a.n)return;const list=pal[kind],y=W.H(x,z);a.o.setMatrixAt(a.k,placeMatrix.compose(pos.set(x,y-.025,z),quat.setFromAxisAngle(yawAxis,ry),scale.set(s,s,s)));a.o.setColorAt(a.k++,c.setHex(list[Math.floor(v*list.length)%list.length]).convertSRGBToLinear());}
   for(let i=a0;i<=a1;i++)for(let j=b0;j<=b1;j++){
@@ -249,16 +282,22 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
  const wingMat=new T.MeshBasicMaterial({color:0x333a42,side:T.DoubleSide});
  for(let i=0;i<9;i++){const b=new T.Group(),l=new T.Mesh(wingGeo,wingMat),r=new T.Mesh(wingGeo,wingMat);r.scale.x=-1;b.add(l,r);flock.add(b);birds.push({b,l,r});}
  let started=false;
- function update(P,floor,time,quality){
-  const q=quality||'balanced',range=q==='low'?51:q==='high'?135:88;wind.value=time;
-  for(const c of chunks.values())c.group.visible=c.floor===floor&&Math.abs(c.x-P.x)<range&&Math.abs(c.z-P.z)<range;
-  for(const a of waters){a.g.visible=a.p.floor===floor&&Math.hypot(a.p.x-P.x,a.p.z-P.z)<range+12;}
+ function update(P,floor,time,quality,frustum){
+  const q=quality||'balanced',budget=PERF?.profile(q),range=q==='potato'?40:q==='low'?55:q==='high'?135:88;wind.value=time;
+  if(q==='potato'&&PERF)cheapFloor(floor);else ensureDetailed();
+  for(const [f,g] of cheapFloors){g.visible=q==='potato'&&f===floor;if(g.visible)for(const m of g.children)if(m.userData.perfBaked)m.visible=Math.hypot(m.userData.cx-P.x,m.userData.cz-P.z)<75;}
+
+  for(const c of chunks.values()){
+   c.group.visible=q!=='potato'&&c.floor===floor&&Math.abs(c.x-P.x)<range+21&&Math.abs(c.z-P.z)<range+21&&(!frustum||budget?.shadows||frustum.intersectsBox(c.box));
+   if(c.group.visible)for(const b of c.bounds)b.mesh.visible=!frustum||budget?.shadows||frustum.intersectsBox(b.bounds);
+  }
+  for(const a of waters){a.g.visible=a.p.floor===floor&&Math.hypot(a.p.x-P.x,a.p.z-P.z)<range+12;if(a.g.visible)a.surface.material=q==='potato'?a.simpleWater:a.waterMaterial;}
   for(const u of waterUniforms)u.t.value=time;
   for(const a of walkways)a.g.visible=a.floor===floor;
-  flock.visible=floor===1||floor===3;
+  flock.visible=q!=='potato'&&(floor===1||floor===3);
   if(flock.visible){const f=W.FLOORS[floor],angle=time*.055;for(let i=0;i<birds.length;i++){const {b,l,r}=birds[i],a=angle+i*.045,rad=54+i%3*2.5,x=f.x+Math.cos(a)*rad,z=18+Math.sin(a)*rad;b.position.set(x,17+Math.sin(i*2.4)*1.7,z);b.rotation.y=-a;const flap=Math.sin(time*5.7+i*.45)*.52;l.rotation.z=flap;r.rotation.z=-flap;}}
   populateDetail(P,floor,q);
-  const peopleRange=q==='low'?25:q==='high'?52:40;
+  const peopleRange=budget?.peopleRange??(q==='low'?18:q==='high'?52:40);
   for(const a of actors){if(a.floor!==floor){a.g.visible=false;continue;}const d=Math.hypot(a.x-P.x,a.z-P.z);a.g.visible=d<peopleRange;if(!a.g.visible)continue;
    const travelTime=a.travel/a.speed,cycle=travelTime*2+6,phase=(time+a.phase)%cycle;
    const forward=phase<travelTime,back=phase>=travelTime+3&&phase<2*travelTime+3;
@@ -268,7 +307,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial){
   }
   started=true;
  }
- return {update,world,assetStatus,actors,local,waters,chunks,get batches(){return parts},get started(){return started}};
+ return {update,world,assetStatus,actors,local,waters,chunks,get cheapFloors(){return cheapFloors;},get detailedRequested(){return detailedRequested;},get batches(){return parts},get started(){return started}};
 }
 root.AetherionLiving={create};
 })(globalThis);
