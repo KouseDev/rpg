@@ -1,9 +1,10 @@
 'use strict';
-/* Aetherion Online — servidor 0.8.0 Beta Renascimento.
+/* Aetherion Online — servidor 0.8.1 Beta Passos e Travessias.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+const { browserAsset }=require('./web-assets');
 const RPG = require('./public/rpg'), MEDIA_FILES=require('./public/media-manifest');
 let sea;try{sea=require('node:sea')}catch(e){}
 const PORT = +process.env.PORT || 3000, MAXP = 20;
@@ -206,7 +207,7 @@ function ownerAction(p,m,t){
 }
 
 const err = (c, msg) => { send(c.ws, { t: 'err', msg }); };
-function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamente indisponível. Tente novamente em instantes.');if(m.version&&m.version!==RPG.VERSION)return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
+function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamente indisponível. Tente novamente em instantes.');if(m.version&&m.version!==RPG.VERSION&&m.version!=='0.8.0')return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
   if (!NAME.test(name)) return err(c, 'Nome inválido (2 a 16 letras, números, espaço, _ ou -).');
   if (!WCODE.test(code)) return err(c, 'Código de mundo inválido (letras, números, _ ou -).');
   if (pass.length < 4 || pass.length > 64) return err(c, 'A senha deve ter de 4 a 64 caracteres.');
@@ -232,7 +233,7 @@ function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamen
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
   const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,unlocked:rec.unlocked,completed:rec.completed,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
-  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, unlocked:p.unlocked,completed:p.completed, version:RPG.VERSION,ownerAvailable:ownerCandidate(p) });
+  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, unlocked:p.unlocked,completed:p.completed, version:m.version==='0.8.0'?'0.8.0':RPG.VERSION,ownerAvailable:ownerCandidate(p) });
   bc(w, { t: 'join', p: pub(p) }, p);if(cloud)save(); }
 function leave(c) { const p = c.p; if (!p) return; c.p = null; persist(p);
   p.w.players.delete(p.id); bc(p.w, { t: 'leave', id: p.id }); if(!p.w.players.size){const w=p.w;setTimeout(()=>{if(!w.players.size&&worlds.get(w.code)===w)worlds.delete(w.code);},120000).unref();} save(); }
@@ -252,7 +253,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'mv': { if (!num(m.x, -RPG.WORLD_RADIUS-5, W.F4.x+W.F4.r+5) || !num(m.z, -RPG.WORLD_RADIUS-5, RPG.WORLD_RADIUS+5) || !num(m.y, -10, 100) || !num(m.yaw, -10, 10) || !num(m.sp, 0, 30)) return;
       const dt = Math.max(t - p.lastMv, .05); p.lastMv = t;
       if (p.dead) return;
-      if (Math.hypot(m.x - p.x, m.z - p.z) > 13 * dt + 1.5 || (!W.floor(m.x,m.z)||W.floor(m.x,m.z)!==W.floor(p.x,p.z)) || !W.movementSegment(p.x,p.z,m.x,m.z)) { send(p.ws, { t: 'tp', x: r2(p.x), z: r2(p.z),jump:p.jump||RPG.jumpState() }); return; }
+      if (Math.hypot(m.x - p.x, m.z - p.z) > 13 * dt + 1.5 || (!W.floor(m.x,m.z)||W.floor(m.x,m.z)!==W.floor(p.x,p.z)) || !W.movementSegment(p.x,p.z,m.x,m.z)) { send(p.ws, { t: 'tp', x: p.x, z: p.z,jump:p.jump||RPG.jumpState() }); return; }
       p.x = m.x; p.z = m.z; p.y = H(p.x,p.z)+(p.jump?.height||0); p.yaw = m.yaw; p.sp = m.sp; p.anim = ANIMS.has(m.a) ? m.a : 'idle';const q=RPG.visitQuests(p.rpg,p.x,p.z);if(q.changed){persist(p);syncProfile(p);for(const name of q.ready)send(p.ws,{t:'notice',message:'Objetivo concluído: '+name});save();} break; }
     case 'draw': {if(p.dead||p.draw||p.guard||safe(p.x,p.z)||t<p.inv-.15||RPG.styleOf(p.rpg)!=='archer'||!['l0','hv'].includes(m.k)||!num(m.yaw,-10,10))return;
       const d=RPG.attack(p.rpg,m.k);if(p.stm<d.c||t-p.lastAtk<.1||(p.atk&&t<p.atk.t0+p.atk.d.w+p.atk.d.a+p.atk.d.r))return;
@@ -300,6 +301,7 @@ const ASSETS={
   '/index.html':['index.html','public/index.html','text/html; charset=utf-8'],
   '/city.js':['city.js','public/city.js','application/javascript; charset=utf-8'],
  '/world.js':['world.js','public/world.js','application/javascript; charset=utf-8'],
+ '/gait.js':['gait.js','public/gait.js','application/javascript; charset=utf-8'],
  '/performance.js':['performance.js','public/performance.js','application/javascript; charset=utf-8'],
  '/cloud-client.js':['cloud-client.js','public/cloud-client.js','application/javascript; charset=utf-8'],
  '/living-world.js':['living-world.js','public/living-world.js','application/javascript; charset=utf-8'],
@@ -329,7 +331,7 @@ const srv=http.createServer((req,res)=>{
  const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead((asset.endsWith('.glb')||asset==='motion.json'||asset.startsWith('media/'))?404:500);return res.end('erro')}const tag='"'+RPG.VERSION+'-'+asset+'-'+bin.length+'"';
  if(req.headers['if-none-match']===tag){res.writeHead(304,{'ETag':tag,'Cache-Control':'no-cache'});return res.end();}
  res.writeHead(200,{'Content-Type':type,'Content-Length':bin.length,'ETag':tag,'Cache-Control':asset==='three.min.js'||asset.startsWith('media/')?'public, max-age=3600':'no-cache','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bin)};
- if(sea?.isSea()){try{done(null,Buffer.from(sea.getAsset(asset)))}catch(err){done(err)}}else fs.readFile(path.join(__dirname,file),done);
+ if(sea?.isSea()){try{done(null,Buffer.from(sea.getAsset(asset)))}catch(err){done(err)}}else if(process.env.AETHERION_WEB_ASSETS==='1'&&(asset.endsWith('.glb')||asset==='motion.json'))browserAsset(asset).then(bin=>done(null,bin),done);else fs.readFile(path.join(__dirname,file),(err,bin)=>{if(err&&(asset.endsWith('.glb')||asset==='motion.json'))browserAsset(asset).then(v=>done(null,v),()=>done(err));else done(err,bin)});
 });
 const wss = new WebSocketServer({ server: srv, maxPayload: 2048 });
 const loginWindow=[];

@@ -35,3 +35,9 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - Multijogador primeiro: servidor autoritativo para XP, loot, ações, economia e progresso. Não misturar o save solo com o online.
 - Evolução gradual, sem grind excessivo. Derrota deve trazer aprendizado, não apagar horas de jogo.
 - Primeiro tornar um andar divertido; ampliar depois.
+
+### 0.8.1 — pós-teste
+- [x] Apoio de pé por distância real e travessia da ponte sul.
+- [x] Avatar e roupas articuladas aprovadas disponíveis no servidor web.
+- [ ] Validar com a equipe os quatro andares e registrar coordenadas de colisores ainda problemáticos.
+- [ ] Rever as animações de combate e demais modelos após teste visual dos usuários.

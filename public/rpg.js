@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.8.0', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.8.1', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -113,7 +113,7 @@
  function attackDamage(p,d,random=Math.random){const crit=random()<(d.crit??.12);return {crit,dmg:Math.max(1,Math.round((d.d+(d.power??stats(p).power))*(crit?1.8:1)*(.9+random()*.2)))}}
  const guardFactor=p=>ITEMS[p.equipment.weapon]?.shield?.74:STYLES[styleOf(p)].guard;
  const dodgeCost=p=>STYLES[styleOf(p)].dodge;
- const APPEARANCE={body:['Masculino','Feminino'],outfit:['Patrulheiro','Aldeão','Viajante clássico'],skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta','Âmbar','Marfim','Petróleo'],style:['Curto','Lateral','Comprido','Franja','Rabo de cavalo','Tranças'],eyes:['Verdes','Castanhos','Azuis','Cinzentos','Âmbar'],headwear:['Sem capuz','Capuz'],accessory:['Nenhum','Broche','Manto']};
+ const APPEARANCE={body:['Masculino','Feminino'],outfit:['Aventureiro 3D','Aldeão','Patrulheiro'],skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta','Âmbar','Marfim','Petróleo'],style:['Curto','Lateral','Comprido','Franja','Rabo de cavalo','Tranças'],eyes:['Verdes','Castanhos','Azuis','Cinzentos','Âmbar'],headwear:['Sem capuz','Capuz'],accessory:['Nenhum','Broche','Manto']};
  function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
  const MONSTERS={
   boar:{name:'Javali selvagem',level:1,hp:60,posture:40,r:.60,damage:18,speed:4.6,charge:10,aggro:13,range:6.8,windup:.75,active:.65,recover:1.1,respawn:18,xp:26,gold:8,loot:[['meat',1],['potion',.35],['iron',.16],['leather',.20]]},

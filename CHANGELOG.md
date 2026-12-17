@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 Beta — Passos e Travessias
+- Cliente web recebe o aventureiro original articulado como opção inicial masculina, quatro conjuntos Quaternius para corpos masculinos/femininos e clipes CC0; recursos compactos hospedados junto ao servidor.
+- Marcha com pernas articuladas e apoio calculado pela distância realmente percorrida; animações ausentes usam caminhada procedural em vez de clipe parado, inclusive NPCs e jogadores remotos.
+- Ponte sul com altura contínua e travessia em passos pequenos; colisões de corrimão ajustadas, subida de degraus e correções de posição compartilhadas pelo cliente e servidor.
+- Mantidos os saves e a possibilidade de conexão do cliente 0.8.0; para receber novos modelos e animações abra o site atualizado.
+- Testes de marcha, rotas públicas e entrega HTTP dos ativos 3D.
+
 ## 0.8.0 Beta Renascimento
 - Reset único de progressão cloud com backup privado, preservando contas.
 - Quatro conjuntos de roupas reais articulados para corpos masculinos e femininos; seis penteados, olhos, acessórios, capuz e oito paletas; prévia giratória.

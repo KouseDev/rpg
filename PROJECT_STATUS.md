@@ -50,3 +50,6 @@ Avatares com braços e pernas contínuos e rig de dois ossos ponderados por memb
 Limitações: residências fechadas, interiores térreos, não há física volumétrica nem exploração de andares sobrepostos. Modelos ainda estilizados. Teste nativo Windows e balanceamento com amigos pendentes.
 
 Próximo: playtest dos quatro andares, balanceamento e estabilização, habilidades, maestria, party formal, crafting, dungeon instanciada e armazenamento opcional em nuvem.
+
+## 0.8.1 — Passos e Travessias
+Revisão focada no navegador Render: avatar original padrão, roupas CC0 e clipes leves hospedados; marcha com apoio de pé calculado pelo deslocamento; correções da ponte sul e validação de passos no servidor. Sem reset adicional.
