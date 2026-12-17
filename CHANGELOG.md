@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.3 Beta — Interface da Vigília
+- Layout responsivo sem coordenadas fixas individuais para HUD, mapa, grupo, alvo, chat e atalhos.
+- Um único controlador de telas, incluindo morte, reconexão, foco e retorno à câmera.
+- Inventário dividido em abas; lista de itens em duas colunas no desktop, serviços de NPC em categorias.
+- Mapa, diário e bestiário com cabeçalhos acessíveis e áreas roláveis; avisos mudam para o painel ativo.
+- Sem alterações de conteúdo, economia ou formato de saves.
+
 ## 0.7.2 Beta — Reinos Vivos
 - 740 novos pontos de cenário; 14 locais de exploração e 8 lagoas/bacias, com terreno e colisões compartilhadas.
 - 31 moradores ambientais animados nos quatro refúgios. Novos anexos de arquitetura, mobiliário, armas expostas e roupas em manequins.

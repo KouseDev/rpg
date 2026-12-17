@@ -1,13 +1,13 @@
-# Aetherion Online — 0.7.2 Beta | Reinos Vivos
+# Aetherion Online — 0.7.3 Beta | Interface da Vigília
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.2-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.3-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.2-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.2 Beta.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.3-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.3 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -21,6 +21,13 @@ A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo.
 5. Quick Tunnel é público para quem tem a URL e destina-se a testes, não é hospedagem privada ou SLA. Não compartilhe o link publicamente; use código aleatório e senhas exclusivas. Não abra portas no roteador. Se já utiliza VPN privada, compartilhe seu IP da VPN e o código em vez do túnel. Se o túnel ficar indisponível, o link pode expirar.
 
 O ping aparece no HUD, e a lista de colegas informa distância/andar. Reconexão automática tem 12 tentativas progressivas. O servidor detecta conexões mortas, limita abertura de sessões/autenticações e descarta snapshots obsoletos quando a conexão está congestionada. Não há garantia de jogo sem lag; velocidade e latência dependem do anfitrião e da rede.
+
+## 0.7.3 Beta — Interface da Vigília
+
+- HUD em regiões responsivas: personagem/missão à esquerda, inimigo e notificações ao centro, mapa/grupo à direita, chat, interação e combate embaixo.
+- Inventário com abas de equipamento e aparência, serviços dos NPCs em categorias, atlas e diário com área rolável independente.
+- Troca de telas por atalhos I/B/M/U; Esc volta ao jogo. Menu de pausa com Continuar aventura. A interface de jogo fica oculta em diálogos e a derrota tem prioridade.
+- Mesmos quatro andares, 47 missões, saves e regras de rede da versão anterior. Todos devem atualizar para a mesma versão.
 
 ## 0.7.2 Beta — Reinos Vivos
 

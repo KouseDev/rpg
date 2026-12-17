@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.7.2 Beta (Reinos Vivos), base 0.7.1.
+Versão proposta: 0.7.3 Beta (Interface da Vigília), base 0.7.2.
+
+HUD reorganizado em áreas responsivas sem sobreposições fixas. Controlador único de telas, foco e atalhos, abas de inventário, categorias de NPC, áreas roláveis para atlas e diário. Regras de combate, mundos e saves preservados.
 
 Quatro andares enriquecidos: 740 posições de cenário, 14 vilas/entrepostos/acampamentos/santuários, 8 bacias, 31 moradores ambientais e oito contratos adicionais (47 missões totais). Colisão e posição determinísticas; refúgios e caminhos existentes mantidos, inclusive saves. Moradores são animação local; residências novas fechadas, bacias sem natação. Vegetação local instanciada e redução de polígonos das casas existentes. Testes reais de navegador em software e WebSocket; playtest Windows e validação de licenças antes de distribuição pública pendentes.
 

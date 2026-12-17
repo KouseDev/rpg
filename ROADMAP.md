@@ -19,6 +19,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.7.0 Beta — Expedição dos Reinos:** quatro andares, 39 missões repetíveis, 26 tipos de criatura, 12 NPCs, mapa, diário, Solária e Vesper, conquistas, itens e nível 50. Teste em grupo e balanceamento pendentes.
 - **0.7.1 Beta — Caminhos das Lâminas:** cinco estilos, armas originais, retarget do Viajante 3D, criaturas detalhadas, casas texturizadas e defesa/combos autoritativos.
 - **0.7.2 Beta — Reinos Vivos:** quatro biomas enriquecidos, 740 posições de cenário, 14 locais novos, 8 bacias, 31 moradores cosméticos e 47 missões; mitigação de desempenho e testes de colisão/rotas.
+- **0.7.3 Beta — Interface da Vigília:** HUD responsivo, controlador de telas, inventário e serviços por abas, mapa/diário/bestiário com rolagem e correções de sobreposição.
 - **0.7.x Beta:** correções de playtest e desempenho; habilidades, maestria, aprimoramento/crafting, formação de grupos, dungeon e migração opcional para armazenamento em nuvem.
 - **1.0.0:** quatro andares estabilizados, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
 
