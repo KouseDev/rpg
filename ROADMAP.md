@@ -15,6 +15,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.5.6 — Empunhaduras da Vigília:** ajuste individual de cabos e orientação de cinco espadas; mão direita fechada e troca consistente em rede.
 - **0.6.0 — Além da Vigília:** placas físicas, telhados e sombras aprimorados, Arauto de Âmbar, conquista persistente por código de mundo, portal para Jardins de Lúmina, segundo andar com três espécies e dois equipamentos.
 - **0.6.1 — Ecos da Vigília:** apresentação, bestiário, áudio, floreios visualmente não sólidos e convite por URL HTTPS opcional; teste de estabilidade em grupo antes de expansão.
+- **0.6.2 — Correção da Vigília:** bloqueio de recompensa duplicada, estado de morte preservado, desvio de obstáculos e recuperação limitada; regressões de combate compartilhadas.
 - **0.7.0 — O poder da espada:** habilidades, maestria, aprimoramento/crafting, missões de Lúmina, party e dungeon/chefe com padrões próprios; expansão para o terceiro andar.
 - **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
 

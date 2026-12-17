@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.6.1.
+/* Aetherion Online — servidor 0.6.2.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -38,7 +38,7 @@ const pub = p => ({ id:p.id, name:p.name, hue:p.hue, level:p.rpg.level, weapon:p
 const safe = W.safe;
 function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,reward}); }
 function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp; dirty=true; }
-function award(w,e,killer) { if(e.type==='warden'&&w.unlocked!==2){w.unlocked=2;DB['#world/'+w.code]={unlocked:2};dirty=true;bc(w,{t:'conquest',unlocked:2});} for(const id of e.contributors) { const p=w.players.get(id); if(!p||p.dead||(p!==killer&&Math.hypot(p.x-e.x,p.z-e.z)>35))continue; const before=RPG.stats(p.rpg).maxHp, reward=RPG.reward(p.rpg,e.type); if(reward.levels)p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+RPG.stats(p.rpg).maxHp-before); persist(p); syncProfile(p,reward); } e.contributors.clear(); save(); }
+function award(w,e,killer) { if(!RPG.claimEnemyReward(e))return; if(e.type==='warden'&&w.unlocked!==2){w.unlocked=2;DB['#world/'+w.code]={unlocked:2};dirty=true;bc(w,{t:'conquest',unlocked:2});} for(const id of e.contributors) { const p=w.players.get(id); if(!p||p.dead||(p!==killer&&Math.hypot(p.x-e.x,p.z-e.z)>35))continue; const before=RPG.stats(p.rpg).maxHp, reward=RPG.reward(p.rpg,e.type); if(reward.levels)p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+RPG.stats(p.rpg).maxHp-before); persist(p); syncProfile(p,reward); } e.contributors.clear(); save(); }
 
 function hurt(w, p, dmg, ex, ez) { const t = now(); if (p.dead || t < p.inv || safe(p.x,p.z)) return 'miss';
   dmg = Math.max(1,dmg-RPG.stats(p.rpg).armor);
@@ -52,25 +52,23 @@ function hurt(w, p, dmg, ex, ez) { const t = now(); if (p.dead || t < p.inv || s
   return r; }
 
 function hitE(w, p, d) { const fx = Math.sin(p.atk.yaw), fz = Math.cos(p.atk.yaw); if(safe(p.x,p.z))return;
-  w.ens.forEach((e, i) => { if (e.state === 'dead' || p.atk.hit.has(i)) return;
+  w.ens.forEach((e, i) => { if (!RPG.enemyCanBeHit(e) || p.atk.hit.has(i)) return;
     const dx = e.x - p.x, dz = e.z - p.z, dist = Math.hypot(dx, dz) || .01;
     if (dist > d.rg + e.r + .3 || (dx * fx + dz * fz) / dist < .3 || wallBetween(p.x, p.z, e.x, e.z)) return;
     p.atk.hit.add(i); const crit = Math.random() < .12, dmg = Math.round((d.d + RPG.stats(p.rpg).power) * (crit ? 1.8 : 1) * (.9 + Math.random() * .2)), kb = d.hv ? 6 : 3;
-    e.contributors.add(p.id); e.hp -= dmg; e.pst -= d.p; e.kx = dx / dist * kb; e.kz = dz / dist * kb; let k = 'dmg';
-    if (e.hp <= 0) { e.hp = 0; e.state = 'dead'; e.t = 0; k = 'dead'; award(w,e,p); }
-    else if (e.pst <= 0) { e.pst = e.def.posture; e.state = 'stun'; e.t = 0; k = 'stun'; }
-    else if (e.state !== 'charge' && e.state !== 'windup') { e.state = 'hurt'; e.t = 0; }
+    const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)return;
+    e.contributors.add(p.id);if(k==='dead')award(w,e,p);
     bc(w, { t: 'hit', by: p.id, e: i, dmg, crit, k, x: r2(e.x), z: r2(e.z) }); }); }
 
-function ai(w, e, dt, t) {const prevX=e.x,prevZ=e.z,def=RPG.tempo(e.type,e.hp); let tp = null, dist = 1e9;
+function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt))return;const prevX=e.x,prevZ=e.z,def=RPG.tempo(e.type,e.hp); let tp = null, dist = 1e9;
   for (const p of w.players.values()) { if (p.dead || safe(p.x,p.z)) continue; const d = Math.hypot(p.x - e.x, p.z - e.z); if (d < dist) { dist = d; tp = p; } }
-  const home = Math.hypot(e.x - e.hx, e.z - e.hz) || .01; let sp = 0; e.t += dt;
+  const home = Math.hypot(e.x - e.hx, e.z - e.hz) || .01; let sp = 0, charged=false; e.t += dt;
   const tx = tp ? (tp.x - e.x) / Math.max(dist,.01) : 0, tz = tp ? (tp.z - e.z) / Math.max(dist,.01) : 1, face = (a, b, r = 8) => { e.yaw += wrapA(Math.atan2(a, b) - e.yaw) * (1 - Math.exp(-dt * r)); };
   switch (e.state) {
     case 'idle': if (tp && dist < def.aggro) { e.state = 'chase'; e.t = 0; } break;
-    case 'chase': if (!tp || dist > 32 || home > 38) { e.state = 'return'; break; } face(tx, tz); sp = def.speed; if (dist < def.range && e.t > .4) { e.state = 'windup'; e.t = 0; } break;
+    case 'chase': if (!tp || dist > 32 || home > 38) { RPG.enemyReturn(e); break; } face(tx, tz); sp = def.speed; if (dist < def.range && e.t > .4 && !wallBetween(e.x,e.z,tp.x,tp.z)) { e.state = 'windup'; e.t = 0; } break;
     case 'windup': if (tp) face(tx, tz, 12); if (e.t > def.windup) { e.state = 'charge'; e.t = 0; e.dx = Math.sin(e.yaw); e.dz = Math.cos(e.yaw); e.hs = new Set(); } break;
-    case 'charge': sp = def.charge; e.x += e.dx * sp * dt; e.z += e.dz * sp * dt;
+    case 'charge': charged=true; sp = def.charge; e.x += e.dx * sp * dt; e.z += e.dz * sp * dt;
       for (const p of w.players.values()) { if (p.dead || e.hs.has(p.id) || e.state !== 'charge') continue;
         if (Math.hypot(p.x - e.x, p.z - e.z) < e.r + .6 && W.clearSegment(prevX,prevZ,e.x,e.z,e.r) && !wallBetween(e.x,e.z,p.x,p.z)) { e.hs.add(p.id); const r = hurt(w, p, def.damage, e.x, e.z);
           if (r === 'parry') { e.state = 'stun'; e.t = 0; e.pst = def.posture; } else if (r === 'block') { e.state = 'recover'; e.t = 0; } } }
@@ -78,11 +76,11 @@ function ai(w, e, dt, t) {const prevX=e.x,prevZ=e.z,def=RPG.tempo(e.type,e.hp); 
     case 'recover': if (e.t > def.recover) { e.state = 'chase'; e.t = 0; } break;
     case 'hurt': if (e.t > .25) { e.state = 'chase'; e.t = 0; } break;
     case 'stun': if (e.t > 1.5) { e.state = 'chase'; e.t = 0; } break;
-    case 'return': face(e.hx - e.x, e.hz - e.z); sp = def.speed; e.hp = Math.min(e.mhp, e.hp + dt * 20); if (home < 1) { e.state = 'idle'; e.t=0; e.hp=e.mhp; e.pst=def.posture; e.contributors.clear(); } break;
-    case 'dead': if (e.t > def.respawn) { e.hp = e.mhp; e.pst = def.posture; e.x = e.hx; e.z = e.hz; e.state = 'idle'; e.t = 0; e.contributors.clear(); } }
-  if (sp && e.state !== 'charge') { e.x += Math.sin(e.yaw) * sp * dt; e.z += Math.cos(e.yaw) * sp * dt; }
+  }
+  if(e.state==='return')return;
+  if (sp && !charged && e.state !== 'charge') { e.x += Math.sin(e.yaw) * sp * dt; e.z += Math.cos(e.yaw) * sp * dt; }
   e.x += e.kx * dt; e.z += e.kz * dt; e.kx *= Math.exp(-dt * 6); e.kz *= Math.exp(-dt * 6);
-  if(safe(e.x,e.z)||!W.clearSegment(prevX,prevZ,e.x,e.z,e.r)){e.x=prevX;e.z=prevZ;e.state='return';e.kx=e.kz=0;} }
+  RPG.enemyMove(e,prevX,prevZ,dt,charged); }
 
 
 function stepWorld(w, dt) { const t = now();

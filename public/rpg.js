@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.6.1', MAX_LEVEL=30, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.6.2', MAX_LEVEL=30, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -144,6 +144,77 @@
   for(let d=2;d<=18;d+=2)for(let j=0;j<16;j++){let a=x+Math.cos(j*Math.PI/8)*d,b=z+Math.sin(j*Math.PI/8)*d;if(clear(a,b))return [a,b];}
   return [x,z];
  }
+ // Ciclo de vida único, usado pelo solo e pelo servidor. Só o dano letal
+ // pode iniciar uma recompensa; morte nunca participa da física de movimento.
+ function enemyCanBeHit(e){return e.hp>0&&!e.defeated&&e.state!=='dead'&&e.state!=='return'&&!WORLD.safe(e.x,e.z);}
+ function enemyHit(e,damage,posture,kx,kz){
+  if(!enemyCanBeHit(e)||!Number.isFinite(damage)||damage<=0)return null;
+  e.hp=Math.max(0,e.hp-damage);e.pst-=posture;
+  if(e.hp===0){e.state='dead';e.t=0;e.defeated=true;e.kx=e.kz=0;e.stuck=0;return 'dead';}
+  e.kx=kx;e.kz=kz;
+  if(e.pst<=0){e.pst=e.def.posture;e.state='stun';e.t=0;return 'stun';}
+  if(e.state!=='charge'&&e.state!=='windup'){e.state='hurt';e.t=0;}
+  return 'dmg';
+ }
+ function claimEnemyReward(e){
+  if(e.state!=='dead'||e.hp!==0||!e.defeated||e.rewarded)return false;
+  e.rewarded=true;return true;
+ }
+ function enemyReset(e){
+  e.x=e.hx;e.z=e.hz;e.hp=e.mhp;e.pst=e.def.posture;e.state='idle';e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;
+  e.contributors?.clear();e.hs?.clear();e.did=false;e.defeated=false;e.rewarded=false;
+ }
+ function enemyReturn(e){
+  if(e.hp<=0||e.state==='dead'||e.defeated||e.state==='return')return;
+  e.state='return';e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;e.contributors?.clear();
+ }
+ function enemyPath(e,ax,az,bx,bz){
+  return !WORLD.safe(bx,bz)&&WORLD.clearSegment(ax,az,bx,bz,e.r);
+ }
+ // Escolhe um desvio curto sem atravessar objetos. Não altera o limite da arena.
+ function enemyDetour(e,ax,az,dx,dz){
+  const len=Math.hypot(dx,dz);if(len<1e-6)return false;
+  const ang=Math.atan2(dx,dz);
+  for(const turn of [0,.55,-.55,1.1,-1.1,1.57,-1.57]){
+   const x=ax+Math.sin(ang+turn)*len,z=az+Math.cos(ang+turn)*len;
+   if(enemyPath(e,ax,az,x,z)){e.x=x;e.z=z;return true;}
+  }
+  return false;
+ }
+ // Retorno não recebe dano e não regenera no caminho. Se não houver rota,
+ // reassenta no spawn depois de alguns segundos, sem uma nova recompensa.
+ function enemyLifecycle(e,dt){
+  if(e.state==='dead'||e.hp<=0||e.defeated){
+   if(e.state!=='dead'){e.state='dead';e.t=0;}
+   e.hp=0;e.kx=e.kz=0;e.t+=dt;
+   if(e.t>=e.def.respawn)enemyReset(e);
+   return true;
+  }
+  if(e.state!=='return')return false;
+  e.t+=dt;e.kx=e.kz=0;
+  const dx=e.hx-e.x,dz=e.hz-e.z,dist=Math.hypot(dx,dz);
+  if(dist<.65||e.t>=20){enemyReset(e);return true;}
+  const step=Math.min(dist,e.def.speed*dt),ax=e.x,az=e.z;
+  const moved=enemyDetour(e,ax,az,dx/dist*step,dz/dist*step);
+  const progress=dist-Math.hypot(e.hx-e.x,e.hz-e.z);
+  e.returnStuck=moved&&progress>step*.15?Math.max(0,(e.returnStuck||0)-dt*2):(e.returnStuck||0)+dt;
+  if(moved)e.yaw=Math.atan2(e.x-ax,e.z-az);
+  if(e.returnStuck>=2.5)enemyReset(e);
+  return true;
+ }
+ function enemyMove(e,ax,az,dt,charged=false){
+  // Um estado terminal não pode ser sobrescrito por colisões/knockback.
+  if(e.hp<=0||e.defeated||e.state==='dead'){e.x=ax;e.z=az;e.kx=e.kz=0;return;}
+  if(enemyPath(e,ax,az,e.x,e.z)){e.stuck=Math.max(0,(e.stuck||0)-dt*2);return;}
+  const dx=e.x-ax,dz=e.z-az;e.x=ax;e.z=az;e.kx=e.kz=0;
+  if(charged){if(e.state==='charge'){e.state='recover';e.t=0;}return;}
+  if(e.state==='chase'){
+   const moved=enemyDetour(e,ax,az,dx,dz);
+   e.stuck=(e.stuck||0)+dt;
+   if(moved)e.yaw=Math.atan2(e.x-ax,e.z-az);
+   if(e.stuck>=2.5)enemyReturn(e);
+  }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
+ }
  function region(x,z){if(WORLD.floor(x,z)===2)return WORLD.safe(x,z)?'Refúgio de Lúmina':'Jardins de Lúmina';return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,ALL_SPAWNS,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
+ return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,ALL_SPAWNS,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,region};
 });
