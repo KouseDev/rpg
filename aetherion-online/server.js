@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.5.5.
+/* Aetherion Online — servidor 0.5.6.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -146,6 +146,7 @@ const ASSETS={
  '/world.js':['world.js','public/world.js','application/javascript; charset=utf-8'],
  '/motion.json':['motion.json','public/assets/motion.json','application/json'],
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
+  '/weapons.js':['weapons.js','public/weapons.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
   ...Object.fromEntries(['city-houses','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']

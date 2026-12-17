@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.5.5 (Reino de Aetheria), base 0.5.4.
+Versão proposta: 0.5.6 (Empunhaduras da Vigília), base 0.5.5.
+
+Correção visual: cinco modelos de espadas com pivôs próprios, pontas Orc corrigidas, cabo encaixado na mão direita com dedos curvados. A troca funciona em jogadores locais e remotos, inclusive carregamento tardio e fallback. Combate e saves inalterados; a claymore ainda usa as animações de uma mão.
 
 Cidadela modular original substitui o diorama: nove casas do arquivo fornecido com materiais gerados, três interiores transitáveis, praça circular em quatro níveis, muralhas e torres, três portões. Dimensões das paredes, portas, móveis e degraus compartilhadas com servidor. Mantém física do terreno, raio 300, 44 spawns, seis espécies, seis missões e todas as regras, saves e controles.
 
