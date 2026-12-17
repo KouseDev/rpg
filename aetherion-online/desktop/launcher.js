@@ -1,6 +1,6 @@
 'use strict';
 // Empacotado com Node SEA: a aplicação inclui runtime, cliente, servidor e dependências.
-const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process'),crypto=require('node:crypto');
 const version=require('../package.json').version;
 const args=process.argv.slice(2);
 if(args.includes('--version')){console.log('Aetherion Online '+version);process.exit(0)}
@@ -23,12 +23,13 @@ function acquire(){
  }
  throw new Error('Não foi possível proteger o arquivo de progresso.');
 }
+let appChild=null;
 function openApp(url){
  if(process.platform==='win32'){
   const roots=[process.env['ProgramFiles(x86)'],process.env.ProgramFiles,process.env.LOCALAPPDATA].filter(Boolean);
   const paths=roots.flatMap(r=>[path.join(r,'Microsoft','Edge','Application','msedge.exe'),path.join(r,'Google','Chrome','Application','chrome.exe')]);
   const browser=paths.find(x=>fs.existsSync(x));
-  if(browser){const c=spawn(browser,['--app='+url,'--user-data-dir='+path.join(home,'browser')],{detached:true,stdio:'ignore',windowsHide:true});c.on('error',()=>console.log('Abra manualmente: '+url));c.unref();return}
+  if(browser){const c=spawn(browser,['--app='+url,'--user-data-dir='+path.join(home,'browser')],{detached:true,stdio:'ignore',windowsHide:true});appChild=c;c.on('error',()=>console.log('Abra manualmente: '+url));c.unref();return}
   const c=spawn(process.env.ComSpec||'cmd.exe',['/d','/c','start','',url],{detached:true,stdio:'ignore',windowsHide:true});c.on('error',()=>console.log('Abra manualmente: '+url));c.unref();return;
  }
  const opener=process.platform==='darwin'?'open':'xdg-open';
@@ -37,6 +38,7 @@ function openApp(url){
 (async()=>{
  try{
   acquire();
+  if(!onlyServer)process.env.AETHERION_EXIT_TOKEN=crypto.randomBytes(24).toString('hex');else delete process.env.AETHERION_EXIT_TOKEN;
   const {startServer,stopServer}=require('../server.js');
   await startServer(port);
   const url='http://127.0.0.1:'+port;
@@ -44,10 +46,11 @@ function openApp(url){
   console.log('Jogo neste PC: '+url);
   try{for(const list of Object.values(os.networkInterfaces()))for(const n of list||[])if(n.family==='IPv4'&&!n.internal)console.log('Amigos na mesma rede/VPN: http://'+n.address+':'+port);}catch{console.log('Endereços de rede não disponíveis. Consulte o IP local para jogar em LAN.')}
   console.log('Saves: '+process.env.DATA_FILE);
-  console.log('Mantenha esta janela aberta enquanto estiver jogando. Enter ou Ctrl+C encerra e salva.');
+  console.log('Mantenha esta janela aberta enquanto estiver jogando. Use Salvar e sair no jogo, Enter ou Ctrl+C para salvar e encerrar.');
   let stopping=false;const stop=()=>{if(stopping)return;stopping=true;console.log('Salvando personagens...');stopServer()};
-  process.on('SIGINT',stop);process.on('SIGTERM',stop);
+  process.on('SIGINT',stop);process.on('SIGTERM',stop);if(process.platform==='win32')process.on('SIGBREAK',stop);
+  process.on('exit',()=>{if(process.platform==='win32'&&appChild?.pid&&appChild.exitCode===null)try{spawnSync('taskkill.exe',['/PID',String(appChild.pid),'/T','/F'],{stdio:'ignore',windowsHide:true,timeout:3000});}catch{}});
   if(process.stdin.isTTY){process.stdin.resume();process.stdin.once('data',stop);}
-  if(!onlyServer)openApp(url);
+  if(!onlyServer)openApp(url+'/#exit='+process.env.AETHERION_EXIT_TOKEN);
  }catch(e){console.error('\nNão foi possível iniciar: '+e.message);if(process.stdin.isTTY&&!onlyServer){console.log('Pressione Enter para sair.');process.stdin.resume();process.stdin.once('data',()=>process.exit(1))}else process.exit(1)}
 })();

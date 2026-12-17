@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory();
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const VERSION='0.5.0', MAX_LEVEL=30, ITEMS={
+ const VERSION='0.5.1', MAX_LEVEL=30, WORLD_RADIUS=240, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -19,18 +19,25 @@
   gel:{name:'Essência viscosa',rarity:'comum'},
   shard:{name:'Fragmento rúnico',rarity:'incomum'}
  };
+ const APPEARANCE={skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta'],style:['Curto','Lateral','Comprido']};
+ function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
  const MONSTERS={
   boar:{name:'Javali selvagem',level:1,hp:60,posture:40,r:.60,damage:18,speed:4.6,charge:10,aggro:13,range:6.8,windup:.75,active:.65,recover:1.1,respawn:18,xp:26,gold:8,loot:[['meat',1],['potion',.35],['iron',.16],['leather',.20]]},
   slime:{name:'Gota musgosa',level:2,hp:75,posture:28,r:.65,damage:14,speed:2.8,charge:6,aggro:11,range:3.6,windup:.6,active:.48,recover:.8,respawn:20,xp:35,gold:10,loot:[['gel',1],['potion',.45],['iron',.20],['leather',.22]]},
   wolf:{name:'Lobo cinzento',level:4,hp:125,posture:55,r:.65,damage:28,speed:6.4,charge:13,aggro:17,range:5.8,windup:.42,active:.5,recover:.85,respawn:23,xp:75,gold:22,loot:[['pelt',1],['potion',.40],['fang',.13],['hide',.18]]},
   golem:{name:'Sentinela de pedra',level:8,hp:290,posture:115,r:1.05,damage:43,speed:2.7,charge:5.3,aggro:12,range:3.8,windup:1.15,active:.58,recover:1.7,respawn:36,xp:190,gold:55,loot:[['shard',1],['potion',.55],['eclipse',.11],['stone',.15]]}
  };
+ MONSTERS.direwolf={...MONSTERS.wolf,name:'Lobo da geada',level:12,hp:345,posture:105,damage:47,speed:7,charge:14,xp:280,gold:80,respawn:28};
+ MONSTERS.guardian={...MONSTERS.golem,name:'Guardião ancestral',level:16,hp:620,posture:170,damage:66,xp:470,gold:130,respawn:42};
  // Grupos em regiões diferentes do mesmo cenário. Índices de spawn são estáveis.
  const SPAWNS=[
   ['boar',-10,12],['boar',-24,-8],['boar',-16,29],['boar',-29,9],['boar',-37,-19],
   ['slime',27,-18],['slime',38,-28],['slime',19,-38],['slime',46,-9],
   ['wolf',-57,-45],['wolf',-69,-53],['wolf',-52,-65],['wolf',-75,-22],['wolf',-62,-10],
-  ['golem',53,61],['golem',69,72],['golem',79,53]
+  ['golem',53,61],['golem',69,72],['golem',79,53],
+  ['wolf',-105,-65],['wolf',-124,-45],['golem',116,78],['golem',105,98],
+  ['direwolf',-85,-145],['direwolf',-115,-150],['direwolf',-145,-120],['direwolf',-155,-90],['direwolf',-95,-185],['direwolf',-42,-180],
+  ['guardian',130,88],['guardian',152,110],['guardian',166,60],['guardian',185,35],['guardian',141,143],['guardian',93,160]
  ];
  // Vila e pontos de interação compartilhados por cliente e servidor.
  const NPCS={
@@ -38,12 +45,15 @@
   merchant:{name:'Orin',role:'Mercador',x:3.5,z:-2.4,dialog:'Ouro por provisões, e materiais de caça por ouro. Fazemos bons negócios!'},
   smith:{name:'Kael',role:'Ferreiro',x:3.7,z:2.5,dialog:'Uma lâmina confiável faz toda a diferença. Escolha uma arma ou armadura para sua próxima jornada.'}
  };
+ const LANDMARKS=[[-65,-130,'crystal'],[-126,-108,'crystal'],[-103,-174,'crystal'],[116,126,'obelisk'],[158,94,'obelisk'],[177,48,'obelisk']];
  const VILLAGE_BOXES=[[-5.8,-4.9,-2.1,-3.5,2.8],[2.1,-5.2,5.7,-3.8,2.8],[2.4,3.9,5.8,5.3,2.8]];
  const QUESTS={
   first_hunt:{name:'Primeiros passos',desc:'Derrote 3 javalis nos Campos de Valen.',type:'boar',target:3,level:1,xp:60,gold:36,potions:2},
   marsh:{name:'O brejo luminoso',desc:'Derrote 4 gotas musgosas no Brejo de Lúmen.',type:'slime',target:4,level:2,prereq:'first_hunt',xp:100,gold:65,potions:2},
   wolf_pack:{name:'O uivo de Eldryn',desc:'Derrote 4 lobos na Floresta de Eldryn.',type:'wolf',target:4,level:4,prereq:'marsh',xp:200,gold:120,potions:3},
-  ruins:{name:'Ecos de pedra',desc:'Derrote 3 sentinelas nas Ruínas do Eclipse.',type:'golem',target:3,level:8,prereq:'wolf_pack',xp:390,gold:220,potions:4}
+  ruins:{name:'Ecos de pedra',desc:'Derrote 3 sentinelas nas Ruínas do Eclipse.',type:'golem',target:3,level:8,prereq:'wolf_pack',xp:390,gold:220,potions:4},
+  frost:{name:'O inverno que uiva',desc:'Derrote 5 lobos da geada nas Terras de Nivara.',type:'direwolf',target:5,level:12,prereq:'ruins',xp:780,gold:450,potions:5},
+  ancient:{name:'A vigília ancestral',desc:'Derrote 4 guardiões nas Terras de Âmbar.',type:'guardian',target:4,level:16,prereq:'frost',xp:1250,gold:750,potions:6}
  };
  const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,fang:160,hide:140,eclipse:450,stone:390},sell:{}}};
  const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
@@ -61,7 +71,7 @@
   for(const slot of Object.keys(equipment)){const id=eq[slot];if(typeof id==='string'&&own(ITEMS,id)&&ITEMS[id].slot===slot&&inv[id]&&ITEMS[id].level<=level)equipment[slot]=id;}
   const quests={};
   if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active'};}}
-  return {level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests};
+  return {level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};
  }
  function stats(p){return {maxHp:100+12*(p.level-1),power:(p.level-1)*2+ITEMS[p.equipment.weapon].power,armor:(p.level-1)+ITEMS[p.equipment.armor].armor};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
@@ -109,11 +119,11 @@
   return {xp,gold,drops,levels,monster:m.name,completed};
  }
  function spawnPoint(x,z,r,cir,box){
-  const clear=(a,b)=>Math.hypot(a,b)<135&&!cir.some(c=>Math.hypot(a-c[0],b-c[1])<c[2]+r+.4)&&!box.some(c=>a>c[0]-r&&a<c[2]+r&&b>c[1]-r&&b<c[3]+r);
+  const clear=(a,b)=>Math.hypot(a,b)<WORLD_RADIUS-5&&!cir.some(c=>Math.hypot(a-c[0],b-c[1])<c[2]+r+.4)&&!box.some(c=>a>c[0]-r&&a<c[2]+r&&b>c[1]-r&&b<c[3]+r);
   if(clear(x,z))return [x,z];
   for(let d=2;d<=18;d+=2)for(let j=0;j<16;j++){let a=x+Math.cos(j*Math.PI/8)*d,b=z+Math.sin(j*Math.PI/8)*d;if(clear(a,b))return [a,b];}
   return [x,z];
  }
- function region(x,z){return x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':Math.hypot(x,z)<10?'Vila de Aetheria':'Campos de Valen';}
- return {VERSION,MAX_LEVEL,ITEMS,MONSTERS,SPAWNS,NPCS,VILLAGE_BOXES,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
+ function region(x,z){return z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':Math.hypot(x,z)<SAFE_RADIUS?'Vila de Aetheria':'Campos de Valen';}
+ return {VERSION,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,SPAWNS,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
 });

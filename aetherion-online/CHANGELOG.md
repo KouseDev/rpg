@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 — Horizontes de Aetheria
+- Mapa expandido, novas regiões e 33 spawns de seis espécies; duas missões adicionais.
+- Avatares articulados mais detalhados, aparência personalizável persistente e sincronizada, prévia 3D, armaduras visíveis.
+- Praça renovada, castelo suspenso opcional importado de asset fornecido, fallback procedural.
+- Saída segura do servidor local, aviso aos amigos e tentativa de fechamento da janela dedicada.
+- Saves anteriores preservados e testes de aparência e encerramento adicionados.
+
 ## 0.5.0 — Um mundo vivo
 - Executável portátil Windows x64 com runtime Node SEA, servidor embutido e abertura do jogo no navegador em modo aplicativo.
 - Vila de Aetheria com três NPCs de interação, quatro quests encadeadas, recompensas e comércio.

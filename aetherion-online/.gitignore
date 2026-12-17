@@ -6,3 +6,4 @@ data/
 *.log
 
 dist/
+public/assets/skycastle.glb

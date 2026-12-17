@@ -1,9 +1,9 @@
 # Estado do projeto
 
-Versão proposta: 0.5.0 (Um mundo vivo). Base: 0.4.0. Consulte README e ROADMAP.
+Versão proposta: 0.5.1 (Horizontes de Aetheria). Base: 0.5.0. Consulte README e ROADMAP.
 
-Implementados: progressão, inventário, equipamentos, poções, loot, ouro, 17 spawns de quatro espécies, saves online/solo, HUD, vila, três NPCs, quatro missões, economia inicial, minimapa, qualidade gráfica e endereço de servidor. Executável Windows x64 produzido com Node SEA e launcher de janela de aplicativo do navegador.
+Implementados: progressão, inventário, equipamento, loot, ouro, 33 spawns de seis espécies, seis missões, três NPCs, comércio, minimapa, mundo expandido, praça com castelo suspenso, avatar personalizável e sincronizado, saída explícita do servidor local. Modelo externo opcional; arquivo original e GLB não incluídos no Git sem confirmação de licença.
 
-Validação: testes automatizados de combate, progressão, persistência, missão/comércio. Navegador confirmado online, solo, inventário, missão e mercador. Pacote nativo Linux executado, assets idênticos e verificação WebSocket. Executável Windows verificado como PE x64, mas execução nativa no Windows, balanceamento e carga real ainda pendentes.
+Validação: testes de regras, multiplayer, persistência, aparência, comércio e encerramento. Pacote Windows x64 produzido via SEA, ainda precisa de execução nativa e teste real pelo grupo. O castelo é um marco visual, o interior ainda não é navegável.
 
-Próximo objetivo: feedback dos amigos, correções de experiência e fase 0.6 (habilidades e party).
+Próximo objetivo: feedback dos amigos, tornar o castelo visitável, fase 0.6 (habilidades e party).

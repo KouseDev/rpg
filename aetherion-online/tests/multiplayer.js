@@ -18,7 +18,7 @@ test('multiplayer: migração, recompensa de combate, itens, isolamento e persis
  try{
   await start();const {c,w}=await join('Heroi');const {c:friend,w:fw}=await join('Legado');const {c:other}=await join('Outro','isolado');
   assert.equal(fw.profile.inventory.potion,3);assert.equal(fw.profile.level,1);
-  const snap=await waitFor(()=>latest(c,'s'));assert.equal(snap.e.length,17);assert.equal(new Set(snap.e.map(e=>e[6])).size,4);assert.equal(snap.p.length,2);assert.equal((await waitFor(()=>latest(other,'s'))).p.length,1);
+  const snap=await waitFor(()=>latest(c,'s'));assert.equal(snap.e.length,33);assert.equal(new Set(snap.e.map(e=>e[6])).size,6);assert.equal(snap.p.length,2);assert.equal((await waitFor(()=>latest(other,'s'))).p.length,1);
   c.send({t:'equip',id:'iron'});c.send({t:'profile',profile:{level:30,gold:90000}});await sleep(200);assert.equal(latest(c,'profile'),undefined);
   let x=0,z=0;const end=Date.now()+20000;let lastAtk=0;
   while(Date.now()<end&&!latest(c,'profile')?.reward){
@@ -34,8 +34,12 @@ test('multiplayer: migração, recompensa de combate, itens, isolamento e persis
   const reward=await waitFor(()=>latest(c,'profile')?.reward&&latest(c,'profile'));assert.equal(reward.profile.level,2);assert.equal(reward.profile.gold,8);assert.equal(reward.profile.kills,1);assert.equal(reward.profile.inventory.meat,1);
   c.send({t:'equip',id:'iron'});await waitFor(()=>latest(c,'profile')?.profile.equipment.weapon==='iron');
   assert.equal(latest(other,'profile'),undefined);
+  const appearance={skin:3,hair:4,style:2,cloth:2};
+  c.send({t:'appearance',appearance});await waitFor(()=>latest(c,'profile')?.profile.appearance.hair===4);
+  const remote=await waitFor(()=>latest(friend,'s')?.p.find(p=>p[0]===w.id&&p[11]?.hair===4));
+  assert.deepEqual(remote[11],appearance);assert.equal(remote[10],'cloth');
   await stop();await start();
-  const {c:again,w:restored}=await join('Heroi');assert.equal(restored.profile.level,2);assert.equal(restored.profile.gold,8);assert.equal(restored.profile.equipment.weapon,'iron');assert.equal(restored.profile.kills,1);assert.equal(restored.profile.inventory.meat,1);
+  const {c:again,w:restored}=await join('Heroi');assert.equal(restored.profile.level,2);assert.equal(restored.profile.gold,8);assert.equal(restored.profile.equipment.weapon,'iron');assert.equal(restored.profile.kills,1);assert.equal(restored.profile.inventory.meat,1);assert.deepEqual(restored.profile.appearance,appearance);
   assert.equal((await waitFor(()=>latest(again,'s'))).me[2],112);
  }finally{await stop();fs.rmSync(dir,{recursive:true,force:true})}
 });
