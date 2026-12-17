@@ -1,0 +1,22 @@
+const WS=require('ws'),PORT=process.argv[2];
+const open=()=>new Promise(r=>{const w=new WS('ws://localhost:'+PORT);w.rx=[];w.on('message',b=>w.rx.push(JSON.parse(b)));w.on('open',()=>r(w))});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v)=>console.log((v?'OK   ':'FALHA')+' '+n);
+(async()=>{
+ let w=await open();w.send(JSON.stringify({t:'join',name:'Eve',pass:'abc',world:'sec'}));await sleep(200);ok('senha curta recusada',w.rx[0]&&w.rx[0].t==='err');w.close();
+ w=await open();w.send(JSON.stringify({t:'join',name:'<script>',pass:'abcd',world:'sec'}));await sleep(200);ok('nome inválido recusado',w.rx[0]&&w.rx[0].t==='err');w.close();
+ w=await open();w.send(JSON.stringify({t:'join',name:'Dona',pass:'correta1',world:'sec'}));await sleep(300);ok('entrada válida',w.rx[0]&&w.rx[0].t==='welcome');
+ let w2=await open();w2.send(JSON.stringify({t:'join',name:'dona',pass:'correta1',world:'sec'}));await sleep(300);ok('mesmo personagem já conectado recusado',w2.rx[0]&&/já está conectado/.test(w2.rx[0].msg));w2.close();
+ w.close();await sleep(200);
+ w2=await open();w2.send(JSON.stringify({t:'join',name:'Dona',pass:'errada99',world:'sec'}));await sleep(300);ok('senha errada recusada',w2.rx[0]&&/incorreta/.test(w2.rx[0].msg));w2.close();
+ w=await open();w.send(JSON.stringify({t:'join',name:'Dona',pass:'correta1',world:'sec'}));await sleep(300);
+ w.send('lixo{{{');w.send(JSON.stringify({t:'mv',x:'a'}));w.send(JSON.stringify({t:'atk',k:'__proto__',yaw:0}));w.send(JSON.stringify({t:'xyz'}));await sleep(200);ok('mensagens inválidas ignoradas (conexão segue aberta)',w.readyState===1);
+ w.send(JSON.stringify({t:'mv',x:100,y:0,z:0,yaw:0,sp:5,a:'run'}));await sleep(200);ok('teleporte rejeitado (servidor devolve tp)',w.rx.some(m=>m.t==='tp'));
+ w.send(JSON.stringify({t:'mv',x:0.5,y:0,z:0.5,yaw:0,sp:3,a:'walk'}));
+ for(let i=0;i<12;i++){w.send(JSON.stringify({t:'atk',k:'l0',yaw:0}));await sleep(60)}await sleep(300);
+ ok('ataque longe de qualquer inimigo não gera dano',!w.rx.some(m=>m.t==='hit'));
+ const me=[...w.rx].reverse().find(m=>m.t==='s');ok('stamina validada pelo servidor (st='+(me&&me.me[1])+')',me&&Number.isFinite(me.me[1])&&me.me[1]<100&&me.me[1]>=0);
+ w.send(JSON.stringify({t:'chat',text:'a\u0000b<i>'}));w.send(JSON.stringify({t:'chat',text:'spam1'}));w.send(JSON.stringify({t:'chat',text:'spam2'}));await sleep(200);
+ const ch=w.rx.filter(m=>m.t==='chat');ok('chat: controle removido e rate limit (recebidas '+ch.length+')',ch.length===1&&ch[0].text==='ab<i>');
+ const big=new WS('ws://localhost:'+PORT);let closed=null;big.on('open',()=>big.send('x'.repeat(5000)));big.on('close',c=>closed=c);await sleep(400);ok('payload gigante derruba a conexão (código '+closed+')',closed===1009);
+ w.close();process.exit();
+})();
