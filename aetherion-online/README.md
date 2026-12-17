@@ -1,13 +1,13 @@
-# Aetherion Online — 0.5.3 | Caminhos da Vigília
+# Aetherion Online — 0.5.4 | Escadas da Cidadela
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.3-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.5.4-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.3-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.3.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.5.4-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.5.4.
 - A conexão funciona em LAN ou em rede VPN/servidor HTTPS já configurado. O executável não cria um túnel nem abre as portas do roteador. Não use HTTP não criptografado para enviar credenciais pela internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -43,6 +43,14 @@ Para amigos de fora da sua rede, use uma instância compartilhada com HTTPS e We
 
 A cidadela no centro do mapa é segura e recupera vida. O HUD sugere a região adequada ao nível; N = z negativo, L = x positivo. Matar criaturas concede XP, ouro e loot automaticamente; participantes que causaram dano e estão vivos/próximos recebem recompensas individuais. Equipamentos têm nível mínimo. Não existe perda de itens na morte.
 
+## Conteúdo da 0.5.4 — Escadas da Cidadela
+
+- Piso de navegação compartilhado extraído da malha da cidade em células de 20 cm com alturas em intervalos de 5 cm. A rasterização identifica faces caminháveis, espaço para o corpo e caminhos conectados ao terreno; paredes e pedestais continuam obstáculos.
+- Altura do piso separada do terreno visual: escadas, patamares, praça do cristal e varandas acessíveis elevam o personagem sem deformar o cenário. Transição de degraus suavizada, raio de passagem do avatar de 30 cm e validação do mesmo piso no servidor.
+- Removidos dois bonecos decorativos que bloqueavam a escada sul do cristal e afastado um poste do acesso à varanda. Três saídas, ponte, missões, mapa e progressão preservados.
+- Saves em pontos elevados restauram a altura correta e teletransportes de correção zeram a queda. Testes de escadas, varanda, pedestais, portas e sincronização entre dois clientes.
+- É uma navegação de camada única (2,5D), não física volumétrica completa. Não é possível explorar telhados, interiores fechados ou múltiplos andares sobrepostos no mesmo ponto; alguns trechos muito estreitos podem permanecer bloqueados.
+
 ## Conteúdo da 0.5.3 — Caminhos da Vigília
 
 - Raio do mapa passa de 240 a 300 (56,25% de área adicional), com 44 pontos de aparecimento de seis espécies, os mesmos níveis, seis missões, inventário, comércio e saves.
@@ -74,7 +82,7 @@ O script de movimento requer NumPy/SciPy. Os arquivos .blend do catálogo e demo
 
 ### Importar os modelos autorizados (opcional, para desenvolvimento)
 
-Com os cinco ZIPs originais numa mesma pasta, Blender 4.x e Python/Pillow instalados:
+Com os cinco ZIPs originais numa mesma pasta, Blender 4.x e Python/Pillow/NumPy instalados:
 
 ```bash
 python scripts/prepare-city.py /pasta/skycastle.zip /tmp/aetherion-city
@@ -82,7 +90,7 @@ blender -b -P scripts/import-assets.py -- /pasta /tmp/aetherion-city
 npm test
 ```
 
-O primeiro script também atualiza a grade de colisão em public/city.js. A versão privada de teste já incorpora todos os cinco GLBs; no Git ficam apenas os scripts, a grade e o código. Não publique assets de licença desconhecida.
+O primeiro script também chama prepare-city-navigation.py e atualiza as grades de colisão e alturas em public/city.js. A versão privada de teste já incorpora todos os cinco GLBs; no Git ficam apenas os scripts, a grade e o código. Não publique assets de licença desconhecida.
 
 ## Conteúdo preservado da 0.5.0
 
@@ -104,7 +112,7 @@ O primeiro script também atualiza a grade de colisão em public/city.js. A vers
 
 `PORT` é opcional (3000). `DATA_FILE` seleciona o arquivo de dados (padrão: `data/chars.json`). O servidor salva recompensas/equipamentos imediatamente, periodicamente a cada 20 s, ao desconectar e no desligamento normal. Senhas são derivadas com scrypt e salt. Antes de atualizar, pare o servidor e faça uma cópia de `data/chars.json` fora do Git. O diretório `data/` não deve ser publicado.
 
-Não há migração reversa garantida depois de jogar na 0.5.3: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
+Não há migração reversa garantida depois de jogar na 0.5.4: mantenha backup da versão anterior. Saves 0.4.0 são importados com as missões iniciadas em branco. O modo solo continua separado; mudar navegador, perfil ou porta muda a origem do armazenamento local.
 
 ## Testes
 
