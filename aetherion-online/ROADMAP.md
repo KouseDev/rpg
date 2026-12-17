@@ -6,7 +6,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 ## Versões
 - **0.3.0 (base):** cenário, física, combate, multiplayer por código de mundo.
 - **0.4.0 — O despertar:** perfil, XP, nível, atributos, ouro, itens, equipamentos, poções, regiões/monstros, persistência. Critério de aceite: dois amigos conseguem entrar no mesmo mundo, lutar, evoluir, equipar loot e voltar depois sem perder os dados.
-- **0.5.0 — Um mundo vivo:** vila com zona segura e NPCs, quadro de missões, comércio (ouro e materiais passam a ter utilidade), mapa e exploração.
+- **0.5.0 — Um mundo vivo (entrega de testes):** vila com zona segura, três NPCs, quatro missões, comércio, minimapa e executável Windows x64. Critérios pendentes: rodar no PC dos amigos e ajustar balanceamento.
 - **0.6.0 — O poder da espada:** maestria, habilidades, armas diferentes, aprimoramento/crafting, party com objetivos compartilhados.
 - **0.7.0 — A conquista:** dungeon, elites, chefe com padrões próprios e portal para o segundo andar; progresso coletivo salvo.
 - **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.

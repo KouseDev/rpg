@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory();
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const MAX_LEVEL=30, ITEMS={
+ const VERSION='0.5.0', MAX_LEVEL=30, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -32,6 +32,21 @@
   ['wolf',-57,-45],['wolf',-69,-53],['wolf',-52,-65],['wolf',-75,-22],['wolf',-62,-10],
   ['golem',53,61],['golem',69,72],['golem',79,53]
  ];
+ // Vila e pontos de interação compartilhados por cliente e servidor.
+ const NPCS={
+  captain:{name:'Lyra',role:'Capitã da Vigília',x:-3.8,z:-1.7,dialog:'Bem-vindo a Aetheria. Os caminhos além dos muros precisam de aventureiros. Posso confiar uma missão a você?'},
+  merchant:{name:'Orin',role:'Mercador',x:3.5,z:-2.4,dialog:'Ouro por provisões, e materiais de caça por ouro. Fazemos bons negócios!'},
+  smith:{name:'Kael',role:'Ferreiro',x:3.7,z:2.5,dialog:'Uma lâmina confiável faz toda a diferença. Escolha uma arma ou armadura para sua próxima jornada.'}
+ };
+ const VILLAGE_BOXES=[[-5.8,-4.9,-2.1,-3.5,2.8],[2.1,-5.2,5.7,-3.8,2.8],[2.4,3.9,5.8,5.3,2.8]];
+ const QUESTS={
+  first_hunt:{name:'Primeiros passos',desc:'Derrote 3 javalis nos Campos de Valen.',type:'boar',target:3,level:1,xp:60,gold:36,potions:2},
+  marsh:{name:'O brejo luminoso',desc:'Derrote 4 gotas musgosas no Brejo de Lúmen.',type:'slime',target:4,level:2,prereq:'first_hunt',xp:100,gold:65,potions:2},
+  wolf_pack:{name:'O uivo de Eldryn',desc:'Derrote 4 lobos na Floresta de Eldryn.',type:'wolf',target:4,level:4,prereq:'marsh',xp:200,gold:120,potions:3},
+  ruins:{name:'Ecos de pedra',desc:'Derrote 3 sentinelas nas Ruínas do Eclipse.',type:'golem',target:3,level:8,prereq:'wolf_pack',xp:390,gold:220,potions:4}
+ };
+ const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,fang:160,hide:140,eclipse:450,stone:390},sell:{}}};
+ const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const int=(v,min,max,def)=>Number.isSafeInteger(v)?Math.min(max,Math.max(min,v)):def;
  const required=level=>Math.round(70+(level-1)*45+Math.pow(level-1,1.55)*18);
@@ -44,18 +59,54 @@
   const level=int(r.level,1,MAX_LEVEL,1),eq=r.equipment||{};
   const equipment={weapon:'training',armor:'cloth'};
   for(const slot of Object.keys(equipment)){const id=eq[slot];if(typeof id==='string'&&own(ITEMS,id)&&ITEMS[id].slot===slot&&inv[id]&&ITEMS[id].level<=level)equipment[slot]=id;}
-  return {level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment};
+  const quests={};
+  if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active'};}}
+  return {level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests};
  }
  function stats(p){return {maxHp:100+12*(p.level-1),power:(p.level-1)*2+ITEMS[p.equipment.weapon].power,armor:(p.level-1)+ITEMS[p.equipment.armor].armor};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
  function consume(p,id,hp){if(id!=='potion'||!p.inventory.potion||hp<=0||hp>=stats(p).maxHp)return null;p.inventory.potion--;return Math.min(stats(p).maxHp,hp+ITEMS.potion.heal);}
+ function gain(p,xp,gold){
+  const before=p.level;p.gold=Math.min(99999999,p.gold+gold);
+  if(p.level<MAX_LEVEL){p.xp+=xp;while(p.level<MAX_LEVEL&&p.xp>=required(p.level)){p.xp-=required(p.level);p.level++;}if(p.level===MAX_LEVEL)p.xp=0;}
+  return p.level-before;
+ }
+ function questStatus(p,id){
+  if(!own(QUESTS,id))return 'locked';const d=QUESTS[id],q=p.quests[id];
+  if(q)return q.state;
+  return p.level>=d.level&&(!d.prereq||p.quests[d.prereq]?.state==='claimed')?'available':'locked';
+ }
+ function questAction(p,id,action){
+  if(typeof id!=='string'||!own(QUESTS,id))return {ok:false,message:'Missão desconhecida.'};
+  const q=QUESTS[id],state=questStatus(p,id);
+  if(action==='accept'&&state==='available'){p.quests[id]={count:0,state:'active'};return {ok:true,message:'Missão aceita: '+q.name};}
+  if(action==='claim'&&state==='ready'){
+   p.quests[id].state='claimed';const levels=gain(p,q.xp,q.gold);p.inventory.potion=Math.min(999,(p.inventory.potion||0)+q.potions);
+   return {ok:true,message:'Missão concluída: '+q.name,reward:{monster:q.name,xp:q.xp,gold:q.gold,drops:[],levels}};
+  }
+  return {ok:false,message:'A missão ainda não pode ser realizada.'};
+ }
+ function trade(p,npc,id,action){
+  if(typeof npc!=='string'||!own(SHOP,npc)||typeof id!=='string'||!own(ITEMS,id)||!['buy','sell'].includes(action))return {ok:false,message:'Negociação inválida.'};
+  const catalog=SHOP[npc][action];if(!own(catalog,id))return {ok:false,message:'Item indisponível.'};
+  const price=catalog[id],item=ITEMS[id],count=p.inventory[id]||0;
+  if(action==='buy'){
+   if(p.gold<price)return {ok:false,message:'Ouro insuficiente.'};
+   if(item.slot&&(count||p.level<item.level))return {ok:false,message:count?'Você já tem esse equipamento.':'Nível insuficiente.'};
+   if(count>=999)return {ok:false,message:'Limite de itens atingido.'};
+   p.gold-=price;p.inventory[id]=count+1;return {ok:true,message:item.name+' comprado por '+price+' ouro.'};
+  }
+  if(count<1)return {ok:false,message:'Você não tem esse material.'};
+  if(p.gold>99999999-price)return {ok:false,message:'Limite de ouro atingido.'};
+  p.inventory[id]=count-1;p.gold+=price;return {ok:true,message:item.name+' vendido por '+price+' ouro.'};
+ }
  function reward(p,type,random=Math.random){
   if(!own(MONSTERS,type))return null;
-  const m=MONSTERS[type], before=p.level, xp=m.xp, gold=m.gold, drops=[];
-  p.gold=Math.min(99999999,p.gold+gold);p.kills=Math.min(99999999,p.kills+1);
-  if(p.level<MAX_LEVEL){p.xp+=xp;while(p.level<MAX_LEVEL&&p.xp>=required(p.level)){p.xp-=required(p.level);p.level++;}if(p.level===MAX_LEVEL)p.xp=0;}
+  const m=MONSTERS[type], xp=m.xp, gold=m.gold, drops=[],levels=gain(p,xp,gold),completed=[];
+  p.kills=Math.min(99999999,p.kills+1);
+  for(const id of Object.keys(QUESTS)){const q=p.quests[id],def=QUESTS[id];if(q?.state==='active'&&def.type===type){q.count=Math.min(def.target,q.count+1);if(q.count===def.target){q.state='ready';completed.push(def.name);}}}
   for(const [id,chance] of m.loot) if(random()<chance){if(ITEMS[id].slot&&p.inventory[id])continue;if((p.inventory[id]||0)>=999)continue;p.inventory[id]=(p.inventory[id]||0)+1;drops.push(id);}
-  return {xp,gold,drops,levels:p.level-before,monster:m.name};
+  return {xp,gold,drops,levels,monster:m.name,completed};
  }
  function spawnPoint(x,z,r,cir,box){
   const clear=(a,b)=>Math.hypot(a,b)<135&&!cir.some(c=>Math.hypot(a-c[0],b-c[1])<c[2]+r+.4)&&!box.some(c=>a>c[0]-r&&a<c[2]+r&&b>c[1]-r&&b<c[3]+r);
@@ -63,6 +114,6 @@
   for(let d=2;d<=18;d+=2)for(let j=0;j<16;j++){let a=x+Math.cos(j*Math.PI/8)*d,b=z+Math.sin(j*Math.PI/8)*d;if(clear(a,b))return [a,b];}
   return [x,z];
  }
- function region(x,z){return x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':Math.hypot(x,z)<10?'Acampamento inicial':'Campos de Valen';}
- return {MAX_LEVEL,ITEMS,MONSTERS,SPAWNS,required,profile,stats,equip,consume,reward,spawnPoint,region};
+ function region(x,z){return x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':Math.hypot(x,z)<10?'Vila de Aetheria':'Campos de Valen';}
+ return {VERSION,MAX_LEVEL,ITEMS,MONSTERS,SPAWNS,NPCS,VILLAGE_BOXES,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,region};
 });

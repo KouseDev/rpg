@@ -1,7 +1,9 @@
 # Estado do projeto
 
-Versão proposta: 0.4.0 (O despertar). Base anterior: 0.3.0. Consulte README e ROADMAP.
+Versão proposta: 0.5.0 (Um mundo vivo). Base: 0.4.0. Consulte README e ROADMAP.
 
-Implementados no código: progressão, inventário, equipamentos, poções, loot, ouro, quatro espécies, save online/solo, HUD e zona segura. O teste automatizado cobre regras de RPG e a integração WebSocket com morte de inimigo, recompensa, nível, equipamento, reinício e restauração.
+Implementados: progressão, inventário, equipamentos, poções, loot, ouro, 17 spawns de quatro espécies, saves online/solo, HUD, vila, três NPCs, quatro missões, economia inicial, minimapa, qualidade gráfica e endereço de servidor. Executável Windows x64 produzido com Node SEA e launcher de janela de aplicativo do navegador.
 
-Pendentes: teste de jogo com o grupo, validação visual em navegador com WebGL, ajuste dos spawns e balanceamento, comércio/uso dos materiais, NPCs, missões, party, dungeon e chefe. O próximo objetivo de conteúdo é uma vila utilizável com missões e economia (0.5.0).
+Validação: testes automatizados de combate, progressão, persistência, missão/comércio. Navegador confirmado online, solo, inventário, missão e mercador. Pacote nativo Linux executado, assets idênticos e verificação WebSocket. Executável Windows verificado como PE x64, mas execução nativa no Windows, balanceamento e carga real ainda pendentes.
+
+Próximo objetivo: feedback dos amigos, correções de experiência e fase 0.6 (habilidades e party).
