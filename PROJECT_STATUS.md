@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.6.1 (Ecos da Vigília), base 0.6.0.
+Versão proposta: 0.6.2 (Correção da Vigília), base 0.6.1.
+
+Hotfix de teste em grupo: morte imutável, recompensa uma vez por nascimento, retorno sem cura incremental, desvio de colisor e recuperação de monstros bloqueados. Regras compartilhadas, casos de regressão no solo e servidor. Saves mantidos sem correção retroativa de XP/ouro.
 
 Polimento audiovisual e multiplayer de testes: bestiário (10 espécies presentes e 30 artes de arquivo), 7 clipes de retrato animado, 107 sons recodificados, volume, HUD, ambiente e telegráficos de ataque. Convite preenchendo o mundo, Quick Tunnel opcional com cloudflared instalado separadamente, ping, lista de aliados, heartbeat, recuperação de conexão e testes. Mantém 0.6.0 como base jogável. O túnel real e o EXE Windows exigem teste no PC do anfitrião.
 

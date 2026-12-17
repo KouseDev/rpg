@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 — Correção da Vigília
+- Corrige morte sobrescrita por colisão e ciclo de cura/recompensa infinita. Regra compartilhada de morte e prêmio único por nascimento, sem knockback no cadáver.
+- Desvio curto de obstáculos, recuperação de investida bloqueada, retorno invulnerável e limitado com cura apenas no spawn. Sincronização de reaparecimento em rede.
+- Testes determinísticos solo/servidor de golpe letal próximo a colisor, spam de ataques, retorno bloqueado, reaparecimento e recompensa por participante. Sem alterações retroativas em saves.
+
 ## 0.6.1 — Ecos da Vigília
 - Menu ilustrado, HUD e combate renovados, 30 artes de arquivo, 4 fundos e retrato animado do colosso com 7 clipes.
 - 107 variações sonoras convertidas para uso no jogo, volume ajustável, efeitos de passos, golpes e recompensas.
