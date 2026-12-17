@@ -1,0 +1,26 @@
+# Aetherion Online — visão e roadmap
+
+## Visão
+Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares será compartilhada por mundo.
+
+## Versões
+- **0.3.0 (base):** cenário, física, combate, multiplayer por código de mundo.
+- **0.4.0 — O despertar:** perfil, XP, nível, atributos, ouro, itens, equipamentos, poções, regiões/monstros, persistência. Critério de aceite: dois amigos conseguem entrar no mesmo mundo, lutar, evoluir, equipar loot e voltar depois sem perder os dados.
+- **0.5.0 — Um mundo vivo (entrega de testes):** vila com zona segura, três NPCs, quatro missões, comércio, minimapa e executável Windows x64. Critérios pendentes: rodar no PC dos amigos e ajustar balanceamento.
+- **0.5.1 — Horizontes de Aetheria:** personalização e visual humanoide, expansão de mapa, seis espécies e seis missões, praça/castelo suspenso e saída segura. 
+- **0.5.2 — Cidadela de Aetheria:** cidade no terreno com colisão, três portões, NPC importado, novos visuais de monstros e armas. Próximo: interiores, feedback da cidade e party.
+- **0.5.3 — Caminhos da Vigília:** física compartilhada, limpeza da cidade, portões e mercado, animações retargetadas, raio 300, 44 spawns e postos de exploração.
+- **0.5.4 — Escadas da Cidadela:** navegação por alturas, degraus, plataformas, varanda e sincronização multiplayer; ainda sem pisos sobrepostos e interiores.
+- **0.5.5 — Reino de Aetheria:** cidade construída em módulos, casas texturizadas, três interiores, avatares com deformação por pesos e colisores analíticos compartilhados.
+- **0.5.6 — Empunhaduras da Vigília:** ajuste individual de cabos e orientação de cinco espadas; mão direita fechada e troca consistente em rede.
+- **0.6.0 — Além da Vigília:** placas físicas, telhados e sombras aprimorados, Arauto de Âmbar, conquista persistente por código de mundo, portal para Jardins de Lúmina, segundo andar com três espécies e dois equipamentos.
+- **0.6.1 — Ecos da Vigília:** apresentação, bestiário, áudio, floreios visualmente não sólidos e convite por URL HTTPS opcional; teste de estabilidade em grupo antes de expansão.
+- **0.7.0 — O poder da espada:** habilidades, maestria, aprimoramento/crafting, missões de Lúmina, party e dungeon/chefe com padrões próprios; expansão para o terceiro andar.
+- **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
+
+## Princípios
+- Entregar ciclos completos jogáveis antes de novos sistemas; evitar adicionar conteúdo sem utilidade.
+- Preservar os controles e o estilo procedural low-poly, melhorar a arte conforme o conteúdo exigir.
+- Multijogador primeiro: servidor autoritativo para XP, loot, ações, economia e progresso. Não misturar o save solo com o online.
+- Evolução gradual, sem grind excessivo. Derrota deve trazer aprendizado, não apagar horas de jogo.
+- Primeiro tornar um andar divertido; ampliar depois.
