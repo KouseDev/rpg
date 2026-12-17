@@ -64,7 +64,10 @@ const f2Props=[];for(let i=0;i<42;i++){const a=i*2.3999632297,r=20+(i*19%54),x=F
  if(safe(x,z)||Math.abs(x-F2.x)<5||Math.abs(z)<4)continue;f2Props.push([x,z,1+(i%5)*.19,2.4+(i%4)*.6,i]);}
 for(let i=0;i<42;i++){const a=i*2.39996323+.64,r=82+i%4*6,x=F2.x+Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-F2.boss[0],z-F2.boss[1])<13||safe(x,z)||Math.abs(x-F2.x)<5)continue;f2Props.push([x,z,1.15+i%4*.24,3.6+i%5*.63,42+i]);}
 const f2Landmarks=[[F2.x+14,-8,2.2,9,'tree'],[F2.x-34,-31,2.4,10,'tree'],[F2.x+32,27,1.8,7,'tree'],[F2.x-13,44,.62,3,'obelisk'],[F2.x+13,44,.62,3,'obelisk'],[F2.x-30,2,.88,4,'obelisk'],[F2.x+36,-38,.88,4,'obelisk'],[F2.x-12,2,.8,4,'obelisk']];
-function H(x,z){if(x>2700)return upperHeight(F4,x,z);if(x>1600)return upperHeight(F3,x,z);if(x>600)return luminaHeight(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(H0(0,0),h,sstep(0,18,CITY.terrainDistance(x,z)))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
+const livingPools=[];
+function baseHeight(x,z){if(x>2700)return upperHeight(F4,x,z);if(x>1600)return upperHeight(F3,x,z);if(x>600)return luminaHeight(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(H0(0,0),h,sstep(0,18,CITY.terrainDistance(x,z)))+CITY.channel(x,z)+.10*sstep(24,24.6,z)*(1-sstep(30.4,31,z))*(1-sstep(2.45,2.75,Math.abs(x)))}
+// Small bounded basins: the terrain itself is lowered within the shoreline.
+function H(x,z){let h=baseHeight(x,z);for(const p of livingPools){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>p.r+2||Math.abs(dz)>p.r+2)continue;const d=Math.hypot(dx,dz);h=lerp(p.y-.75,h,sstep(p.r*.68,p.r+1.6,d));}return h;}
 // Original terrain stays unchanged. Elevated city surfaces only affect feet.
 function walkHeight(x,z){const h=CITY.floorHeight(x,z),ground=H(x,z);return h>0?Math.max(ground,H(0,0)+h):ground}
 const nearHouse=(x,z,r)=>Math.hypot(x-HX,z-HZ)<r;
@@ -107,5 +110,118 @@ function clearSegment(ax,az,bx,bz,r=PLAYER_RADIUS,opts={}){if(![ax,az,bx,bz,r].e
 // Solo, rede e migração consultam a mesma geometria.
 function free(x,z,r=PLAYER_RADIUS){return clearSegment(x,z,x,z,r)}
 function recover(x,z,r=PLAYER_RADIUS){if(!Number.isFinite(x)||!Number.isFinite(z)||!floor(x,z))return [0,0];if(free(x,z,r))return [x,z];for(let d=.5;d<=12;d+=.5)for(let a=0;a<32;a++){const xx=x+Math.cos(a*Math.PI/16)*d,zz=z+Math.sin(a*Math.PI/16)*d;if(floor(xx,zz)===floor(x,z)&&free(xx,zz,r))return [xx,zz]}return (FLOORS[floor(x,z)]?.landing||[0,0]).slice()}
-return {PLAYER_RADIUS,RADIUS,F2,F3,F4,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,nearbyColliders,free,recover,rng,fbm};
+// Extra scenery is generated only once, after the RPG has supplied its immutable
+// spawn/NPC positions. Same deterministic manifest and grid on host and clients.
+const livingProps=[],livingSites=[];
+const scenerySizes={
+ house1:[6.3,5.5,5],house3:[5.1,4.4,5.1],house6:[5.2,4.5,4.4],house9:[8.0,4.9,4.7],house12:[4.7,6.4,4.7],house17:[5.4,8.9,7],
+ barrel:[.78,.95,.78],box:[.81,.72,.81],well:[2.1,2.59,1.46],hay:[.78,1.02,.71],woodpile:[1.15,.57,.93],pot:[.53,.43,.48],trough:[1.8,.49,.64],chest:[1,.79,.76],bucket:[.52,.47,.52],sign:[.65,1.54,.58],basin:[.9,.57,.9],stump:[.74,.5,.74],bench:[.69,.48,2.12],bag:[.63,.92,.85],cart:[1.8,1.5,3.2],cartbarrels:[1.8,1.5,3.2],crate:[.87,.85,.87],streetlamp:[.82,2.75,.45],fence:[.22,1.05,2.7],peasantoutfit:[.66,1.57,.35],rangeroutfit:[.62,1.73,.35],
+ // authored tents, shrines, trees and ruined arches use the same footprints as imported props
+ canopy:[2.5,2.5,2.5],garden:[1.9,.5,1.9],pine:[2.8,5.3,2.8],oak:[3.5,5.2,3.5],silverTree:[3.4,6.1,3.4],emberTree:[2.6,4.8,2.6],ruin:[3.4,3.9,2.9],beacon:[1.15,2.8,1.15],campfire:[1.3,.65,1.3],rack:[2.3,1.6,.85]
+};
+const segmentDist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);};
+function cityRoad(x,z){return Math.min(...CITY.roads.flatMap(a=>a.slice(1).map((b,i)=>segmentDist(x,z,a[i],b))))}
+function landscapeRoad(x,z,f){if(f===1)return CITY.terrainDistance(x,z)<0?cityRoad(x,z):pathDist(x,z);const a=Math.abs(x-FLOORS[f].x);return Math.min(a,Math.abs(z-(f===3?55:0)));}
+let livingBuilt=false;
+function populateLiving(protectedPoints=[]){
+ if(livingBuilt)return;livingBuilt=true;
+ const rnd=rng(726123),reserved=protectedPoints.concat(PORTALS.map(p=>[...p.point,4]),Object.values(FLOORS).flatMap(f=>[[...f.landing,4],[...f.boss,13]]),pointsOfInterest.map(p=>[p.x,p.z,4]));
+ const nearReserved=(x,z,r)=>reserved.some(p=>Math.hypot(p[0]-x,p[1]-z)<r+p[2]);
+ // radius includes roof eaves for placement only; collision matches the base.
+ function add(kind,x,z,scale=1,turn=0,town=false){
+  const f=floor(x,z),sz=scenerySizes[kind];if(!f||!sz)return false;
+  const [w,h,d]=sz.map(n=>n*scale),radius=Math.hypot(w,d)/2,r=radius+.28,building=kind.startsWith('house')||kind==='canopy'||kind==='ruin';
+  if(nearReserved(x,z,r)||!free(x,z,r+.42)||floor(x+r,z)!==f||floor(x,z+r)!==f||floor(x-r,z)!==f||floor(x,z-r)!==f)return false;
+  if(f===1&&Math.hypot(x,z+9)<8+r||landscapeRoad(x,z,f)<r+(town?1.4:2.0))return false;
+  // Original halls are interactive interiors. No additional solid scenery in
+  // their floor plan, door threshold, or approach apron (including rotated forge).
+  if(f===1&&CITY.halls.some(d=>{const dx=x-d.x,dz=z-d.z,c=Math.cos(d.turn),s=Math.sin(d.turn),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<d.w/2+r+1.0&&lz>-d.d/2-r-.7&&lz<d.d/2+r+2.2;}))return false;
+  if(town&&!safe(x,z)||!town&&safe(x,z))return false;
+  if(f===1&&CITY.terrainDistance(x,z)<3&&!town)return false;
+  const dy=Math.max(Math.abs(H(x+w*.45,z)-H(x-w*.45,z)),Math.abs(H(x,z+d*.45)-H(x,z-d*.45)));
+  if(dy>(building?1.15:.72))return false;
+  const yaw=building?Math.round(turn/Math.PI)*Math.PI:turn;
+  // Round objects/trees get a trunk or ground footprint, not an oversized crown.
+  const isTree=['pine','oak','silverTree','emberTree'].includes(kind),isBox=building||['rack','fence','cart','cartbarrels','bench','trough','peasantoutfit','rangeroutfit'].includes(kind);
+  const col=isBox?[x-w/2,z-d/2,x+w/2,z+d/2,h]:[x,z,isTree?.32*scale:kind==='streetlamp'?.25*scale:Math.min(w,d)*.5,h];
+  // Direction-dependent rectangular footprints stay axis-aligned to keep the
+  // visible piece and collision on the same coordinates.
+  const rot=isBox?Math.round(yaw/Math.PI)*Math.PI:yaw;
+  livingProps.push({kind,x,z,floor:f,w,h,d,turn:rot,solid:true});
+  (isBox?box:cir).push(col);insertCollider(col,isBox);
+  return true;
+ }
+ const townKinds=['barrel','box','hay','woodpile','pot','trough','bucket','bench','bag','crate','streetlamp','garden','campfire','beacon','well','rack','peasantoutfit','rangeroutfit','cartbarrels'];
+ // Pools are bounded obstacles, never placed on a quest destination or spawn.
+ const poolPlans=[[1,-53,17,5.6],[1,47,-58,6],[1,-155,-56,7],[1,126,39,7],[2,-56,-65,7],[2,30,-13,5.6],[3,-46,17,6],[3,44,-34,6.5],[4,-48,15,5.8],[4,40,-42,7]];
+ for(const [id,ax,az,r] of poolPlans){const f=FLOORS[id];for(let i=0;i<40;i++){const a=i*2.39996,rad=i*.58,x=f.x+ax+Math.cos(a)*rad,z=az+Math.sin(a)*rad;
+  if(floor(x,z)!==id||safe(x,z)||nearReserved(x,z,r+2)||landscapeRoad(x,z,id)<r+4||!free(x,z,r+2)||id===1&&CITY.terrainDistance(x,z)<r+4)continue;
+  if(floor(x+r+2,z)!==id||floor(x-r-2,z)!==id||floor(x,z+r+2)!==id||floor(x,z-r-2)!==id)continue;
+  const y=baseHeight(x,z)-.12,range=Math.max(Math.abs(baseHeight(x+r,z)-baseHeight(x-r,z)),Math.abs(baseHeight(x,z+r)-baseHeight(x,z-r)));
+  if(range>2.1)continue;
+  livingPools.push({floor:id,x,z,r,y,lava:id===4});const c=[x,z,r,.55];cir.push(c);insertCollider(c,false);break;
+ }}
+ // Hand-selected placements first, for points in view on entry and along streets.
+ const townPlans={
+  1:[[-14,8,'oak'],[15,13,'oak'],[-12,-18,'oak'],[12,-18,'oak'],[-17,15,'oak'],[25,-3,'oak'],[-25,1,'oak'],[5,8,'garden'],[-5,8,'garden'],[-7,4,'streetlamp'],[5,4,'streetlamp'],[6,11,'bench'],[-8,12,'bench'],[-15,1,'cart'],[12,10,'rack'],[22,15,'cart'],[-19,12,'cartbarrels'],[-16,-10,'barrel'],[-19,-4,'crate'],[-16,-15,'peasantoutfit'],[-18,-16,'rangeroutfit'],[15,9,'rack'],[8,-12,'garden'],[-8,-12,'garden'],[17,-10,'well'],[-12,-23,'well'],[-28,4,'cartbarrels']],
+  2:[[-11,42,'silverTree'],[11,52,'silverTree'],[-10,42,'garden'],[10,40,'silverTree'],[-5,57,'streetlamp'],[5,57,'streetlamp'],[-10,48,'bench'],[10,50,'rack'],[-11,60,'barrel'],[11,60,'rangeroutfit']],
+  3:[[-9,35,'oak'],[9,35,'oak'],[-9,69,'oak'],[9,67,'oak'],[-4,41,'streetlamp'],[4,41,'streetlamp'],[-5,59,'garden'],[5,61,'garden'],[7,60,'peasantoutfit'],[10,63,'rack'],[-8,66,'well'],[7,52,'cartbarrels'],[-6,48,'bench'],[9,47,'barrel'],[16,51,'crate'],[-9,39,'streetlamp']],
+  4:[[-12,61,'emberTree'],[12,73,'emberTree'],[-8,64,'beacon'],[8,64,'beacon'],[-10,69,'bench'],[10,69,'rack'],[8,74,'barrel'],[-8,72,'chest'],[-7,78,'streetlamp'],[7,78,'streetlamp']]
+ };
+ for(const f of Object.values(FLOORS)){
+  for(const [a,z,k] of townPlans[f.id])add(k,f.x+a,z,1,0,true);
+  const treeKind=f.id===2?'silverTree':f.id===4?'emberTree':'oak',urbanTarget={1:11,2:4,3:8,4:3}[f.id];
+  for(let i=0,n=0;i<1600&&n<urbanTarget;i++){const x=f.x+(rnd()-.5)*(f.id===1?63:f.id===3?39:30),z=f.id===1?-10+(rnd()-.5)*55:f.landing[1]+(rnd()-.5)*(f.id===3?58:29);if(add(treeKind,x,z,.57+rnd()*.19,rnd()*6.28,true))n++;}
+  const count=f.id===1?49:f.id===3?32:18;
+  for(let i=0,n=0;i<1200&&n<count;i++){
+   const x=f.x+(rnd()-.5)*(f.id===1?63:f.id===3?39:30),z=f.id===1?-10+(rnd()-.5)*55:f.landing[1]+(rnd()-.5)*(f.id===3?58:29);
+   let k=townKinds[Math.floor(rnd()*townKinds.length)];
+   if(f.id===2&&k==='garden')k='silverTree';if(f.id===4&&['garden','hay','pot'].includes(k))k='beacon';
+   if(add(k,x,z,.72+rnd()*.28,rnd()*6.28,true))n++;
+  }
+ }
+ // Hamlets, camps and ruins are grouped rather than strewn uniformly over the map.
+ const plans=[
+  [1,-53,43,'Aldeia dos Campos',['house1','house3','house6'],'cart'],
+  [1,47,23,'Pouso do Leste',['house9','house3'],'well'],
+  [1,-102,48,'Pouso de Eldryn',['house6','house12'],'cartbarrels'],
+  [1,-200,-122,'Entreposto do Norte',['house3','house6'],'campfire'],
+  [1,211,119,'Entreposto de Âmbar',['house9','house12'],'cart'],
+  [2,-24,49,'Acampamento de Safira',['canopy','house3'],'campfire'],
+  [2,39,30,'Vigília dos Jardins',['canopy','canopy'],'beacon'],
+  [2,-64,-55,'Santuário dos Viajantes',['ruin','beacon'],'chest'],
+  [3,-33,57,'Vila dos Peregrinos',['house1','house6','house3'],'well'],
+  [3,35,58,'Bairro dos Artesãos',['house9','house17','house12'],'cartbarrels'],
+  [3,-62,-40,'Ruínas dos Peregrinos',['ruin','ruin'],'beacon'],
+  [4,-28,64,'Posto das Brasas',['house3','canopy'],'campfire'],
+  [4,45,31,'Acampamento Cinzento',['canopy','ruin'],'beacon'],
+  [4,-50,-48,'Memorial de Obsidiana',['ruin','ruin'],'beacon']
+ ];
+ for(const [siteIndex,[id,dx,z,name,buildings,centerpiece]] of plans.entries()){
+  const f=FLOORS[id],cx=f.x+dx,cz=z;let anchor=null;
+  for(const [i,k] of buildings.entries()){
+   for(let j=0;j<40;j++){const a=i*2.4+j*2.39996,rad=6+j*.50,x=cx+Math.cos(a)*rad,z=cz+Math.sin(a)*rad;
+    if(add(k,x,z,.85+(i%3)*.07,i%2*Math.PI)){anchor??=[x,z];break;}
+   }
+  }
+  if(!anchor)continue;
+  livingSites.push({id:'living-site-'+siteIndex,floor:id,x:anchor[0],z:anchor[1],name});
+  for(let i=0;i<100;i++){const a=i*2.39996,d=3+i%8*1.4,x=anchor[0]+Math.cos(a)*d,z=anchor[1]+Math.sin(a)*d;
+   const k=i===0?centerpiece:['barrel','box','woodpile','hay','bench','fence','chest','streetlamp','campfire'][i%9];
+   if(id===4&&k==='hay')continue;if(add(k,x,z,.8+rnd()*.2,a)&&i>30)break;
+  }
+ }
+ // Groves farther from settlements. Species and spacing differ by biome.
+ for(const f of Object.values(FLOORS)){const target={1:88,2:62,3:70,4:50}[f.id],kind={1:'pine',2:'silverTree',3:'pine',4:'emberTree'}[f.id];for(let i=0,n=0;i<2200&&n<target;i++){
+  const x=f.x+(rnd()-.5)*f.r*1.8,z=(rnd()-.5)*f.r*1.8;
+  if(fbm(x*.045,z*.045)<.45||f.id===1&&z>0&&Math.abs(x)<75)continue;
+  if(add(kind,x,z,.7+rnd()*.7,rnd()*6.28))n++;
+ }}
+ const levels={1:4,2:19,3:28,4:36};
+ for(const s of livingSites){const [x,z]=recover(s.x,s.z,.48);pointsOfInterest.push({id:s.id,floor:s.floor,x,z,name:s.name,level:s.floor===1&&Number(s.id.split('-').at(-1))>=3?10:levels[s.floor],living:true});}
+ const names={1:['Lago dos Salgueiros','Lago dos Pinheiros','Lago de Âmbar'],2:['Espelho de Safira','Fonte dos Cristais'],3:['Lago do Peregrino','Lago Rubro'],4:['Caldeirão de Obsidiana']};
+ const counts={};
+ for(const p of livingPools){const i=counts[p.floor]||0;counts[p.floor]=i+1;p.id='living-pool-'+p.floor+'-'+i;p.name=names[p.floor][i]||'Lago '+(i+1);const [x,z]=recover(p.x,p.z,.48);pointsOfInterest.push({id:p.id,floor:p.floor,x,z,name:p.name,level:levels[p.floor],living:true});}
+}
+return {PLAYER_RADIUS,RADIUS,F2,F3,F4,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad};
 });
