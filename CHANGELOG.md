@@ -1,0 +1,77 @@
+# Changelog
+
+## 0.6.1 — Ecos da Vigília
+- Menu ilustrado, HUD e combate renovados, 30 artes de arquivo, 4 fundos e retrato animado do colosso com 7 clipes.
+- 107 variações sonoras convertidas para uso no jogo, volume ajustável, efeitos de passos, golpes e recompensas.
+- Flores e relva não sólidas, iluminação, nuvens suaves, partículas luminosas, aviso visual de ataques e cristais nos colossos.
+- Convite HTTPS preenchendo o mundo, launcher opcional cloudflared, ping, colegas e distância/andar, reconexão progressiva, saída de mundo sem desligar servidor, spawns separados e heartbeat, limitação de conexões e login.
+- Carregamento sob demanda dos modelos grandes de criaturas, cache/ETag e opção gráfica leve. Preserva os dois andares, missões, física e saves.
+
+## 0.6.0 — Além da Vigília
+- Corrige placas de fachadas e banca: painéis fixos abaixo dos telhados. UVs próprias nas telhas, empenas e sombras aprimoradas.
+- Arauto de Âmbar (Nv. 18) com fase de fúria; derrota libera portal de Lúmina para todo o mundo e persiste no save.
+- Segundo andar com raio 88, refúgio seguro, portal de retorno, minimapa, 16 spawns de três novas espécies e dois novos equipamentos.
+- Movimento entre andares bloqueado fora dos portais; autoridade e persistência no servidor, save solo separado.
+- Mantém os 44 spawns originais, os equipamentos calibrados, progressão e seis missões anteriores.
+
+## 0.5.6 — Empunhaduras da Vigília
+- Calibra cinco cabos de espada, inverte o eixo das lâminas Orc e centraliza as armas medievais na mão.
+- Nova mão direita com dedos curvados no encaixe, fallback centrado e troca robusta de modelos em solo e rede.
+- Preserva mapa, colisões, animações de combate e saves; claymore ainda usa animações de uma mão.
+
+## 0.5.5 — Reino de Aetheria
+- Cidade modular substitui o diorama: nove casas texturizadas, três interiores públicos, ruas, muralhas, praça e portões.
+- Dimensões e obstáculos compartilhados pelo renderizador e servidor; quatro degraus circulares e portas sem colisão de bloco inteiro.
+- Texturas originais processuais para madeira, estuque, pedra, vidro, metal e telhados; importador Blender reprodutível.
+- Avatares com malhas ponderadas nos cotovelos e joelhos, cabelos, botas e acessórios redesenhados. Orin e Kael com roupas próprias.
+- Preserva mapa, 44 spawns, missões e saves. Novos testes de entrada, saída e paredes.
+
+## 0.5.4 — Escadas da Cidadela
+- Piso caminhável extraído da malha, com altura e espaço livre, em vez de bloquear toda uma estrutura pela projeção plana.
+- Escadas do cristal e varanda habitável; degraus suavizados e raio de passagem ajustado. Colisão de paredes, corrimãos e pedestal preservada.
+- Dois bonecos decorativos removidos das escadas e poste afastado de uma escada diagonal.
+- Solo e servidor usam a mesma altura, incluindo reconexão e correção de posição. Testes de navegação, dois clientes, saves e colisão de subida lateral.
+
+## 0.5.3 — Caminhos da Vigília
+- Física compartilhada com teste de trajetória em todas as estruturas, árvores e rochas; recuperação de saves em obstáculos e correção de empurrões.
+- Raio 300, 44 spawns, postos externos e vegetação aprimorada.
+- Cidade limpa de componentes no ar, pedras dispersas e peças estáticas na saída da praça. Estradas em pedra e nova banca.
+- Onze modelos FBX medievais (portões, torres, muralhas, armas), texturas PBR e facção azul. Placas nos arcos e minimapa coerente.
+- Espadas alinhadas pelo eixo longo e pivô na empunhadura. Clipes UAL1/2 retargetados, Lyra e NPCs animados; trecho MCO para golpe pesado.
+- Testes de colisão compartilhada, rotas e preservação de progresso.
+
+## 0.5.2 — Cidadela de Aetheria
+- Reconstrução em escala jogável: praça no terreno, ruas, ponte, três saídas e área segura, sem base rochosa flutuante.
+- Colisão derivada das construções, compartilhada pelo cliente/servidor; spawns externos, proteção e recuperação de saves em posições bloqueadas.
+- Lyra com modelo de elfa; novos visuais texturizados de Wendigo e Devorador, animação procedural e armas reais no equipamento.
+- Minimap local, zonas seguras, navegação e compras testadas; progresso antigo mantido.
+- Importadores reprodutíveis, fallback procedural e cinco modelos embutidos na distribuição privada, pendente verificação de licença.
+
+## 0.5.1 — Horizontes de Aetheria
+- Mapa expandido, novas regiões e 33 spawns de seis espécies; duas missões adicionais.
+- Avatares articulados mais detalhados, aparência personalizável persistente e sincronizada, prévia 3D, armaduras visíveis.
+- Praça renovada, castelo suspenso opcional importado de asset fornecido, fallback procedural.
+- Saída segura do servidor local, aviso aos amigos e tentativa de fechamento da janela dedicada.
+- Saves anteriores preservados e testes de aparência e encerramento adicionados.
+
+## 0.5.0 — Um mundo vivo
+- Executável portátil Windows x64 com runtime Node SEA, servidor embutido e abertura do jogo no navegador em modo aplicativo.
+- Vila de Aetheria com três NPCs de interação, quatro quests encadeadas, recompensas e comércio.
+- Interface polida, minimapa, indicador de missão, qualidade de gráficos e endereço de conexão compartilhada.
+- Migração de saves 0.4 e validação de comércio/missões por servidor.
+- Empacotamento e assets validados em Linux; execução nativa Windows pendente.
+
+
+## 0.4.0 — O despertar
+- Perfil RPG compartilhado por regras puras e persistido pelo servidor.
+- XP e níveis (1–30), HP máximo, ataque, defesa, ouro, materiais e loot.
+- Inventário com armas, armaduras, nível mínimo e poções com cooldown.
+- 17 criaturas em quatro espécies, modelos procedurais e parâmetros de IA próprios.
+- Zona segura com recuperação, HUD de progressão e direção da área recomendada.
+- Save solo separado e explícito; preservação do formato legado de conta.
+- Three.js servido localmente pelo servidor; .gitignore e testes automatizados.
+- Ajuste inicial de stamina para exigir custo inteiro e memória do ângulo do ataque no servidor.
+- Próximos passos: testar balanceamento real, comércio, missões, vila e modelos de equipamento.
+
+## 0.3.0
+- Base de combate, terreno, login, mundos, chat e sincronização.

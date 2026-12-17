@@ -1,0 +1,19 @@
+# Estado do projeto
+
+Versão proposta: 0.6.1 (Ecos da Vigília), base 0.6.0.
+
+Polimento audiovisual e multiplayer de testes: bestiário (10 espécies presentes e 30 artes de arquivo), 7 clipes de retrato animado, 107 sons recodificados, volume, HUD, ambiente e telegráficos de ataque. Convite preenchendo o mundo, Quick Tunnel opcional com cloudflared instalado separadamente, ping, lista de aliados, heartbeat, recuperação de conexão e testes. Mantém 0.6.0 como base jogável. O túnel real e o EXE Windows exigem teste no PC do anfitrião.
+
+Placas de edifícios agora são painéis físicos presos à fachada sob as telhas. Telhados com UVs próprias nas águas, empenas e vigas; sombras de maior resolução no modo Alta.
+
+Primeira conquista entre andares: Arauto de Âmbar Nv. 18, com fúria aos 50% de vida, libera o portal por código de mundo (persistido no servidor). Jardins de Lúmina têm terreno próprio, refúgio, 16 spawns em três espécies, dois equipamentos adicionais, minimapa e retorno. Solo e multiplayer mantêm progresso separado. O primeiro mapa e seus 44 spawns são preservados. A validação de movimento proíbe atravessar a separação dos andares sem portal. A nova arma usa o mesmo modelo calibrado de longsword com acabamento azulado.
+
+Correção visual: cinco modelos de espadas com pivôs próprios, pontas Orc corrigidas, cabo encaixado na mão direita com dedos curvados. A troca funciona em jogadores locais e remotos, inclusive carregamento tardio e fallback. Combate e saves inalterados; a claymore ainda usa as animações de uma mão.
+
+Cidadela modular original substitui o diorama: nove casas do arquivo fornecido com materiais gerados, três interiores transitáveis, praça circular em quatro níveis, muralhas e torres, três portões. Dimensões das paredes, portas, móveis e degraus compartilhadas com servidor. Mantém física do terreno, raio 300, 44 spawns, seis espécies, seis missões e todas as regras, saves e controles.
+
+Avatares com braços e pernas contínuos e rig de dois ossos ponderados por membro; novos cabelos, tecido, acessórios, botas e detalhes para Orin e Kael. Mantém animações retargetadas UAL1/2, trecho MCO e modelo de Lyra. As malhas externas e dados de animação estão no build privado, não no Git. Materiais originais embutidos no GLB da casa; STL não utilizados. Verifique as licenças dos assets antes de redistribuir.
+
+Limitações: residências fechadas, interiores térreos, não há física volumétrica nem exploração de andares sobrepostos. Modelos ainda estilizados. Teste nativo Windows e balanceamento com amigos pendentes.
+
+Próximo: validar o balanceamento do Arauto, adicionar missões de Lúmina, habilidades, party, dungeon instanciada e terceiro andar.
