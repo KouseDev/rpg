@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5 Beta Cloud — Servidor compartilhado
+- Persistência opcional no Supabase via API privada do servidor, com recuperação no boot, revisão condicional, gravações serializadas, retry e flush no desligamento.
+- Configuração Render Free e schema com RLS; modo local continua disponível.
+- Protocolo 0.7.4 preservado para reutilizar o EXE e os assets privados existentes.
+- Nova regressão de reinício, autenticação e proteção contra sobrescrita; banco de produção inicia vazio.
+
 ## 0.7.4 Beta — Expedição Leve
 - Novo preset Muito leve, escala gráfica 50%, limite de FPS configurável, contador real e recomendação inicial por recursos disponíveis.
 - Terreno por tiles sem alterar alturas ou atributos, culling de instâncias, matrizes estáticas e modelos de inimigos criados sob demanda.

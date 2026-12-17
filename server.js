@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.7.1 Beta.
+/* Aetherion Online — servidor 0.7.4 Beta Cloud.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -22,9 +22,23 @@ const PARRY = .25; // janela de parry (0,18 s do cliente + tolerância de latên
 const ANIMS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'attack', 'attack0','attack1','attack2','heavy','guard', 'dodge', 'hit', 'dead']);
 
 /* ---- persistência (arquivo JSON, escrita atômica; senhas com scrypt + salt) ---- */
-let DB = {}, dirty = false;
-try { DB = JSON.parse(fs.readFileSync(DATA, 'utf8')); if (!DB || typeof DB !== 'object' || Array.isArray(DB)) throw new Error('Formato inválido'); } catch (e) { if (e.code !== 'ENOENT') throw new Error('Não foi possível ler o save; arquivo preservado: ' + e.message); }
-function save() { if (!dirty) return; try { fs.mkdirSync(path.dirname(DATA), { recursive: true }); const tmp = DATA + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(DB), { mode: 0o600 }); fs.renameSync(tmp, DATA); dirty = false; } catch (e) { console.error('Falha ao salvar; haverá nova tentativa:', e.message); } }
+const {cloudStore,SaveConflict}=require('./cloud-store');
+const cloud=cloudStore();
+let DB = {}, dirty = false, saveFlight=null, cloudUnavailable=false, cloudConflict=false;
+if(!cloud){try { DB = JSON.parse(fs.readFileSync(DATA, 'utf8')); if (!DB || typeof DB !== 'object' || Array.isArray(DB)) throw new Error('Formato inválido'); } catch (e) { if (e.code !== 'ENOENT') throw new Error('Não foi possível ler o save; arquivo preservado: ' + e.message); }}
+function save() {
+ if(cloud){
+  if(saveFlight)return saveFlight;
+  if(!dirty||cloudConflict)return Promise.resolve(!cloudConflict);
+  saveFlight=(async()=>{try{
+   while(dirty){const snapshot=JSON.parse(JSON.stringify(DB));dirty=false;await cloud.write(snapshot);}
+   cloudUnavailable=false;return true;
+  }catch(e){dirty=true;cloudUnavailable=true;cloudConflict=e instanceof SaveConflict;console.error('Falha no save cloud:',e.message);return false;}
+  finally{saveFlight=null;}})();
+  return saveFlight;
+ }
+ if (!dirty) return true; try { fs.mkdirSync(path.dirname(DATA), { recursive: true }); const tmp = DATA + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(DB), { mode: 0o600 }); fs.renameSync(tmp, DATA); dirty = false;return true; } catch (e) { console.error('Falha ao salvar; haverá nova tentativa:', e.message);return false; }
+}
 
 /* ---- mundos ---- */
 const worlds = new Map(); let nextId = 0;
@@ -92,7 +106,7 @@ function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x
 /* ---- entrada de jogadores ---- */
 const NAME = /^[\p{L}\p{N}_ -]{2,16}$/u, WCODE = /^[A-Za-z0-9_-]{1,24}$/;
 const err = (c, msg) => { send(c.ws, { t: 'err', msg }); };
-function join(c, m) { if(m.version&&m.version!==RPG.VERSION)return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
+function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamente indisponível. Tente novamente em instantes.');if(m.version&&m.version!==RPG.VERSION)return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
   if (!NAME.test(name)) return err(c, 'Nome inválido (2 a 16 letras, números, espaço, _ ou -).');
   if (!WCODE.test(code)) return err(c, 'Código de mundo inválido (letras, números, _ ou -).');
   if (pass.length < 4 || pass.length > 64) return err(c, 'A senha deve ter de 4 a 64 caracteres.');
@@ -115,7 +129,7 @@ function join(c, m) { if(m.version&&m.version!==RPG.VERSION)return err(c,'Versã
   const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
   send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, unlocked:w.unlocked,completed:w.completed, version:RPG.VERSION });
-  bc(w, { t: 'join', p: pub(p) }, p); }
+  bc(w, { t: 'join', p: pub(p) }, p);if(cloud)save(); }
 function leave(c) { const p = c.p; if (!p) return; c.p = null; persist(p);
   p.w.players.delete(p.id); bc(p.w, { t: 'leave', id: p.id }); if(!p.w.players.size){const w=p.w;setTimeout(()=>{if(!w.players.size&&worlds.get(w.code)===w)worlds.delete(w.code);},120000).unref();} save(); }
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
@@ -183,7 +197,7 @@ const srv=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});res.end('ok');setTimeout(stopServer,180);return;
  }
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end()}
- if(u==='/health'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok')}
+ if(u==='/health'){res.writeHead(cloudConflict?503:200,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end(cloudConflict?'save conflict':'ok')}
  if(u==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-cache'});return res.end(JSON.stringify({name:'Aetherion Online',version:RPG.VERSION}))}
  if(!Object.prototype.hasOwnProperty.call(ASSETS,u)){res.writeHead(404);return res.end()}
  const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead((asset.endsWith('.glb')||asset==='motion.json'||asset.startsWith('media/'))?404:500);return res.end('erro')}const tag='"'+RPG.VERSION+'-'+asset+'-'+bin.length+'"';
@@ -199,18 +213,19 @@ wss.on('connection', ws => {
  ws.alive=true;ws.on('pong',()=>ws.alive=true);
  const authTimeout=setTimeout(()=>{if(!c.p)ws.close(1008,'Tempo de entrada esgotado');},20000);
 
-  ws.on('message', buf => { const n = Date.now(); c.tok = Math.min(60, c.tok + (n - c.last) / 1000 * 40); c.last = n; if (--c.tok < 0) return;
+  ws.on('message', buf => { if(shuttingDown||cloudConflict)return;const n = Date.now(); c.tok = Math.min(60, c.tok + (n - c.last) / 1000 * 40); c.last = n; if (--c.tok < 0) return;
     let m; try { m = JSON.parse(buf); } catch (e) { return; } if (!m || typeof m.t !== 'string') return;
     if (!c.p) { if (m.t === 'join'&&n-c.lastJoin>1000){c.lastJoin=n;while(loginWindow.length&&loginWindow[0]<n-60000)loginWindow.shift();if(loginWindow.length>=100){err(c,'Servidor ocupado. Aguarde um minuto.');return;}loginWindow.push(n);join(c,m);} return; }
     if(m.t==='ping'){send(ws,{t:'pong',stamp:typeof m.stamp==='number'?m.stamp:0});return;} handle(c.p, m); });
   ws.on('close', () => {clearTimeout(authTimeout);leave(c);}); ws.on('error', () => {}); });
 setInterval(()=>{for(const ws of wss.clients){if(!ws.alive){ws.terminate();continue;}ws.alive=false;ws.ping();}},10000).unref();
 let tick = 0;
-setInterval(() => { tick++; for (const w of worlds.values()) { if (!w.players.size) continue; stepWorld(w, 1 / 30); if (tick % 2 === 0) snapshot(w); } }, 1000 / 30);
-setInterval(() => { for (const w of worlds.values()) for (const p of w.players.values()) { persist(p); } save(); }, 20000);
-function startServer(port=PORT,host='0.0.0.0'){
+setInterval(() => { if(shuttingDown||cloudConflict)return;tick++; for (const w of worlds.values()) { if (!w.players.size) continue; stepWorld(w, 1 / 30); if (tick % 2 === 0) snapshot(w); } }, 1000 / 30);
+setInterval(() => { if(shuttingDown)return;for (const w of worlds.values()) for (const p of w.players.values()) { persist(p); } save(); }, 20000);
+async function startServer(port=PORT,host='0.0.0.0'){
+ if(cloud){DB=await cloud.load();console.log('Save cloud carregado.');}
  return new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(port,host,()=>{srv.removeListener('error',reject);console.log('Aetherion Online em http://localhost:'+srv.address().port);resolve(srv.address().port)});});
 }
-let shuttingDown=false;function stopServer(){if(shuttingDown)return;shuttingDown=true;for(const w of worlds.values()){for(const p of w.players.values())persist(p);bc(w,{t:'shutdown'});}save();setTimeout(()=>process.exit(),250);}
+let shuttingDown=false;async function stopServer(){if(shuttingDown)return;shuttingDown=true;for(const w of worlds.values()){for(const p of w.players.values())persist(p);bc(w,{t:'shutdown'});}let ok=await save();if(cloud&&!ok&&!cloudConflict)ok=await save();setTimeout(()=>process.exit(ok?0:1),250);}
 if(require.main===module){startServer().catch(e=>{console.error(e.message);process.exit(1)});process.on('SIGINT',stopServer);process.on('SIGTERM',stopServer);}
 module.exports = { CIR, BOX, H, srv, startServer, stopServer };

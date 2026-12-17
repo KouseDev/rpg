@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.7.4 Beta (Expedição Leve), base 0.7.3.
+Versão proposta: 0.7.5 Beta Cloud, base 0.7.4.
+
+Persistência Supabase opcional e configuração Render, com RLS e snapshot revisado, retry e restauração após reinício. Protocolo 0.7.4 mantido. Schema remoto criado; operação fim a fim no Render ainda depende das credenciais e do deploy do usuário. Assets privados não entram no Git; o executável 0.7.4 continua recomendado para a apresentação completa.
 
 Modo Muito leve para hardware limitado, terrenos em tiles, inimigos sob demanda, agrupamento de cenário, culling, resolução e limite de FPS locais, animações cosméticas dispensáveis e assets detalhados carregados sob demanda. Nenhum conteúdo jogável removido; qualidade visual reduzida deliberadamente no preset Muito leve.
 
@@ -10,7 +12,7 @@ Quatro andares enriquecidos: 740 posições de cenário, 14 vilas/entrepostos/ac
 
 Cinco estilos e 17 armas adicionais (41 equipamentos no total), progressão por equipamento, mira de arqueiro, classe lendária de duas lâminas, modelo Viajante 3D, criaturas e casas melhoradas. Estilos são inferidos do equipamento autoritativo e não enviados como dano pelo cliente. Playtest nativo Windows ainda pendente; animações customizadas procedurais e retargetadas não são captura de movimento específica para cada arma.
 
-Expansão: 4 andares completos no sentido de áreas de caça, missões, refúgios e chefe; 161 spawns em 26 tipos, 39 missões na 0.7.0, 12 NPCs, 24 equipamentos inicialmente, nível máximo 50. Sobre a arquitetura funcional anterior, adiciona Solária (cidade e palácio sólidos) e Vesper, ampliação de Lúmina, novas rotas, coleta/entrega consumível, exploração por checkpoints, repetição com prêmio reduzido, mapa e diário com rastreamento. Conquistas por mundo e recompensas validadas pelo servidor; nenhum banco remoto foi criado. Requer teste de equilíbrio, colisões específicas e sessão Windows com amigos.
+Expansão: 4 andares completos no sentido de áreas de caça, missões, refúgios e chefe; 161 spawns em 26 tipos, 39 missões na 0.7.0, 12 NPCs, 24 equipamentos inicialmente, nível máximo 50. Sobre a arquitetura funcional anterior, adiciona Solária (cidade e palácio sólidos) e Vesper, ampliação de Lúmina, novas rotas, coleta/entrega consumível, exploração por checkpoints, repetição com prêmio reduzido, mapa e diário com rastreamento. Conquistas por mundo e recompensas validadas pelo servidor; naquela versão, nenhum banco remoto foi criado. Requer teste de equilíbrio, colisões específicas e sessão Windows com amigos.
 
 Hotfix de teste em grupo: morte imutável, recompensa uma vez por nascimento, retorno sem cura incremental, desvio de colisor e recuperação de monstros bloqueados. Regras compartilhadas, casos de regressão no solo e servidor. Saves mantidos sem correção retroativa de XP/ouro.
 

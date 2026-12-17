@@ -1,6 +1,18 @@
-# Aetherion Online — 0.7.4 Beta | Expedição Leve
+# Aetherion Online — 0.7.5 Beta Cloud | Expedição Leve
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
+
+## 0.7.5 Beta Cloud — Render + Supabase
+
+A versão do servidor é 0.7.5; o protocolo permanece 0.7.4 para permitir que o executável 0.7.4 já distribuído se conecte ao novo servidor e use os assets privados nele embutidos. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+
+1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
+2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
+3. Em Environment Variables: `SUPABASE_URL=https://SEU-PROJETO.supabase.co` e `SUPABASE_SECRET_KEY=sb_secret_...` (a chave secreta do painel Supabase; nunca Git, cliente, chat ou log). O Render fornece `PORT`. A ausência/configuração inválida de credenciais no Render interrompe o servidor em vez de começar um save vazio.
+4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos da 0.7.4, abram o EXE e colem a URL HTTPS no campo Servidor de um amigo; definam o mesmo código de mundo e senhas exclusivas. Após repouso do Render Free, abra primeiro a URL no navegador e aguarde o serviço acordar.
+5. Use uma única instância do servidor. Escritas de snapshot são serializadas, com revisão condicional para rejeitar sobrescritas de uma segunda instância e repetição segura quando a resposta é perdida. Se falhar, o servidor mantém alterações na memória e tenta novamente; uma interrupção abrupta durante falha de rede pode perder mudanças ainda não confirmadas. Não é um sistema de backup: exporte o save periodicamente de forma privada.
+
+Sem as duas variáveis e fora do Render, mantém o arquivo JSON local, com escrita atômica. Não use o mesmo banco em várias instâncias/testes. A migração de personagens do PC exige backup e importação deliberada, sem sobrescrever o banco ativo. O plano grátis pode suspender por inatividade, e capacidade/latência sob carga ainda precisam de playtest. O Supabase guarda o progresso; não simula o jogo nem renderiza 3D.
 
 ## Executável de testes (Windows x64)
 
