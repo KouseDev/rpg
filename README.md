@@ -1,15 +1,23 @@
-# Aetherion Online — 0.7.5 Beta Cloud | Expedição Leve
+# Aetherion Online — 0.7.6 Beta Combate
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
-## 0.7.5 Beta Cloud — Render + Supabase
+## 0.7.6 Beta Combate
 
-A versão do servidor é 0.7.5; o protocolo permanece 0.7.4 para permitir que o executável 0.7.4 já distribuído se conecte ao novo servidor e use os assets privados nele embutidos. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+- Arco: mantenha clique esquerdo ou J para tiro normal, R para tiro forte. Solte para disparar; quanto maior a carga, maior o dano e alcance. Q, guarda, menu ou troca de equipamento cancelam a carga.
+- Escudo (Espada e Escudo ou equipamento equivalente): segure botão direito ou L e mire na direção do inimigo. Bloqueio frontal consome stamina, mas não HP; golpes de trás e quebra de guarda causam dano.
+- O montante usa duas mãos no mesmo cabo; as espadas duplas mantêm um cabo por mão.
+- Para conquistar um andar, cause dano real ou bloqueie/apare um golpe do chefe e permaneça na área até a derrota (até 35 m, no mesmo andar). Quem não participou continua no andar atual. O próximo chefe exige a conquista anterior. O save legado mantém o acesso disponível nos personagens já existentes.
+- O servidor Render permanece na mesma branch e URL; atualize o EXE para 0.7.6.
+
+## Hospedagem Cloud — Render + Supabase
+
+A versão atual do servidor e do protocolo é 0.7.6. Todos devem atualizar o executável; os assets privados continuam embutidos no EXE. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
 3. Em Environment Variables: `SUPABASE_URL=https://SEU-PROJETO.supabase.co` e `SUPABASE_SECRET_KEY=sb_secret_...` (a chave secreta do painel Supabase; nunca Git, cliente, chat ou log). O Render fornece `PORT`. A ausência/configuração inválida de credenciais no Render interrompe o servidor em vez de começar um save vazio.
-4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos completos, abram o EXE 0.7.5 Cloud, que preenche o endereço do Render automaticamente. O EXE 0.7.4 também funciona: colem a URL HTTPS no campo Servidor de um amigo. Usem Copiar convite para enviar o endereço e o código exato de mundo juntos, e senhas exclusivas. Para hospedar no computador, apague o endereço ou use `--local`. O modo solo mantém seu save separado. Após repouso do Render Free, aguarde as tentativas de reconexão durante o despertar. Se a página estiver parada mesmo após carregar, confira WebGL e aceleração gráfica.
+4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos completos, abram o EXE 0.7.6, que preenche o endereço do Render automaticamente. O EXE 0.7.4 também funciona: colem a URL HTTPS no campo Servidor de um amigo. Usem Copiar convite para enviar o endereço e o código exato de mundo juntos, e senhas exclusivas. Para hospedar no computador, apague o endereço ou use `--local`. O modo solo mantém seu save separado. Após repouso do Render Free, aguarde as tentativas de reconexão durante o despertar. Se a página estiver parada mesmo após carregar, confira WebGL e aceleração gráfica.
 5. Use uma única instância do servidor. Escritas de snapshot são serializadas, com revisão condicional para rejeitar sobrescritas de uma segunda instância e repetição segura quando a resposta é perdida. Se falhar, o servidor mantém alterações na memória e tenta novamente; uma interrupção abrupta durante falha de rede pode perder mudanças ainda não confirmadas. Não é um sistema de backup: exporte o save periodicamente de forma privada.
 
 Sem as duas variáveis e fora do Render, mantém o arquivo JSON local, com escrita atômica. Não use o mesmo banco em várias instâncias/testes. A migração de personagens do PC exige backup e importação deliberada, sem sobrescrever o banco ativo. O plano grátis pode suspender por inatividade, e capacidade/latência sob carga ainda precisam de playtest. O Supabase guarda o progresso; não simula o jogo nem renderiza 3D.
@@ -19,7 +27,7 @@ Sem as duas variáveis e fora do Render, mantém o arquivo JSON local, com escri
 A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.4-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
 - O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.4-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.4 Beta.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.6 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -162,7 +170,7 @@ A cidadela no centro do mapa é segura e recupera vida. O HUD sugere a região a
 
 - As placas do Salão, Estalagem, Forja e banca agora são painéis físicos fixos, abaixo dos telhados; telhas com UVs por face, fachadas com empenas e vigas, sombras de alta resolução no modo Alta.
 - O Arauto de Âmbar (Nv. 18, 1050 HP) espera nas Terras de Âmbar em (204, 170). Ele entra em fúria com metade da vida, preparando ataques mais rápidos; o HUD e um aviso visual sinalizam o perigo. Recomenda-se combater em grupo, com equipamento adequado.
-- A derrota do Arauto desbloqueia o segundo andar para o código de mundo inteiro e é gravada no servidor. Volte ao portal em frente ao Salão da Vigília (0, -20) e pressione E. O portal é validado por proximidade no servidor, não aceita teleporte por movimento ou mensagens de progresso do cliente. Novos amigos no mesmo mundo também podem viajar.
+- A derrota do Arauto desbloqueia o segundo andar somente para participantes da luta que estiverem próximos. O servidor grava a conquista por personagem. Volte ao portal em frente ao Salão da Vigília (0, -20) e pressione E. O portal é validado por proximidade no servidor, não aceita teleporte por movimento ou mensagens de progresso do cliente. Novos amigos precisam participar da própria conquista. Personagens antigos preservam os acessos já liberados antes da 0.7.6.
 - Jardins de Lúmina: novo disco jogável de raio 88, refúgio seguro, vegetação cristalina, minimapa, três famílias de inimigos (níveis 18, 20 e 22; 16 spawns) e dois equipamentos avançados. O portal de retorno fica no refúgio. As coordenadas internas estão separadas do primeiro andar, não são uma reprodução de um mundo existente.
 - A lâmina de Lúmina (Nv.18) reutiliza a malha de longsword calibrada com acabamento azulado; a Couraça de Ametista (Nv.20) é uma variação visual da armadura. Ambos podem ser comprados de Kael ou obtidos no segundo andar, respeitando requisitos de nível.
 - Mundo original com os 44 spawns, toda a cidade, seis missões, controles, inventário e saves preservados. Em solo, o progresso do portal é armazenado separadamente. Ao morrer em qualquer andar você retorna a Aetheria sem perder itens.
@@ -269,7 +277,7 @@ Não há migração reversa garantida depois de jogar na 0.5.5: mantenha backup 
 npm test
 ```
 
-Testes de regras, autenticação/migração, combate via WebSocket, recompensas, equipar, isolamento de mundos, reinício, restauração, missões, comércio, distância de NPC, derrota do Arauto, desbloqueio por mundo e viagem entre andares. Com servidor rodando, `node tests/seguranca.js 3000` exercita as validações da versão anterior (usar um DATA_FILE de testes).
+Testes de regras, autenticação/migração, combate via WebSocket, recompensas, equipar, isolamento de mundos, reinício, restauração, missões, comércio, distância de NPC, derrota do Arauto, desbloqueio por participação e viagem entre andares. Com servidor rodando, `node tests/seguranca.js 3000` exercita as validações da versão anterior (usar um DATA_FILE de testes).
 
 ## Limitações
 

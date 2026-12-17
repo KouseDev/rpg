@@ -34,7 +34,7 @@ test('ataque investida contra objeto recupera sem curar; perseguição tenta des
 function serverHooks(){
  const file=path.join(__dirname,'../server.js'),req=createRequire(file),mod={exports:{}};
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aeth-enemy-'));const c={require:req,module:mod,__dirname:path.dirname(file),process:{env:{DATA_FILE:path.join(dir,'test.json')}},performance,console,Buffer,setInterval:()=>({unref(){}}),setTimeout:()=>({unref(){}})};
- vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.hooks={hitE,ai,award};',c,{filename:file});
+ vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nmodule.exports.hooks={hitE,ai,award,hurt,stepWorld,handle};',c,{filename:file});
  return {...mod.exports.hooks,close:()=>fs.rmSync(dir,{recursive:true,force:true})};
 }
 test('servidor real: dois jogadores, golpe letal encostado em obstáculo e spam durante cadáver',()=>{
@@ -55,4 +55,17 @@ test('solo real: mesmo golpe e IA por 150 passos, sem duplicar XP/ouro',()=>{
  ctx.hitEnemies(HV);assert.equal(e.state,'dead');
  for(let i=0;i<150;i++){ctx.enemiesUpdate(1/30);C.hit.clear();ctx.hitEnemies(HV);}
  assert.equal(count,1);assert.equal(progress.kills,1);assert.equal(progress.gold,def.gold);assert.equal(e.hp,0);assert.equal(e.state,'dead');
+});
+
+test('servidor lento: golpe atrasado ainda dá dano uma única vez; escudo frontal protege e quebra sem stamina',()=>{
+ const {stepWorld,hurt,handle,close}=serverHooks();try{
+  const e=monster(),msgs=[],p={id:1,x:e.px,z:e.z,dead:false,hp:100,stm:100,stT:0,inv:0,guard:false,yaw:-Math.PI/2,rpg:RPG.profile({level:10,inventory:{heavyIron:1,guardSword:1},equipment:{weapon:'heavyIron'}}),ws:{readyState:1,send:s=>msgs.push(JSON.parse(s))}},w={code:'combat',players:new Map([[1,p]]),ens:[e]};p.w=w;
+  p.atk={d:RPG.attack(p.rpg,'l0'),t0:performance.now()/1000-2,hit:new Set(),yaw:p.yaw};
+  stepWorld(w,1/30);assert.ok(e.hp<def.hp);assert.equal(p.atk,null);const n=msgs.filter(m=>m.t==='hit').length;stepWorld(w,1/30);assert.equal(msgs.filter(m=>m.t==='hit').length,n);
+  assert.equal(RPG.equip(p.rpg,'guardSword'),true);p.hp=100;p.guard=true;p.gAt=performance.now()/1000-1;p.inv=0;p.stm=100;
+  assert.equal(hurt(w,p,30,p.x-1,p.z),'block');assert.equal(p.hp,100);assert.ok(p.stm<100);
+  p.stm=0;assert.equal(hurt(w,p,30,p.x-1,p.z),'gbreak');assert.equal(p.guard,false);assert.ok(p.hp<100);
+  p.inv=0;p.stm=100;handle(p,{t:'guard',on:true,yaw:p.yaw});p.gAt=performance.now()/1000-1;
+  assert.equal(hurt(w,p,20,p.x+1,p.z),'hit');assert.equal(p.guard,false);
+ }finally{close()}
 });

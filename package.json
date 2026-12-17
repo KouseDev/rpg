@@ -1,6 +1,6 @@
 {
   "name": "aetherion-online",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "Aetherion Online — RPG de ação cooperativo",
   "main": "server.js",
   "scripts": {

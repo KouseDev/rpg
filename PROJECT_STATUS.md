@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.7.5 Beta Cloud, base 0.7.4.
+Versão proposta: 0.7.6 Beta Combate, base 0.7.5.
+
+Arco por carga e soltura, escudo frontal, poses de arma por IK, entrega do golpe independente do quadro, movimento curto e recuperação de colisão. Conquista individual por contribuição real ao chefe, migração dos acessos de personagens antigos. Testes automatizados; validação visual Windows e playtest cloud em grupo pendentes.
 
 Persistência Supabase opcional e configuração Render, com RLS e snapshot revisado, retry e restauração após reinício. Protocolo 0.7.4 mantido. Schema remoto criado; deploy Render confirmado pelo log do proprietário; dois personagens gravados em mundos distintos. Cliente Cloud com endereço predefinido, convite exato e retry; teste de entrada via navegador remoto limitado pela ausência de WebGL. Assets privados não entram no Git; o executável 0.7.4 continua recomendado para a apresentação completa.
 

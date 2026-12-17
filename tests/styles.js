@@ -39,3 +39,16 @@ test('original class weapons are centered at the grip and dual blades are separa
   for(const m of [a,b].filter(Boolean)){const box=new T.Box3().setFromObject(m);assert.ok(box.min.y<.08&&box.max.y>.1);assert.ok(box.getSize(new T.Vector3()).length()<3);}
  }
 });
+test('bow holds server-measured charge, shields stop frontal damage and expose the rear',()=>{
+ const p=profile('hunterBow'),weak=R.bowShot(p,'l0',.05),full=R.bowShot(p,'l0',1);
+ assert.ok(weak.rg<full.rg&&weak.d<full.d&&weak.power<full.power);assert.equal(full.rg,12);assert.equal(full.w,0);assert.equal(R.bowShot(p,'l2',1),null);assert.equal(R.bowShot(profile('guardSword'),'l0',1),null);
+ const shield=profile('guardSword');assert.equal(R.blockDamage(shield,50),0);assert.equal(R.blockDamage(profile('training'),50),5);
+ assert.equal(R.guardFacing(shield,0,0,0,0,1),true);assert.equal(R.guardFacing(shield,0,0,0,0,-1),false);assert.equal(R.guardFacing(shield,0,0,0,1,0),true);
+});
+test('two-bone grip solver tracks a reachable weapon handle without stretching arms',()=>{
+ const root=new T.Group(),sh=new T.Bone(),el=new T.Bone(),wrist=new T.Group(),socket=new T.Group();root.add(sh);sh.add(el);el.position.y=-.29;el.add(wrist);wrist.position.y=-.255;wrist.add(socket);socket.position.set(.014,-.029,.005);root.updateMatrixWorld(true);
+ const target=new T.Vector3(.10,-.22,.32);
+ assert.equal(WEAP.gripIK(sh,el,socket,target,new T.Vector3(1,-1,0)),true);
+ assert.ok(socket.getWorldPosition(new T.Vector3()).distanceTo(target)<.05);
+ assert.equal(el.position.y,-.29);assert.equal(wrist.position.y,-.255);
+});

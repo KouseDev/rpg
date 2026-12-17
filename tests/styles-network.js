@@ -13,7 +13,7 @@ test('rede real: arco equipado, primeiro disparo de longo alcance, combo forjado
   const snap=await wait(()=>b.messages.findLast(m=>m.t==='s'&&m.p.some(p=>p[0]===a.welcome.id)));assert.equal(snap.p.find(p=>p[0]===a.welcome.id)[9],'hunterBow');
   a.send({t:'atk',k:'l2',yaw:Math.PI,style:'dual',damage:99999});await sleep(180);assert.equal(a.messages.filter(m=>m.t==='hit'&&m.by===a.welcome.id).length,0);
   const state=a.messages.findLast(m=>m.t==='s'),me=state.p.find(p=>p[0]===a.welcome.id),e=state.e[0],dist=Math.hypot(e[0]-me[1],e[1]-me[3]);assert.ok(dist>4&&dist<13,dist);
-  a.send({t:'atk',k:'l0',yaw:Math.atan2(e[0]-me[1],e[1]-me[3]),damage:99999,range:99999});
+  a.send({t:'draw',k:'l0',yaw:Math.atan2(e[0]-me[1],e[1]-me[3])});await sleep(400);assert.equal(a.messages.filter(m=>m.t==='arrow').length,0);const latest=a.messages.findLast(m=>m.t==='s'),target=latest.e[0];a.send({t:'release',yaw:Math.atan2(target[0]-me[1],target[1]-me[3]),damage:99999,range:99999,charge:99999});
   const arrow=await wait(()=>b.messages.find(m=>m.t==='arrow'&&m.id===a.welcome.id));assert.equal(arrow.range,12);
   const hit=await wait(()=>a.messages.find(m=>m.t==='hit'&&m.by===a.welcome.id));assert.ok(hit.dmg>0&&hit.dmg<60);await sleep(180);assert.equal(a.messages.filter(m=>m.t==='hit'&&m.by===a.welcome.id).length,1);
   a.send({t:'equip',id:'twinDawn'});await sleep(150);assert.ok(!a.messages.some(m=>m.t==='profile'&&m.profile.equipment.weapon==='twinDawn'));

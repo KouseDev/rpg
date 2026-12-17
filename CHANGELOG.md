@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6 Beta Combate
+- Arco: segure J/clique ou R e solte; carga, dano, alcance e alvo decididos pelo servidor, flecha sincronizada e indicador discreto.
+- Montante: ambas as mãos ajustadas ao cabo por IK de dois ossos; escudo apontado para frente na guarda, dano frontal bloqueado enquanto houver stamina, flancos vulneráveis.
+- Golpes não desaparecem ao perder o quadro ativo; movimento de rede aceita deslizamento curto válido e recupera posições presas.
+- Chefes liberam o próximo andar apenas a quem participou perto do combate; acesso anterior de personagens antigos preservado uma vez. Saves individuais persistem no banco existente. Protocolo 0.7.6 exige atualização dos clientes.
+
 ## 0.7.5 Beta Cloud — Servidor compartilhado
 - Persistência opcional no Supabase via API privada do servidor, com recuperação no boot, revisão condicional, gravações serializadas, retry e flush no desligamento.
 - Configuração Render Free e schema com RLS; modo local continua disponível.

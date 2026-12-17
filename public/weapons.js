@@ -93,6 +93,9 @@
    const ps=[new T.Vector3(0,-.67,-.10),new T.Vector3(0,-.49,.075),new T.Vector3(0,-.23,.105),new T.Vector3(0,0,0),new T.Vector3(0,.23,.105),new T.Vector3(0,.49,.075),new T.Vector3(0,.67,-.10)];
    const curve=new T.CatmullRomCurve3(ps);mesh(new T.TubeGeometry(curve,32,.028,9,false),tier?inset:grip);mesh(new T.CylinderGeometry(.035,.035,.19,12),dark);
    const string=new T.Line(new T.BufferGeometry().setFromPoints([ps[0],new T.Vector3(0,0,-.10),ps[6]]),new T.LineBasicMaterial({color:0xf6ead8}));string.name='bowString';g.add(string);
+   const arrow=new T.Group();arrow.name='nockedArrow';arrow.visible=false;
+   const shaft=new T.Mesh(new T.CylinderGeometry(.011,.011,.61,6),grip),tip=new T.Mesh(new T.ConeGeometry(.030,.11,8),metal);
+   shaft.rotation.x=Math.PI/2;shaft.position.z=.305;tip.rotation.x=Math.PI/2;tip.position.z=.66;arrow.add(shaft,tip);g.add(arrow);
    for(const sign of [-1,1]){const ring=mesh(new T.SphereGeometry(.038,10,8),inset,0,.49*sign,.075);ring.scale.set(.7,1.4,.8)}
   }else if(style==='shield'&&offhand){
    const sh=new T.Shape();sh.moveTo(-.25,.24);sh.quadraticCurveTo(0,.38,.25,.24);sh.lineTo(.19,-.06);sh.quadraticCurveTo(.12,-.25,0,-.36);sh.quadraticCurveTo(-.12,-.25,-.19,-.06);sh.closePath();
@@ -102,5 +105,26 @@
   }else return null;
   g.name='classWeapon';return g;
  }
- return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon};
+ // Two-bone solver using real wrist and elbow offsets in world space.
+ // Two small refinements account for the offset between wrist and fist.
+ function gripIK(sh,el,socket,target,pole){
+  const wrist=socket.parent,down=new T.Vector3(0,-1,0);
+  for(let pass=0;pass<2;pass++){
+   sh.updateWorldMatrix(true,true);
+   const shoulder=sh.getWorldPosition(new T.Vector3()),mid=el.getWorldPosition(new T.Vector3()),hand=wrist.getWorldPosition(new T.Vector3());
+   const a=shoulder.distanceTo(mid),b=mid.distanceTo(hand);if(a<.01||b<.01)return false;
+   const offset=socket.getWorldPosition(new T.Vector3()).sub(hand),v=target.clone().sub(offset).sub(shoulder);
+   const raw=v.length();if(raw<.0001)v.set(0,-1,0);else v.divideScalar(raw);
+   const length=Math.min(a+b-.003,Math.max(Math.abs(a-b)+.003,raw));
+   const along=(a*a-b*b+length*length)/(2*length),bend=Math.sqrt(Math.max(0,a*a-along*along));
+   const guide=pole.clone().addScaledVector(v,-pole.dot(v));if(guide.lengthSq()<.0001){guide.set(1,0,0).addScaledVector(v,-v.x);if(guide.lengthSq()<.0001)guide.set(0,0,1)}guide.normalize();
+   const elbow=shoulder.clone().addScaledVector(v,along).addScaledVector(guide,bend),end=shoulder.clone().addScaledVector(v,length);
+   sh.quaternion.setFromUnitVectors(down,elbow.clone().sub(shoulder).normalize().applyQuaternion(sh.parent.getWorldQuaternion(new T.Quaternion()).invert()));
+   sh.updateWorldMatrix(true,true);
+   el.quaternion.setFromUnitVectors(down,end.sub(elbow).normalize().applyQuaternion(el.parent.getWorldQuaternion(new T.Quaternion()).invert()));
+   el.updateWorldMatrix(true,true);
+  }
+  return true;
+ }
+ return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon,gripIK};
 });

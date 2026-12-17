@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.7.4', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.7.6', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -85,12 +85,26 @@
   if(style==='great')Object.assign(d,{w:d.w*1.55,a:d.a*1.1,r:d.r*1.35,d:d.d*1.46,rg:heavy?3.3:2.75,c:heavy?31:15,p:d.p*1.7,arc:.14,power:Math.round(d.power*1.1)});
   return d;
  }
+ // The server measures hold time; the client uses the very same charge curve.
+ function bowShot(p,key,held){
+  if(styleOf(p)!=='archer'||!['l0','hv'].includes(key))return null;
+  const d=attack(p,key),charge=Math.max(.12,Math.min(1,(Number.isFinite(held)?held:0)/d.w));
+  return {...d,charge,w:0,d:Math.round(d.d*(.38+.62*charge)),power:Math.round(d.power*(.45+.55*charge)),rg:d.rg*(.55+.45*charge),p:d.p*charge};
+ }
+ function guardFacing(p,x,z,yaw,ex,ez){
+  const dx=ex-x,dz=ez-z,len=Math.hypot(dx,dz);
+  return len<.18||(dx*Math.sin(yaw)+dz*Math.cos(yaw))/len>(ITEMS[p.equipment.weapon]?.shield?-.12:.34);
+ }
+ function blockDamage(p,dmg){return ITEMS[p.equipment.weapon]?.shield?0:Math.round(dmg*.1);}
  function attackTargets(enemies,x,z,yaw,d,hit){
   if(WORLD.safe(x,z)||!WORLD.floor(x,z))return [];
   const fx=Math.sin(yaw),fz=Math.cos(yaw),eligible=[];
   for(let i=0;i<enemies.length;i++){const e=enemies[i];if(hit?.has(i)||!enemyCanBeHit(e)||WORLD.floor(e.x,e.z)!==WORLD.floor(x,z))continue;
    const dx=e.x-x,dz=e.z-z,dist=Math.hypot(dx,dz)||.01,aim=(dx*fx+dz*fz)/dist;
-   if(dist>d.rg+e.r+.12||aim<(d.arc??.3)||!WORLD.clearSegment(x,z,e.x,e.z,.12))continue;
+   const forward=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
+   // An arrow hits the body, not just its center; forbid firing backwards.
+   const aimed=d.style==='archer'?forward>=0&&side<=e.r+.19+forward*.07:aim>=(d.arc??.3)||dist<=e.r+.24;
+   if(dist>d.rg+e.r+.12||!aimed||!WORLD.clearSegment(x,z,e.x,e.z,.12))continue;
    eligible.push({e,i,dx,dz,dist,aim});
   }
   eligible.sort((a,b)=>a.dist-b.dist||b.aim-a.aim||a.i-b.i);
@@ -177,7 +191,7 @@
  function portalInfo(x,z){return WORLD.PORTALS.find(p=>Math.hypot(x-p.point[0],z-p.point[1])<=3.4)||null}
  function portalAt(x,z){return portalInfo(x,z)?.from||0;}
  function travel(x,z,unlocked){const p=portalInfo(x,z);if(!p)return {ok:false,message:'Aproxime-se de um portal.'};
- if(p.to>unlockValue(unlocked))return {ok:false,message:MONSTERS[Object.keys(BOSS_UNLOCK).find(k=>BOSS_UNLOCK[k]===p.to)].name+' precisa ser derrotado neste mundo.'};
+ if(p.to>unlockValue(unlocked))return {ok:false,message:MONSTERS[Object.keys(BOSS_UNLOCK).find(k=>BOSS_UNLOCK[k]===p.to)].name+' precisa ser derrotado com sua participação.'};
  const position=p.to>p.from?WORLD.FLOORS[p.to].landing.slice():p.to===1?[WORLD.PORTAL[0],WORLD.PORTAL[1]+3]:WORLD.FLOORS[p.to].landing.slice();
  return {ok:true,from:p.from,to:p.to,position};}
  function restorePosition(x,z,unlocked){if(WORLD.floor(x,z)>unlockValue(unlocked))return [0,0];return WORLD.recover(x,z);}
@@ -441,5 +455,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,STYLES,styleOf,attack,attackTargets,attackDamage,guardFactor,dodgeCost,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,region};
+ return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,region};
 });

@@ -4,7 +4,7 @@ const {spawn}=require('node:child_process'),WS=require('ws'),R=require('../publi
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=5000){const end=Date.now()+ms;while(Date.now()<end){const v=fn();if(v)return v;await sleep(25)}throw Error('Tempo esgotado')}
 async function port(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p}
-test('conquista: derrota real do Arauto libera só o mundo correto, portais e progresso sobrevivem ao reinício',{timeout:75000},async()=>{
+test('conquista: derrota real do Arauto libera somente o combatente; espectadores e outros mundos continuam bloqueados',{timeout:75000},async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aeth-floors-')),file=path.join(dir,'chars.json'),p=await port(),salt=crypto.randomBytes(16),hash=crypto.scryptSync('teste123',salt,32).toString('hex'),record=(x,z,rpg)=>({salt:salt.toString('hex'),hash,x,z,rpg});
  const champion=R.profile({level:30,inventory:{training:1,cloth:1,eclipse:1,stone:1,potion:80},equipment:{weapon:'eclipse',armor:'stone'}});
  fs.writeFileSync(file,JSON.stringify({'conquista/hero':record(W.BOSS[0],W.BOSS[1]-4,champion),'conquista/amigo':record(...W.PORTAL,R.profile()),'outro/amigo':record(...W.PORTAL,R.profile())}));
@@ -18,7 +18,7 @@ test('conquista: derrota real do Arauto libera só o mundo correto, portais e pr
   friend.send({t:'mv',x:W.F2.x,z:W.F2.landing[1],y:0,sp:5,yaw:0,a:'run'});await until(()=>friend.last('tp'));assert.equal(friend.last('travel'),undefined);
   // Attack using the real server combat rules. No direct damage or admin unlock.
   let lastAtk=-1e10,lastPotion=-1e10;const deadline=Date.now()+47000;
-  while(Date.now()<deadline&&!friend.last('conquest')){
+  while(Date.now()<deadline&&!hero.last('conquest')){
    const s=hero.last('s'),m=s?.p.find(r=>r[0]===hero.w.id),e=s?.e.find(r=>r[6]==='warden');if(!m||!e){await sleep(100);continue}
    assert.ok(m[7]>0,'o combatente não deveria morrer neste teste de nível 30');
    const dx=e[0]-m[1],dz=e[1]-m[3],d=Math.hypot(dx,dz)||.01,yaw=Math.atan2(dx,dz),step=d>2.65?Math.min(.65,d-2.45):0;
@@ -27,15 +27,13 @@ test('conquista: derrota real do Arauto libera só o mundo correto, portais e pr
    if(m[7]<320&&Date.now()-lastPotion>8200){hero.send({t:'potion'});lastPotion=Date.now()}
    await sleep(100);
   }
-  assert.equal(friend.last('conquest')?.unlocked,2,'derrota real do Arauto');assert.equal(other.last('conquest'),undefined);assert.equal(other.last('s').unlocked,1);
+  assert.equal(hero.last('conquest')?.unlocked,2,'derrota real do Arauto');assert.equal(friend.last('conquest'),undefined);assert.equal(friend.last('s').unlocked,1);assert.equal(other.last('conquest'),undefined);assert.equal(other.last('s').unlocked,1);
   const reward=await until(()=>hero.last('profile')?.reward?.monster===R.MONSTERS.warden.name&&hero.last('profile'));assert.ok(reward.profile.gold>=R.MONSTERS.warden.gold);
-  friend.send({t:'portal'});const travel=await until(()=>friend.last('travel'));assert.equal(travel.floor,2);assert.equal(travel.x,W.F2.landing[0]);assert.equal(travel.z,W.F2.landing[1]);
-  const seen=await until(()=>hero.last('s')?.p.find(x=>x[0]===friend.w.id&&x[1]===W.F2.x));assert.ok(seen);
+  friend.send({t:'portal'});await sleep(150);assert.equal(friend.last('travel'),undefined);
   other.send({t:'portal'});await until(()=>other.last('notice'));assert.equal(other.last('travel'),undefined);
-  await stop();await start();const restored=await join('Amigo');assert.equal(restored.w.unlocked,2);assert.equal(restored.w.x,W.F2.x);assert.equal(restored.w.z,W.F2.landing[1]);const isolated=await join('Amigo','outro');assert.equal(isolated.w.unlocked,1);
-  // A short actual walk to the return portal. Reject direct movement to Aetheria.
-  restored.send({t:'mv',x:0,z:-20,y:0,sp:3,yaw:0,a:'walk'});await until(()=>restored.last('tp'));
-  for(let z=W.F2.landing[1]+.5;z<=W.F2.portal[1];z+=.5){restored.send({t:'mv',x:W.F2.x,z,y:W.H(W.F2.x,z),sp:3,yaw:0,a:'walk'});await until(()=>restored.last('s')?.p.find(r=>r[0]===restored.w.id&&Math.abs(r[3]-z)<.01));}
-  restored.send({t:'portal'});assert.equal((await until(()=>restored.last('travel'))).floor,1);
+  await stop();await start();const restored=await join('Hero');assert.equal(restored.w.unlocked,2);
+  const spectator=await join('Amigo');assert.equal(spectator.w.unlocked,1);const isolated=await join('Amigo','outro');assert.equal(isolated.w.unlocked,1);
+  const newcomer=await join('Novato');assert.equal(newcomer.w.unlocked,1);
+  spectator.send({t:'portal'});await until(()=>spectator.last('notice'));assert.equal(spectator.last('travel'),undefined);
  }finally{await stop();fs.rmSync(dir,{recursive:true,force:true});}
 });

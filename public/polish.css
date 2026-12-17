@@ -133,3 +133,6 @@ body[data-screen=menu] #menu,body[data-screen=inventory] #rpgpanel,body[data-scr
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 #fpsReadout{display:block;color:#a7dbc5;font-size:10px;font-variant-numeric:tabular-nums;margin:3px 0}
 #qualityHelp{color:#b9d1c6;font-size:11px}
+/* Compact bow charge meter, separate from the HUD and crosshair. */
+#bowCharge{position:fixed;z-index:3;pointer-events:none;left:50%;top:calc(50% + 30px);transform:translateX(-50%);width:124px;text-align:center;color:#f6e5bf;font-size:11px;text-shadow:0 1px 3px #000}
+#bowCharge[hidden]{display:none}#bowCharge i{display:block;height:5px;border-radius:4px;background:#132635cc;margin-top:5px;overflow:hidden;border:1px solid #b59d71aa}#bowCharge b{display:block;height:100%;width:0;background:#e5c17d}
