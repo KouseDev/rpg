@@ -2,83 +2,33 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.7.2 Beta</title>
+<title>Aetherion Online — 0.7.3 Beta</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#dbe8f6;--panel:rgba(255,255,255,.84);--fg:#16202f;--accent:#2b6fd1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--panel:rgba(12,18,32,.8);--fg:#eaf0ff;--accent:#7fb8ff}}
-:root[data-theme="dark"]{--bg:#0b1220;--panel:rgba(12,18,32,.8);--fg:#eaf0ff;--accent:#7fb8ff}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-.pan{position:fixed;background:var(--panel);border-radius:10px;padding:8px 12px;backdrop-filter:blur(6px);font-size:12.5px}
-#hud{top:calc(12px + env(safe-area-inset-top,0px));left:12px}
-#help{bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,14,28,.55)}
-.card{background:var(--panel);border-radius:16px;padding:22px 26px;max-width:440px;width:calc(100% - 32px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
-.card h1{margin:0 0 4px;font-size:24px}.card p{margin:4px 0 12px}
-label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
-button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-small{display:block;margin-top:10px;opacity:.75}
-.bar{height:10px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;margin:3px 0}.bar i{display:block;height:100%;width:100%}
-#hpi{background:#e0464f}#sti{background:#58c46a}#ehi{background:#d98a3a}
-#bars{bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:300px}
-#ebar{top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:260px;display:none;text-align:center}
-#chat{left:12px;bottom:calc(58px + env(safe-area-inset-bottom,0px));width:330px;display:none}#clog div{margin:1px 0;word-break:break-word}#cin{width:100%;box-sizing:border-box;margin-top:4px;padding:5px 8px;border-radius:6px;border:0;background:rgba(0,0,0,.3);color:inherit}
-#dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(60,0,0,.45)}
-.dn{position:fixed;pointer-events:none;font-weight:700;font-size:18px;text-shadow:0 1px 3px #000;transform:translate(-50%,-50%);animation:rise .9s ease-out forwards}
-@keyframes rise{to{transform:translate(-50%,-170%);opacity:0}}
-.k0{color:#fff}.k1{color:#7fd0ff}.k2{color:#ff6b6b}.kc{color:#ffd24a;font-size:24px}
-
-#hud{min-width:226px}#region{color:var(--accent);font-weight:600}#hud .metertext,#bars .metertext{display:flex;justify-content:space-between;gap:12px;font-size:11px}#xpi{background:#6798e7}
-#rpgtoggle{width:auto;padding:5px 9px;margin:7px 0 0;font-size:12px}#mode{font-size:11px;opacity:.8}
-#rpgpanel{position:fixed;inset:0;background:rgba(8,14,28,.58);display:none;justify-content:center;align-items:center;z-index:5;padding:14px;box-sizing:border-box}
-#rpgpanel .card{max-width:720px;max-height:90vh;overflow:auto;background:var(--bg);color:var(--fg);padding:20px;box-sizing:border-box}
-#rpgpanel h2{font-size:20px;margin:0}#rpgpanel h3{font-size:14px;margin:15px 0 6px}
-#rpgpanel header{display:flex;align-items:center;justify-content:space-between;gap:12px}#rpgpanel button{width:auto;margin:0;padding:7px 12px;font-size:12px}
-#rpgpanel button:disabled{opacity:.45;cursor:default}#profileStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#profileStats div{padding:9px;border-radius:8px;background:var(--panel)}#profileStats strong{display:block;font-size:17px}#equipSlots{padding:9px;border-radius:8px;background:var(--panel)}
-#items{display:grid;gap:6px}.item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel);border-radius:8px}.item .detail{flex:1;min-width:0}.item small{margin:0}.item strong{display:block}.item[data-rarity="incomum"] strong{color:#318952}.item[data-rarity="raro"] strong{color:#438de9}.item[data-rarity="épico"] strong{color:#ac68d9}
-#notice{position:fixed;right:12px;top:12px;width:min(250px,36vw);display:grid;gap:6px;pointer-events:none;z-index:3}.notice{background:rgba(20,31,50,.89);color:#fff;border-left:3px solid #d7ab55;padding:9px 12px;border-radius:7px;box-shadow:0 2px 9px #0003;font-size:12px}.notice b{display:block;color:#f5d88f}
-#soloPlay{background:transparent;color:var(--fg);border:1px solid #7892aa;font-size:13px;margin-top:8px}#dead{z-index:6}
-@media(max-width:650px){#hud{min-width:160px}#help{max-width:calc(100% - 24px);box-sizing:border-box;font-size:10px}#chat{width:190px}#bars{width:180px}#ebar{width:180px;top:180px}#profileStats{grid-template-columns:repeat(2,1fr)}}
-
-/* 0.5 — superfícies de fantasia, contraste e leitura em combate */
-:root{--bg:#101a24;--panel:rgba(13,24,35,.91);--fg:#edf2f5;--accent:#d6b575;--muted:#a9b8c5}
-.pan{border:1px solid #9c82554f;border-radius:9px;box-shadow:0 5px 18px #0207113b;background:var(--panel);color:var(--fg)}
-#menu{background:linear-gradient(110deg,rgba(4,13,22,.7),rgba(7,15,23,.25))}#menu .card{width:min(480px,calc(100% - 30px));max-height:92vh;overflow:auto;background:#101b28f5;color:var(--fg);border:1px solid #a68a5c77;padding:25px 30px;box-sizing:border-box}
-#menu h1{font-family:Georgia,serif;font-size:33px;letter-spacing:1px;color:#ecd5a1}#menu .subtitle{color:#c6d5dd;font-size:14px}
-#menu label{font-size:12px;color:#c4d0d8;gap:9px}input:not([type=range]):not([type=checkbox]),select{background:#182735;border:1px solid #657a8c65;color:#edf4f5;border-radius:6px;padding:8px;box-sizing:border-box}
-button{background:#d0af71;color:#152130;font-weight:700;transition:filter .15s}button:hover{filter:brightness(1.12)}button:focus-visible{outline:2px solid #ffdca0;outline-offset:2px}
-#menu details{border-top:1px solid #8b9eac32;margin-top:13px;padding-top:10px}#menu summary{color:#cedae2;cursor:pointer;font-size:12px}
-#hud{min-width:238px;max-width:265px}#hud b:first-child{color:#e9ce9b}#mode{color:#a9c7d2}#route{color:#d4e0e5}#questTrack{margin-top:7px;padding:7px 0 1px;border-top:1px solid #82909d35;font-size:11px;color:#dadad0}
-#help{color:#d1dbe1;font-size:11px;max-width:min(360px,calc((100vw - 340px)/2 - 24px));box-sizing:border-box}#chat{bottom:99px}#bars{width:300px;border-color:#ddc08a5f}#hpi{background:linear-gradient(90deg,#a43049,#e36464)}#sti{background:linear-gradient(90deg,#4d916a,#8ed596)}#xpi{background:linear-gradient(90deg,#4175a3,#92c1e7)}.bar{height:8px;background:#0c111a}
-#mapFrame{position:fixed;right:12px;top:12px;padding:8px;pointer-events:none;width:168px;text-align:center;z-index:1}#minimap{position:static;inset:auto;width:160px;height:160px;display:block;border-radius:5px}#mapFrame small{margin:3px 0 0;color:#c3cfd5;font-size:10px}#notice{top:207px;right:12px}
-#npcPrompt{display:none;position:fixed;bottom:96px;left:50%;transform:translateX(-50%);font-weight:600;text-align:center;pointer-events:none;color:#fae4b7}
-#npcpanel{position:fixed;inset:0;display:none;justify-content:center;align-items:center;background:#06101bc7;z-index:5;padding:14px;box-sizing:border-box}
-#npcpanel .card{max-width:610px;max-height:88vh;overflow:auto;background:#14212e;color:#edf3f5;padding:22px;border:1px solid #a78955a0;box-sizing:border-box}
-#npcpanel header{display:flex;align-items:center;justify-content:space-between;gap:15px}#npcpanel h2{font-family:Georgia,serif;color:#efd5a0;font-size:25px;margin:0}#npcpanel h3{color:#e1c38b;margin:12px 0 6px}
-#npcpanel button{width:auto;margin:0;padding:8px 13px;font-size:12px;white-space:nowrap}#npcpanel button:disabled{opacity:.45;cursor:not-allowed}#npcpanel .item{background:#233442;margin-bottom:5px;border:1px solid #8296a52c}
-#npcpanel .item small{color:#b9c9d4}#npcDialogue{color:#b8c9d4}#npcRole{font-size:12px;color:#cbb080}#npcBalance{padding:8px;border-radius:5px;background:#0e1b26;color:#e6ca90;margin-bottom:12px}
-#rpgpanel .card,#dead .card{background:#14212e;color:#edf3f5;border:1px solid #a78955a0}
-@media(max-width:800px){#mapFrame{width:128px;padding:6px}#minimap{width:120px;height:120px}#notice{top:165px}#help{display:none}#hud{min-width:185px;max-width:210px}#bars{width:240px}#chat{width:200px}}
-#lookPanel{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:12px;background:#0e1b27;border:1px solid #9c82554f;border-radius:8px}#avatarPreview{position:static;width:180px;height:224px;border-radius:6px;background:radial-gradient(ellipse at center,#33485c,#101923)}#lookOptions label{margin:6px 0}#lookOptions select{width:60%}#lookOptions button{margin-top:7px}#exitGame{background:#263644;color:#e8d6b8;border:1px solid #9c82557f;margin-top:8px}@media(max-width:500px){#lookPanel{grid-template-columns:110px 1fr;gap:6px}#avatarPreview{width:110px;height:180px}}
-</style>
 <link rel="stylesheet" href="./polish.css">
 </head>
-<body>
+<body data-screen="menu">
 <canvas id="c"></canvas><div id="aimDot" aria-hidden="true"></div>
-<div id="hud" class="pan"><div class="hud-head"><div class="crest">✦</div><div><b>Aetherion</b><span class="hud-version">BETA 0.7.2</span></div></div><span id="region">Cidadela de Aetheria</span><br><span id="mode">Menu</span><span id="route"></span>
-<div id="styleHud" class="style-hud">Cavaleiro</div><div class="metertext"><b id="level">Nv. 1</b><span id="xptext">0 / 70 XP</span></div><div class="bar"><i id="xpi"></i></div>
-<div class="metertext"><span id="gold">0 ouro</span><span id="kills">0 derrotas</span></div><button id="rpgtoggle">Inventário [I]</button><button id="atlasButton" style="width:auto;padding:5px 9px;margin:7px 0 0">Bestiário [B]</button><button id="journalButton">Missões [U]</button><div id="floorGoal" style="font-size:11px;color:#d8c099;margin-top:5px"></div>
-</div>
-<div id="questHud" class="pan"><div class="questHudLabel">MISSÃO RASTREADA</div><div id="questTrack">Fale com Lyra [E]</div><div class="quest-nav"><span id="questDirection"></span><span id="questDistance"></span></div><div class="bar"><i id="questProgress"></i></div></div><div id="mapFrame" class="pan"><canvas id="minimap" width="160" height="160"></canvas><small id="mapName">Norte · Aetheria</small><button id="mapButton">Mapa do mundo [M]</button></div><div id="npcPrompt" class="pan"></div><div id="help" class="pan">WASD mover · Shift correr · Espaço pular · Clique esq. (ou J) atacar · R golpe pesado · Clique dir. (ou L) defender · Q esquivar · Enter chat · I inventário · E interagir · H poção · Esc menu</div>
-<div id="party" class="pan"></div><div id="controlsHint" class="pan">Esc · Menu e controles</div>
-<div id="bars" class="pan"><div id="actionRow"><span><kbd>J</kbd> <i id="lightLabel">Ataque</i></span><span><kbd>R</kbd> <i id="heavyLabel">Pesado</i></span><span><kbd>L</kbd> Guarda</span><span><kbd>Q</kbd> Esquiva</span><span id="potKey"><kbd>H</kbd> Poção <strong id="potCount">3</strong></span></div><div class="metertext"><b>Vida</b><span id="hptext">100 / 100</span></div><div class="bar"><i id="hpi"></i></div><div class="metertext"><b>Stamina</b><span id="sttext">100 / 100</span></div><div class="bar"><i id="sti"></i></div></div>
-<div id="ebar" class="pan"><div class="enemyRow"><img id="enemyArt" hidden alt=""><div class="enemyText"><b id="en"></b><div id="ehp"></div><div class="bar"><i id="ehi"></i></div><div id="eWarning"></div></div></div></div>
-<div id="chat" class="pan"><div id="clog"></div><input id="cin" maxlength="200" placeholder="Enter para conversar" autocomplete="off"></div>
-<div id="dead"><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.7.2 Beta</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
+<div id="gameHud" aria-label="Interface de jogo" inert>
+<div class="hud-top">
+ <div class="hud-left"><div id="hud" class="pan"><div class="hud-head"><span id="region">Cidadela de Aetheria</span><span id="level">Nv. 1</span></div><span id="mode">Menu</span><span id="route"></span>
+<div id="styleHud" class="style-hud">Cavaleiro</div><div class="metertext"><span>Experiência</span><span id="xptext">0 / 70 XP</span></div><div class="bar"><i id="xpi"></i></div>
+<div class="metertext"><span id="gold">0 ouro</span><span id="kills">0 derrotas</span></div><div id="floorGoal" style="font-size:11px;color:#d8c099;margin-top:5px"></div>
+</div><div id="questHud" class="pan"><div class="questHudLabel">Missão rastreada</div><div id="questTrack">Fale com Lyra [E]</div><div class="quest-nav"><span id="questDirection"></span><span id="questDistance"></span></div><div class="bar"><i id="questProgress"></i></div></div></div>
+ <div class="hud-center"><div id="ebar" class="pan"><div class="enemyRow"><img id="enemyArt" hidden alt=""><div class="enemyText"><b id="en"></b><div id="ehp"></div><div class="bar"><i id="ehi"></i></div><div id="eWarning"></div></div></div></div><div id="notice" aria-live="polite"></div></div>
+ <div class="hud-right"><div id="mapFrame" class="pan"><canvas id="minimap" width="160" height="160"></canvas><small id="mapName">Norte · Aetheria</small><button id="mapButton"><span>Mapa</span><kbd>M</kbd></button></div><div id="party" class="pan"></div></div>
+</div><div class="hud-bottom">
+ <div class="hud-chat"><div id="chat" class="pan"><div id="clog"></div><input id="cin" maxlength="200" placeholder="Enter para conversar" autocomplete="off"></div></div>
+ <div class="hud-combat"><div id="npcPrompt" class="pan"></div><div id="bars" class="pan"><div id="actionRow" aria-label="Atalhos de combate"><span title="Ataque leve"><kbd>J</kbd> <i id="lightLabel">Ataque</i></span><span title="Ataque pesado"><kbd>R</kbd> <i id="heavyLabel">Pesado</i></span><span title="Guarda"><kbd>L</kbd> <i>Guarda</i></span><span title="Esquiva"><kbd>Q</kbd> <i>Esquiva</i></span><span id="potKey"><kbd>H</kbd> <i>Poção</i> <strong id="potCount">3</strong></span></div><div class="metertext"><b>Vida</b><span id="hptext">100 / 100</span></div><div class="bar"><i id="hpi"></i></div><div class="metertext"><b>Stamina</b><span id="sttext">100 / 100</span></div><div class="bar"><i id="sti"></i></div></div></div>
+ <nav class="hud-shortcuts" aria-label="Menus do jogo">
+ <button id="rpgtoggle" title="Personagem e inventário"><span>Inventário</span><kbd>I</kbd></button>
+ <button id="journalButton" title="Diário de missões"><span>Missões</span><kbd>U</kbd></button>
+ <button id="atlasButton" title="Bestiário"><span>Bestiário</span><kbd>B</kbd></button>
+ <button id="pauseButton" title="Menu e configurações"><span>Menu</span><kbd>Esc</kbd></button>
+ </nav>
+</div></div>
+<div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.7.3 Beta</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Expedição dos Reinos</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -95,15 +45,15 @@ button{background:#d0af71;color:#152130;font-weight:700;transition:filter .15s}b
 <label>Inverter eixo vertical <input id="inv" type="checkbox"></label>
 </details>
 <div id="net" style="min-height:1.4em;font-size:12.5px"></div>
-<button id="play">Entrar no mundo online</button><button id="soloPlay">Jogar solo (save separado)</button><button id="leaveWorld" class="secondary" hidden>Sair do mundo (manter servidor)</button><button id="exitGame">Salvar e sair</button>
+<button id="continueGame" hidden>Continuar aventura</button><button id="play">Entrar no mundo online</button><button id="soloPlay">Jogar solo (save separado)</button><button id="leaveWorld" class="secondary" hidden>Sair do mundo (manter servidor)</button><button id="exitGame">Salvar e sair</button>
 <details><summary>Controles do jogo</summary><small>WASD mover · Shift correr · Espaço pular · mouse ou J atacar · R golpe pesado · botão direito ou L defender · Q esquivar · E interagir · I inventário · B bestiário · M mapa · U diário · H poção · Enter chat · Esc menu.</small></details>
 </div></div></div>
-<div id="notice" aria-live="polite"></div>
-<div id="npcpanel"><section class="card" aria-label="Interagir com NPC"><header><div><span id="npcRole"></span><h2 id="npcName"></h2></div><button id="npcClose">Voltar [E]</button></header><p id="npcDialogue"></p><div id="npcBalance"></div><div id="npcContent"></div></section></div>
-<div id="rpgpanel"><section class="card" aria-label="Inventário do personagem"><header><h2>Personagem e inventário</h2><button id="rpgclose">Voltar [I]</button></header>
-<div id="profileStats"></div><h3>Aparência</h3><div id="lookPanel"><canvas id="avatarPreview" width="180" height="224"></canvas><div id="lookOptions"></div></div><h3>Estilo de combate</h3><div id="styleInfo" class="style-info"></div><div id="equipSlots"></div><h3>Itens</h3><div id="items"></div><small>Em multiplayer, o mundo continua enquanto o inventário está aberto. Poções têm 8 s de recarga.</small></section></div>
-<div id="atlasPanel"><section class="card" aria-label="Bestiário"><header><h2>Bestiário de Aetherion</h2><button id="atlasClose">Voltar [B]</button></header><div id="atlasTabs"><button data-tab="field">Criaturas do mundo</button><button data-tab="archive">Arquivo de ilustrações</button></div><p id="atlasIntro"></p><div id="atlasGrid"></div></section></div>
-<div id="expeditionPanel" aria-label="Atlas e diário de missões"><section class="expedition-card"><header class="expedition-header"><div><small>EXPLORAÇÃO E PROGRESSÃO</small><h2 id="expeditionTitle">Atlas dos Reinos</h2></div><button id="expeditionClose">Fechar · Esc</button></header><nav id="expeditionTabs"><button data-view="map" class="selected">Mapa [M]</button><button data-view="journal">Diário [U]</button></nav><div id="mapView"><div id="floorTabs"></div><div class="map-layout"><div class="mapCanvasWrap"><canvas id="worldMap" width="760" height="660"></canvas></div><aside id="mapDetails"></aside></div><div class="mapLegend"><span>● Você</span><span>◆ Quest</span><span>✦ NPC</span><span>▣ Portal</span><span>☠ Chefe</span><span>· Criaturas</span></div></div><div id="journalView" hidden><div id="journalSummary"></div><div id="journalFilters"><button data-filter="active" class="selected">Em andamento</button><button data-filter="available">Disponíveis</button><button data-filter="completed">Concluídas</button></div><div id="journalList"></div></div><small class="expedition-foot">No modo online, o mundo continua enquanto este painel estiver aberto.</small></section></div>
+<div id="npcpanel" class="screen" role="dialog" aria-label="Interagir com NPC" inert><section class="card" aria-label="Interagir com NPC"><header><div><span id="npcRole"></span><h2 id="npcName"></h2></div><button id="npcClose">Voltar [E]</button></header><p id="npcDialogue"></p><div id="npcBalance"></div><nav id="npcTabs" class="tabs" aria-label="Serviços"></nav><div id="npcContent" class="panel-scroll"></div></section></div>
+<div id="rpgpanel" class="screen" role="dialog" aria-label="Personagem e inventário" inert><section class="card" aria-label="Inventário do personagem"><header><h2>Personagem e inventário</h2><button id="rpgclose">Voltar [I]</button></header>
+<div id="profileStats"></div><nav id="inventoryTabs" class="tabs" aria-label="Inventário"><button data-inventory="gear" class="selected">Equipamento e itens</button><button data-inventory="look">Aparência</button></nav>
+<div class="panel-scroll" id="inventoryScroll"><div id="inventoryLook" hidden><h3>Aparência</h3><div id="lookPanel"><canvas id="avatarPreview" width="180" height="224"></canvas><div id="lookOptions"></div></div></div><div id="inventoryGear"><h3>Estilo de combate</h3><div id="styleInfo" class="style-info"></div><div id="equipSlots"></div><h3>Itens</h3><div id="items"></div></div></div><small class="panel-foot">Em multiplayer, o mundo continua enquanto o inventário está aberto. Poções têm 8 s de recarga.</small></section></div>
+<div id="atlasPanel" class="screen" role="dialog" aria-label="Bestiário" inert><section class="card" aria-label="Bestiário"><header><h2>Bestiário de Aetherion</h2><button id="atlasClose">Voltar [B]</button></header><div id="atlasTabs"><button data-tab="field">Criaturas do mundo</button><button data-tab="archive">Arquivo de ilustrações</button></div><p id="atlasIntro"></p><div id="atlasGrid" class="panel-scroll"></div></section></div>
+<div id="expeditionPanel" class="screen" role="dialog" inert aria-label="Atlas e diário de missões"><section class="expedition-card"><header class="expedition-header"><div><small>EXPLORAÇÃO E PROGRESSÃO</small><h2 id="expeditionTitle">Atlas dos Reinos</h2></div><button id="expeditionClose">Fechar · Esc</button></header><nav id="expeditionTabs"><button data-view="map" class="selected">Mapa [M]</button><button data-view="journal">Diário [U]</button></nav><div class="panel-scroll" id="expeditionScroll"><div id="mapView"><div id="floorTabs"></div><div class="map-layout"><div class="mapCanvasWrap"><canvas id="worldMap" width="760" height="660"></canvas></div><aside id="mapDetails"></aside></div><div class="mapLegend"><span>● Você</span><span>◆ Quest</span><span>✦ NPC</span><span>▣ Portal</span><span>☠ Chefe</span><span>· Criaturas</span></div></div><div id="journalView" hidden><div id="journalSummary"></div><div id="journalFilters"><button data-filter="active" class="selected">Em andamento</button><button data-filter="available">Disponíveis</button><button data-filter="completed">Concluídas</button></div><div id="journalList"></div></div></div><small class="expedition-foot">No modo online, o mundo continua enquanto este painel estiver aberto.</small></section></div>
 <script src="./media-manifest.js"></script>
 <script src="./polish.js"></script>
 <script src="./city.js"></script>
@@ -734,27 +684,60 @@ const K={},P={x:SPAWN[0],y:walkHeight(SPAWN[0],SPAWN[1]),z:SPAWN[1],vx:0,vz:0,vy
 const cam={yaw:0,pitch:.28,d:5.6,dd:5.6,cd:5.6,t:new T.Vector3(P.x,P.y+1.45,P.z)};
 const cfg={sens:1,inv:false};let paused=true,hadLock=false,drag=false,inventoryOpen=false,npcOpen=null,isSolo=false,hasStarted=false,expeditionOpen=false;
 const clearKeys=()=>{for(const k in K)K[k]=false;C.mr=false};
-function setPaused(p){paused=p;$('leaveWorld').hidden=!NET.on;$('menu').classList.toggle('started',hasStarted);$('menuHeading').textContent=hasStarted?'Sua aventura':'Sua aventura começa aqui';$('menu').style.display=p?'flex':'none';clearKeys();drag=false;if(p&&NET.on){NET.send({t:'guard',on:false});if(C.state==='guard')C.state='free';}if(!p){$('play').textContent=NET.on?'Continuar online':'Entrar no mundo online';$('soloPlay').textContent=isSolo?'Continuar solo':'Jogar solo (save separado)';}}
+const UI_SCREENS={menu:'menu',inventory:'rpgpanel',npc:'npcpanel',bestiary:'atlasPanel',expedition:'expeditionPanel',dead:'dead'};
+const UI_FOCUS={menu:'play',inventory:'rpgclose',npc:'npcClose',bestiary:'atlasClose',expedition:'expeditionClose',dead:'rez'};
+let uiScreen='menu',ignoreUnlock=false,atlasOpen=false;
+function showScreen(next,npcId=null){
+ if(next!=='play'&&!UI_SCREENS[next])return;
+ const changed=uiScreen!==next;uiScreen=next;paused=next!=='play';
+ inventoryOpen=next==='inventory';npcOpen=next==='npc'?npcId:null;atlasOpen=next==='bestiary';expeditionOpen=next==='expedition';
+ document.body.dataset.screen=next;
+ $('gameHud').inert=paused;
+ for(const [name,id] of Object.entries(UI_SCREENS)){const node=$(id),active=name===next;node.inert=!active;node.setAttribute('aria-hidden',String(!active));if(active)node.setAttribute('aria-modal','true');else node.removeAttribute('aria-modal');}
+ const dock=next==='play'?document.querySelector('.hud-center'):$(UI_SCREENS[next]).querySelector('.card,.expedition-card');
+ if(dock&&$('notice').parentElement!==dock)dock.append($('notice'));
+ clearKeys();drag=false;P.vx=P.vz=0;
+ if(paused){if(NET.on)NET.send({t:'guard',on:false});if(C.state==='guard')C.state='free';if(locked()){ignoreUnlock=true;document.exitPointerLock?.();}if(changed)$(UI_FOCUS[next])?.focus({preventScroll:true});}
+ else if(changed)document.activeElement?.blur();
+}
+function requestGameLock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
+function resumeGame(){if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;setPaused(false);requestGameLock();}
+function setPaused(p){
+ $('leaveWorld').hidden=!NET.on;$('menu').classList.toggle('started',hasStarted);$('menuHeading').textContent=hasStarted?'Sua aventura':'Sua aventura começa aqui';
+ $('play').textContent=NET.on?'Continuar online':'Entrar no mundo online';$('soloPlay').textContent=isSolo?'Continuar solo':'Jogar solo (save separado)';$('continueGame').hidden=!(hasStarted&&(NET.on||isSolo)&&C.state!=='dead');$('play').hidden=NET.on;$('soloPlay').hidden=isSolo||NET.on;
+ showScreen(p?'menu':'play');
+}
 const locked=()=>document.pointerLockElement===canvas;
-$('play').onclick=()=>netStart();
+$('play').onclick=()=>netStart();$('continueGame').onclick=resumeGame;$('pauseButton').onclick=()=>setPaused(true);
 $('soloPlay').onclick=()=>startSolo();$('rpgtoggle').onclick=()=>toggleInventory();$('rpgclose').onclick=()=>toggleInventory(false);$('npcClose').onclick=()=>closeNPC();
 canvas.addEventListener('click',()=>{if(!paused&&!locked()){try{canvas.requestPointerLock()}catch(e){}}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{if(!locked()&&e.button===0){drag=true;if(!paused&&hasStarted)try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}cmbDown(e.button)});window.addEventListener('mouseup',e=>{drag=false;cmbUp(e.button)});
-document.addEventListener('pointerlockchange',()=>{if(locked())hadLock=true;else if(hadLock){hadLock=false;if(C.state!=='dead'&&!inventoryOpen&&!npcOpen&&!atlasOpen&&!expeditionOpen)setPaused(true)}});
+document.addEventListener('pointerlockchange',()=>{if(locked()){hadLock=true;ignoreUnlock=false;}else if(hadLock||ignoreUnlock){hadLock=false;const intentional=ignoreUnlock;ignoreUnlock=false;if(!intentional&&uiScreen==='play'&&C.state!=='dead')setPaused(true);}});
 window.addEventListener('keydown',e=>{
  if(document.activeElement===$('cin')){if(e.code==='Enter'){sendChat();$('cin').blur()}else if(e.code==='Escape')$('cin').blur();return}
- if(e.repeat&&(e.code==='KeyI'||e.code==='KeyH'||e.code==='KeyE'||e.code==='KeyB'||e.code==='KeyM'||e.code==='KeyU'))return;
- if(expeditionOpen){if(e.code==='Escape'||e.code==='KeyM'||e.code==='KeyU'){e.preventDefault();if(e.code==='Escape'||(e.code==='KeyM'&&expeditionMode==='map')||(e.code==='KeyU'&&expeditionMode==='journal'))toggleExpedition(false);else openExpedition(e.code==='KeyM'?'map':'journal');}return;}
- if((e.code==='KeyM'||e.code==='KeyU')&&hasStarted&&!paused&&!npcOpen&&!inventoryOpen&&!atlasOpen){e.preventDefault();openExpedition(e.code==='KeyM'?'map':'journal');return;}
- if(atlasOpen){if(e.code==='Escape'||e.code==='KeyB'){e.preventDefault();toggleAtlas(false)}return;}if(e.code==='KeyB'&&hasStarted&&!npcOpen&&!inventoryOpen&&!paused){e.preventDefault();toggleAtlas(true);return;}
- if(npcOpen){if(e.code==='KeyE'||e.code==='Escape'){e.preventDefault();closeNPC()}return}
+ if(e.repeat&&['KeyI','KeyH','KeyE','KeyB','KeyM','KeyU','Escape'].includes(e.code))return;
+ if(paused&&e.code==='Tab'){
+  const active=$(UI_SCREENS[uiScreen]);if(active){const els=[...active.querySelectorAll('button,input,select,summary,[tabindex]')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&el.getClientRects().length);if(els.length&&(e.shiftKey&&document.activeElement===els[0]||!e.shiftKey&&document.activeElement===els.at(-1))){e.preventDefault();els[e.shiftKey?els.length-1:0].focus();}}return;
+ }
+ if(e.code==='Escape'){
+  if(uiScreen==='dead')return;
+  if(uiScreen==='menu'){if(hasStarted&&(NET.on||isSolo)&&C.state!=='dead'){e.preventDefault();resumeGame();}return;}
+  if(uiScreen!=='play'){e.preventDefault();resumeGame();return;}
+  if(!locked())setPaused(true);return;
+ }
+ const editing=document.activeElement?.matches('input,select,textarea');
+ if(editing&&paused)return;
+ const shortcuts={KeyI:'inventory',KeyB:'bestiary',KeyM:'map',KeyU:'journal'};
+ if(shortcuts[e.code]&&hasStarted&&uiScreen!=='menu'&&uiScreen!=='dead'){
+  e.preventDefault();const action=shortcuts[e.code];
+  if(action==='inventory')toggleInventory();else if(action==='bestiary')toggleAtlas();else if(expeditionOpen&&expeditionMode===action)toggleExpedition(false);else openExpedition(action);
+  return;
+ }
+ if(npcOpen){if(e.code==='KeyE'){e.preventDefault();closeNPC();}return;}
  if(e.code==='KeyE'&&!paused&&hasStarted){e.preventDefault();if(RPG.portalAt(P.x,P.z))usePortal();else openNPC();return}
- if(e.code==='KeyI'&&hasStarted&&(inventoryOpen||!paused)){e.preventDefault();toggleInventory();return}
- if(inventoryOpen){if(e.code==='Escape')toggleInventory(false);return}
  if(e.code==='KeyH'&&!paused){usePotion();return}
  if(e.code==='Enter'&&NET.on&&!paused){$('cin').focus();clearKeys();e.preventDefault();return}
- if(e.code==='Escape'){if(!paused&&!locked())setPaused(true);return}
  if(paused)return;if(e.code==='Space'||e.code==='Tab')e.preventDefault();
  if(!e.repeat&&e.code==='Space')P.buf=.12;if(!e.repeat)cmbKey(e.code);K[e.code]=true});
 window.addEventListener('keyup',e=>{K[e.code]=false});
@@ -846,7 +829,7 @@ let progress=RPG.profile(),lastPotion=-100;
 let unlocked=1,activeFloor=1,lastTravel=-100,worldCompleted=false,trackedQuest=null;const safe=()=>W.safe(P.x,P.z);
 const bladeColors={training:0x7fd0ff,iron:0xb4ead0,fang:0x60a9ff,eclipse:0xce8eff,luminaBlade:0x8ce6f1,bronze:0xcc9c69,frostBlade:0x9ed9ff,moonBlade:0xbea6ff,solarBlade:0xffd277,royalBlade:0xffca77,emberBlade:0xfe8050,vesperBlade:0xb39bff};
 const maxHp=()=>RPG.stats(progress).maxHp;
-function notify(title,body){const box=document.createElement('div');box.className='notice';const b=document.createElement('b');b.textContent=title;box.appendChild(b);box.appendChild(document.createTextNode(body||''));$('notice').prepend(box);while($('notice').children.length>5)$('notice').lastElementChild.remove();setTimeout(()=>box.remove(),5500)}
+function notify(title,body){const box=document.createElement('div');box.className='notice';const b=document.createElement('b');b.textContent=title;box.appendChild(b);box.appendChild(document.createTextNode(body||''));$('notice').prepend(box);while($('notice').children.length>2)$('notice').lastElementChild.remove();setTimeout(()=>box.remove(),5500)}
 function saveSolo(){if(!isSolo)return;try{localStorage.setItem('aetherion-solo-v04',JSON.stringify({profile:progress,unlocked,completed:worldCompleted,trackedQuest,x:C.hp>0?P.x:0,z:C.hp>0?P.z:0,hp:C.hp||maxHp()}))}catch(e){}}
 function applyProfile(p,hp){progress=RPG.profile(p);applyLook(model,progress.appearance,progress.equipment.armor,progress.equipment.weapon);if(Number.isFinite(hp))C.hp=hp;C.hp=clamp(C.hp,0,maxHp());bladeGlow.color.setHex(bladeColors[progress.equipment.weapon]||0x7fd0ff);bladeMat.color.setHex(bladeColors[progress.equipment.weapon]||0xaab4c4);renderRPG();if(inventoryOpen)renderInventory();if(npcOpen)renderNPC();if(expeditionOpen)renderExpedition()}
 function activeQuests(){return Object.keys(RPG.QUESTS).filter(id=>['active','ready'].includes(RPG.questStatus(progress,id)))}
@@ -858,19 +841,22 @@ function guideTarget(id=tracked()){if(!id)return null;let target=RPG.questTarget
  return target;
 }
 function renderRPG(){const style=RPG.styleOf(progress);$('styleHud').textContent=RPG.STYLES[style].name;$('lightLabel').textContent=style==='archer'?'Disparo':style==='assassin'?'Corte rápido':style==='dual'?'Combo duplo':style==='great'?'Corte largo':'Ataque';$('heavyLabel').textContent=style==='archer'?'Tiro preciso':style==='dual'?'Dança das lâminas':style==='assassin'?'Estocada':'Pesado';const cap=progress.level===RPG.MAX_LEVEL,need=RPG.required(progress.level);$('level').textContent='Nv. '+progress.level;$('xptext').textContent=cap?'Nível máximo':progress.xp+' / '+need+' XP';$('xpi').style.width=(cap?100:progress.xp/need*100)+'%';$('gold').textContent=progress.gold.toLocaleString('pt-BR')+' ouro';$('kills').textContent=progress.kills+' derrotas';$('potCount').textContent=progress.inventory.potion||0;updateQuestHud();}
-function updateQuestHud(){const id=tracked();const h=$('questHud');h.style.display=hasStarted?'block':'none';h.style.top=($('hud').offsetTop+$('hud').offsetHeight+9)+'px';if(!id){h.style.display='none';$('questTrack').textContent='Procure um NPC com missões';$('questDirection').textContent='Abra o diário [U]';$('questDistance').textContent='';$('questProgress').style.width='0%';return;}const d=RPG.QUESTS[id],q=progress.quests[id],t=guideTarget(id),dist=t?Math.hypot(t.x-P.x,t.z-P.z):0;const dirs=['N','NE','L','SE','S','SO','O','NO'],angle=t?Math.atan2(t.x-P.x,-(t.z-P.z)):0;
+function updateQuestHud(){const id=tracked();const h=$('questHud');h.style.display=hasStarted?'block':'none';if(!id){h.style.display='none';$('questTrack').textContent='Procure um NPC com missões';$('questDirection').textContent='Abra o diário [U]';$('questDistance').textContent='';$('questProgress').style.width='0%';return;}const d=RPG.QUESTS[id],q=progress.quests[id],t=guideTarget(id),dist=t?Math.hypot(t.x-P.x,t.z-P.z):0;const dirs=['N','NE','L','SE','S','SO','O','NO'],angle=t?Math.atan2(t.x-P.x,-(t.z-P.z)):0;
  $('questTrack').textContent=d.name+' · '+q.count+'/'+d.target;$('questDirection').textContent=q.state==='ready'?'Entregar · '+RPG.NPCS[d.giver].name:t?.name||d.desc;$('questDistance').textContent=t?Math.round(dist)+' m '+dirs[(Math.round(angle/(Math.PI/4))+8)%8]:'';$('questProgress').style.width=q.count/d.target*100+'%';
 }
 function rewardNotice(reward){if(!reward)return;if(reward.levels||reward.completed?.length)POL.synth('reward',.7);notify(reward.monster,'+'+reward.xp+' XP · +'+reward.gold+' ouro'+(reward.drops.length?' · '+reward.drops.map(id=>RPG.ITEMS[id].name).join(', '):''));if(reward.levels)notify('Nível '+progress.level+' alcançado!','Vida máxima e atributos aumentados.');for(const name of reward.completed||[])notify('Objetivo concluído',name+' · Entregue ao responsável.');}
 let previewRenderer,previewScene,previewHero,previewCamera;
 function preview(look){try{if(!previewRenderer){previewRenderer=new T.WebGLRenderer({canvas:$('avatarPreview'),alpha:true,antialias:true});previewRenderer.setSize(180,224,false);previewScene=new T.Scene();previewCamera=new T.OrthographicCamera(-1,1,1.24,-1.24,.01,20);previewScene.add(new T.HemisphereLight(0xe3edff,0x78654e,1.25));const key=new T.DirectionalLight(0xffecd1,1.2);key.position.set(2,3,3);previewScene.add(key);previewHero=copyHero();previewScene.add(previewHero);previewHero.rotation.set(0,0,0);previewHero.position.set(0,0,0);const source=[],cloned=[];model.traverse(o=>source.push(o));previewHero.traverse(o=>cloned.push(o));for(const n of Object.keys(motionJoints)){const joint=previewHero.getObjectByName('motion_'+n);if(joint)joint.quaternion.identity();}previewHero.getObjectByName('motion_hips').position.y=.92;previewHero.getObjectByName('avatarWeapon').visible=false;const b=new T.Box3().setFromObject(previewHero),center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3()),half=Math.max(size.y*.62,size.x*.8,1.03);previewCamera.left=-half*180/224;previewCamera.right=half*180/224;previewCamera.top=half;previewCamera.bottom=-half;previewCamera.position.set(center.x+.2,center.y+.12,center.z+5);previewCamera.lookAt(center);previewCamera.updateProjectionMatrix();}applyLook(previewHero,look,progress.equipment.armor,progress.equipment.weapon);previewRenderer.render(previewScene,previewCamera)}catch(e){console.warn('Prévia indisponível',e);}}
 function lookControls(){const panel=$('lookOptions');panel.replaceChildren();const names={skin:'Pele',hair:'Cor do cabelo',cloth:'Roupa',style:'Visual'},look={...progress.appearance};for(const [k,opts]of Object.entries(RPG.APPEARANCE)){const label=document.createElement('label'),sel=document.createElement('select');label.textContent=names[k];sel.id='look-'+k;for(const [i,name]of opts.entries()){const o=document.createElement('option');o.value=i;o.textContent=name;sel.append(o)}sel.value=look[k];sel.onchange=()=>{look[k]=Number(sel.value);preview(look)};label.append(sel);panel.append(label);}const btn=document.createElement('button');btn.textContent='Salvar aparência';btn.onclick=()=>{if(NET.on){NET.send({t:'appearance',appearance:look});}else if(isSolo){progress.appearance=RPG.appearance(look);applyProfile(progress);saveSolo();notify('Aparência','Personalização salva.');}};panel.append(btn);preview(look);}
-function renderInventory(){lookControls();const st=RPG.stats(progress);$('profileStats').replaceChildren();for(const [name,val] of [['Nível',progress.level],['Vida máxima',st.maxHp],['Poder de ataque','+'+st.power],['Defesa',st.armor],['Ouro',progress.gold],['Monstros derrotados',progress.kills]]){const d=document.createElement('div'),v=document.createElement('strong');v.textContent=val;d.append(v,document.createTextNode(name));$('profileStats').append(d)}
+let inventoryTab='gear';
+function setInventoryTab(tab){inventoryTab=tab;$('inventoryGear').hidden=tab!=='gear';$('inventoryLook').hidden=tab!=='look';for(const b of $('inventoryTabs').querySelectorAll('button')){b.classList.toggle('selected',b.dataset.inventory===tab);b.setAttribute('aria-pressed',String(b.dataset.inventory===tab));}$('inventoryScroll').scrollTop=0;if(tab==='look')lookControls();}
+$('inventoryTabs').onclick=e=>{const btn=e.target.closest('[data-inventory]');if(btn)setInventoryTab(btn.dataset.inventory);};
+function renderInventory(){if(inventoryTab==='look')lookControls();const st=RPG.stats(progress);$('profileStats').replaceChildren();for(const [name,val] of [['Nível',progress.level],['Vida máxima',st.maxHp],['Poder de ataque','+'+st.power],['Defesa',st.armor],['Ouro',progress.gold],['Monstros derrotados',progress.kills]]){const d=document.createElement('div'),v=document.createElement('strong');v.textContent=val;d.append(v,document.createTextNode(name));$('profileStats').append(d)}
  const style=RPG.styleOf(progress),a=RPG.attack(progress,'l0');$('styleInfo').textContent=RPG.STYLES[style].name+' · '+RPG.STYLES[style].description+' Alcance '+a.rg.toFixed(1)+' m · '+a.c+' stamina.'; 
  $('equipSlots').textContent='Arma: '+RPG.ITEMS[progress.equipment.weapon].name+' | Armadura: '+RPG.ITEMS[progress.equipment.armor].name;
  $('items').replaceChildren();for(const [id,count] of Object.entries(progress.inventory)){if(!count)continue;const item=RPG.ITEMS[id];if(!item)continue;const row=document.createElement('div');row.className='item';row.dataset.rarity=item.rarity;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong'),caption=document.createElement('small');name.textContent=item.name+' ×'+count;caption.textContent=item.rarity+(item.slot?' · Nv. '+item.level+' · '+(item.slot==='weapon'?'Ataque +'+item.power+' · '+RPG.STYLES[RPG.styleOf(id)].name:'Defesa +'+item.armor):item.heal?' · Cura '+RPG.potionHeal(progress)+' HP':' · Material');detail.append(name,caption);row.append(detail);if(item.slot||item.heal){const b=document.createElement('button'),equipped=item.slot&&progress.equipment[item.slot]===id;b.textContent=equipped?'Equipado':item.slot?(progress.level<item.level?'Nv. '+item.level:'Equipar'):'Usar';b.disabled=!!equipped||(item.slot&&progress.level<item.level);b.onclick=()=>item.heal?usePotion():equipItem(id);row.append(b)}$('items').append(row)}
 }
-function toggleInventory(open=!inventoryOpen){if(!hasStarted||(!NET.on&&!isSolo)||C.state==='dead')return;inventoryOpen=open;$('rpgpanel').style.display=open?'flex':'none';if(open){paused=true;$('menu').style.display='none';clearKeys();P.vx=P.vz=0;if(NET.on)NET.send({t:'guard',on:false});if(C.state==='guard')C.state='free';try{document.exitPointerLock()}catch(e){}renderInventory()}else{setPaused(false);try{canvas.requestPointerLock()}catch(e){}}}
+function toggleInventory(open=!inventoryOpen){if(!hasStarted||(!NET.on&&!isSolo)||C.state==='dead')return;if(open){showScreen('inventory');setInventoryTab('gear');renderInventory();}else resumeGame();}
 function equipItem(id){if(C.state==='atk'){C.state='free';C.q=false;C.def=null;}if(NET.on){NET.send({t:'equip',id});return}if(isSolo&&RPG.equip(progress,id)){applyProfile(progress);saveSolo()}}
 function usePotion(){if(C.state==='dead'||!progress.inventory.potion){notify('Poção indisponível','Sem poções ou personagem derrotado.');return}if(C.hp>=maxHp()){notify('Vida cheia','Guarde sua poção para depois.');return}if(time-lastPotion<8){notify('Poção em recarga','Aguarde 8 segundos entre usos.');return}lastPotion=time;if(NET.on){NET.send({t:'potion'});return}if(isSolo){const hp=RPG.consume(progress,'potion',C.hp);if(hp!==null){applyProfile(progress,hp);saveSolo();notify('Poção usada','Vida recuperada.')}}}
 function setFloor(f){if(f===activeFloor)return;activeFloor=f;aetheriaStatic.visible=f===1;const second=f===2;luminaGroup.visible=second;for(const [id,g]of Object.entries(upperGroups))g.visible=Number(id)===f;for(const p of portals)p.g.visible=p.from===f;
@@ -880,20 +866,23 @@ function teleport(x,z){const newFloor=W.floor(x,z)||1;if(newFloor!==activeFloor)
 function usePortal(){if(C.state==='dead'||time-lastTravel<1.25)return;lastTravel=time;if(NET.on){NET.send({t:'portal'});return;}if(!isSolo)return;const a=RPG.travel(P.x,P.z,unlocked);if(!a.ok){notify('Portal selado',a.message);return;}teleport(...a.position);saveSolo();notify('Andar '+a.to,W.FLOORS[a.to].name);}
 function conquest(next,completed=false){if(completed&&!worldCompleted){worldCompleted=true;notify('Vesper conquistado','Os quatro andares foram conquistados! Continue explorando e colecionando equipamentos.');}if(next>unlocked){unlocked=RPG.unlockValue(next);notify('Andar '+unlocked+' liberado',W.FLOORS[unlocked].name+' · conquista compartilhada pelo mundo!');}saveSolo();renderRPG();}
 function nearbyNPC(){return Object.keys(RPG.NPCS).map(id=>[id,Math.hypot(P.x-RPG.NPCS[id].x,P.z-RPG.NPCS[id].z)]).filter(a=>a[1]<=3).sort((a,b)=>a[1]-b[1])[0]?.[0]}
-function openNPC(){const id=nearbyNPC();if(!id||C.state==='dead'){notify('Interagir','Aproxime-se de alguém da vila.');return}npcOpen=id;paused=true;clearKeys();P.vx=P.vz=0;if(NET.on)NET.send({t:'guard',on:false});if(C.state==='guard')C.state='free';$('menu').style.display='none';$('npcpanel').style.display='flex';try{document.exitPointerLock()}catch(e){}renderNPC()}
-function closeNPC(resume=true){npcOpen=null;$('npcpanel').style.display='none';if(resume){setPaused(false);try{canvas.requestPointerLock()?.catch(()=>{})}catch(e){}}}
+function openNPC(){const id=nearbyNPC();if(!id||C.state==='dead'){notify('Interagir','Aproxime-se de alguém da vila.');return}npcTab=null;showScreen('npc',id);renderNPC();}
+function closeNPC(resume=true){if(resume)resumeGame();else if(npcOpen)showScreen('menu');}
 function npcAction(id,action){if(!npcOpen)return;if(NET.on){NET.send({t:'npc',npc:npcOpen,id,action});return}if(!isSolo)return;const before=maxHp();if(!RPG.npcNear(npcOpen,P.x,P.z))return;const result=RPG.interact(progress,npcOpen,id,action);if(result.ok){C.hp=Math.min(maxHp(),C.hp+maxHp()-before);applyProfile(progress);saveSolo();rewardNotice(result.reward)}notify(result.ok?'Aetheria':'Não foi possível',result.message)}
-function npcRow(title,detail,button,enabled,action){const row=document.createElement('div');row.className='item';const d=document.createElement('div');d.className='detail';const b=document.createElement('strong'),c=document.createElement('small'),btn=document.createElement('button');b.textContent=title;c.textContent=detail;d.append(b,c);btn.textContent=button;btn.disabled=!enabled;btn.onclick=action;row.append(d,btn);$('npcContent').append(row)}
-function npcHeading(text){const h=document.createElement('h3');h.textContent=text;$('npcContent').append(h)}
-function renderNPC(){if(!npcOpen)return;const n=RPG.NPCS[npcOpen];$('npcName').textContent=n.name;$('npcRole').textContent=n.role;$('npcDialogue').textContent=n.dialog;$('npcBalance').textContent='Ouro disponível: '+progress.gold;$('npcContent').replaceChildren();
+function npcRow(title,detail,button,enabled,action){const row=document.createElement('div');row.className='item';const d=document.createElement('div');d.className='detail';const b=document.createElement('strong'),c=document.createElement('small'),btn=document.createElement('button');b.textContent=title;c.textContent=detail;d.append(b,c);btn.textContent=button;btn.disabled=!enabled;btn.onclick=action;row.append(d,btn);(npcSection||$('npcContent')).append(row)}
+let npcTab=null,npcSection=null;
+function npcHeading(text){npcSection=document.createElement('section');npcSection.dataset.service=text;$('npcContent').append(npcSection);}
+function finishNpcTabs(){const sections=[...$('npcContent').children];if(!sections.some(x=>x.dataset.service===npcTab))npcTab=sections[0]?.dataset.service||null;$('npcTabs').replaceChildren();for(const section of sections){const b=document.createElement('button');b.textContent=section.dataset.service;b.classList.toggle('selected',section.dataset.service===npcTab);b.setAttribute('aria-pressed',String(section.dataset.service===npcTab));section.hidden=section.dataset.service!==npcTab;b.onclick=()=>{npcTab=section.dataset.service;finishNpcTabs();$('npcContent').scrollTop=0;};$('npcTabs').append(b);}$('npcTabs').hidden=sections.length<2;}
+function renderNPC(){if(!npcOpen)return;const n=RPG.NPCS[npcOpen];$('npcName').textContent=n.name;$('npcRole').textContent=n.role;$('npcDialogue').textContent=n.dialog;$('npcBalance').textContent='Ouro disponível: '+progress.gold;$('npcContent').replaceChildren();npcSection=null;
  if(npcOpen==='smith'||npcOpen==='solarSmith'||npcOpen==='vesperSmith'||npcOpen==='luminaTrader'){npcHeading('Armas e estilos');for(const [id,price] of Object.entries(RPG.SHOP[npcOpen].buy).filter(([id])=>RPG.ITEMS[id].style||RPG.ITEMS[id].shield)){const item=RPG.ITEMS[id],owned=!!progress.inventory[id],locked=progress.level<item.level;npcRow(item.name,RPG.STYLES[RPG.styleOf(id)].name+' · Nv. '+item.level+' · Atq +'+item.power+' · '+price.toLocaleString('pt-BR')+' ouro',owned?'Adquirido':locked?'Nv. '+item.level:'Comprar',!owned&&!locked&&progress.gold>=price,()=>npcAction(id,'buy'));}}
  const quests=Object.entries(RPG.QUESTS).filter(([,q])=>q.giver===npcOpen);
  if(quests.length){npcHeading('Contratos e histórias');const order={ready:0,active:1,available:2,claimed:3,locked:4};quests.sort((a,b)=>order[RPG.questStatus(progress,a[0])]-order[RPG.questStatus(progress,b[0])]||a[1].level-b[1].level);
  for(const [id,q]of quests){const st=RPG.questStatus(progress,id),count=progress.quests[id]?.count||0,r=RPG.questReward(progress,id),done=progress.quests[id]?.completed||0;const label={available:'Aceitar',active:'Rastrear',ready:'Entregar',claimed:'Repetir',locked:'Bloqueada'}[st],kind={hunt:'Caça',gather:'Entrega',explore:'Exploração'}[q.kind];
  npcRow((st==='ready'?'✓ ':st==='active'?'◆ ':'')+q.name,kind+' · Nv. '+q.level+' · '+q.desc+(st==='locked'&&q.prereq?' Requer: '+RPG.QUESTS[q.prereq].name+'.':'')+' · '+r.xp+' XP / '+r.gold+' ouro'+(done?' · '+done+' concluída(s)':'')+(st==='active'?' · '+count+'/'+q.target:''),label,st!=='locked',()=>{if(st==='active')setTracked(id);else{npcAction(id,st==='ready'?'claim':st==='claimed'?'repeat':'accept');if(st==='available'||st==='claimed')trackedQuest=id;}});}
  }
- const shop=RPG.SHOP[npcOpen];if(!shop)return;npcHeading('Comprar');for(const [id,price]of Object.entries(shop.buy).filter(([id])=>!RPG.ITEMS[id].style&&!RPG.ITEMS[id].shield)){const item=RPG.ITEMS[id],owned=!!(item.slot&&progress.inventory[id]),locked=item.slot&&progress.level<item.level;npcRow(item.name,(item.slot?'Nv. '+item.level+' · '+item.rarity+(item.slot==='weapon'?' · '+RPG.STYLES[RPG.styleOf(id)].name:''):'Recupera '+RPG.potionHeal(progress)+' HP')+' · '+price+' ouro',owned?'Adquirido':locked?'Nv. '+item.level:'Comprar',!owned&&!locked&&progress.gold>=price,()=>npcAction(id,'buy'))}
+ const shop=RPG.SHOP[npcOpen];if(!shop){finishNpcTabs();return;}npcHeading('Comprar');for(const [id,price]of Object.entries(shop.buy).filter(([id])=>!RPG.ITEMS[id].style&&!RPG.ITEMS[id].shield)){const item=RPG.ITEMS[id],owned=!!(item.slot&&progress.inventory[id]),locked=item.slot&&progress.level<item.level;npcRow(item.name,(item.slot?'Nv. '+item.level+' · '+item.rarity+(item.slot==='weapon'?' · '+RPG.STYLES[RPG.styleOf(id)].name:''):'Recupera '+RPG.potionHeal(progress)+' HP')+' · '+price+' ouro',owned?'Adquirido':locked?'Nv. '+item.level:'Comprar',!owned&&!locked&&progress.gold>=price,()=>npcAction(id,'buy'))}
  if(Object.keys(shop.sell).length){npcHeading('Vender materiais');for(const [id,price]of Object.entries(shop.sell)){const count=progress.inventory[id]||0;npcRow(RPG.ITEMS[id].name,'Possui '+count+' · '+price+' ouro/un.','Vender',count>0,()=>npcAction(id,'sell'))}}
+ finishNpcTabs();
 }
 /* Map and journal share the same world geometry. Pins are informational; no map teleport. */
 let mapFloor=1,expeditionMode='map',questFilter='active',mapLocal=false,mapFocus=null;
@@ -929,9 +918,8 @@ function drawWorldMap(canvas,floorId,full=false){
  g.restore();g.strokeStyle='#d0b37d';g.lineWidth=1.2;g.beginPath();g.arc(width/2,height/2,Math.min(width,height)*.46,0,7);g.stroke();g.font=(full?'bold 15px':'bold 10px')+' system-ui';g.fillStyle='#f1d7a5';g.textAlign='center';g.fillText('N',width/2,height*.04+4);
 }
 function renderMap(){drawWorldMap($('minimap'),activeFloor)}
-function openExpedition(mode){if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;expeditionMode=mode;expeditionOpen=true;mapFloor=activeFloor;mapLocal=false;mapFocus=null;paused=true;clearKeys();P.vx=P.vz=0;if(NET.on)NET.send({t:'guard',on:false});if(C.state==='guard')C.state='free';$('menu').style.display='none';$('expeditionPanel').style.display='flex';try{document.exitPointerLock()}catch{}renderExpedition();}
-function toggleExpedition(open){if(open){openExpedition(expeditionMode);return;}expeditionOpen=false;$('expeditionPanel').style.display='none';setPaused(false);try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
-function hideExpedition(){expeditionOpen=false;$('expeditionPanel').style.display='none';}
+function openExpedition(mode){if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;if(!expeditionOpen){mapFloor=activeFloor;mapLocal=false;mapFocus=null;}expeditionMode=mode;showScreen('expedition');renderExpedition();$('expeditionScroll').scrollTop=0;}
+function toggleExpedition(open){if(open)openExpedition(expeditionMode);else resumeGame();}
 function renderExpedition(){if(!expeditionOpen)return;
  $('expeditionTitle').textContent=expeditionMode==='map'?'Atlas dos Reinos':'Diário de Aventura';$('mapView').hidden=expeditionMode!=='map';$('journalView').hidden=expeditionMode!=='journal';for(const b of $('expeditionTabs').querySelectorAll('button'))b.classList.toggle('selected',b.dataset.view===expeditionMode);
  if(expeditionMode==='map'){$('floorTabs').replaceChildren();for(const f of Object.values(W.FLOORS)){const b=document.createElement('button');b.textContent=f.id+' · '+f.short+(f.id>unlocked?' 🔒':'');b.classList.toggle('selected',f.id===mapFloor);b.onclick=()=>{mapFloor=f.id;mapLocal=false;mapFocus=null;renderExpedition()};$('floorTabs').append(b)}
@@ -991,10 +979,10 @@ function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss'
   const cost=dmg*1.2*RPG.guardFactor(progress);if(C.st>=cost){C.st-=cost;C.stT=.9;C.hp-=Math.round(dmg*.1);P.vx-=dx/l*4;P.vz-=dz/l*4;spark(P.x+fx*.6,py,P.z+fz*.6,8,0xffe0a0);C.sh=.5;dmgNum(P.x,P.y+2.2,P.z,'Bloqueado',1);return'block'}
   C.st=0;dmgNum(P.x,P.y+2.6,P.z,'Guarda quebrada',2)}
  C.hp-=dmg;C.inv=.4;C.sh=1;C.hs=.06;dmgNum(P.x,P.y+2,P.z,dmg,2);
- if(C.hp<=0){hideExpedition();C.hp=0;C.state='dead';C.t=0;$('dead').style.display='flex';try{document.exitPointerLock()}catch(e){}}
+ if(C.hp<=0){C.hp=0;C.state='dead';C.t=0;showScreen('dead');}
  else{C.state='hit';C.t=0;C.q=false;P.vx-=dx/l*5;P.vz-=dz/l*5}
  return'hit'}
-$('rez').onclick=()=>{if(NET.on){try{canvas.requestPointerLock()}catch(e){}NET.send({t:'rez'});return}C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.gr=true;$('dead').style.display='none';try{canvas.requestPointerLock()}catch(e){}};
+$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.gr=true;setPaused(false);requestGameLock();};
 function archerCarry(g){const l=g.getObjectByName('motion_aL'),el=g.getObjectByName('motion_eL');if(l&&el){l.rotation.x=-.43;l.rotation.z=.12;el.rotation.x=-.5;}}
 function weaponPose(g,anim='idle',draw=0){
  const style=g.userData.combatStyle,off=g.getObjectByName('avatarOffhand'),right=g.getObjectByName('avatarWeapon');if(!right||!off||!g.visible)return;
@@ -1210,7 +1198,7 @@ function enemiesUpdate(dt){if(NET.on)return netEnemies(dt);if(!isSolo)return;for
 /* ---------- multiplayer (Fase 3) ---------- */
 const NET={on:false,ws:null,id:0,rem:new Map(),acc:0,cred:null,tries:0,chat:[],fatal:false,en:[],send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}};
 const netMsg=t=>{$('net').textContent=t};
-function startSolo(){if(NET.on){notify('Você está online','Feche ou recarregue a página para trocar de modo.');return}clearTimeout(NET.retryTimer);NET.fatal=true;$('dead').style.display='none';if(NET.ws){NET.ws.close();NET.ws=null}try{canvas.requestPointerLock()}catch(e){}if(!isSolo){isSolo=true;hasStarted=true;let data={};try{data=JSON.parse(localStorage.getItem('aetherion-solo-v04'))||{}}catch(e){}populateSolo();unlocked=RPG.unlockValue(data.unlocked);worldCompleted=data.completed===true;trackedQuest=typeof data.trackedQuest==='string'?data.trackedQuest:null;const x=Number.isFinite(data.x)?data.x:0,z=Number.isFinite(data.z)?data.z:0;teleport(...RPG.restorePosition(x,z,unlocked));P.vx=P.vz=P.vy=0;P.gr=true;C.state='free';C.st=100;applyProfile(data.profile,Number.isFinite(data.hp)?Math.max(1,data.hp):RPG.stats(RPG.profile(data.profile)).maxHp);lastPotion=-100;$('mode').textContent='Modo solo · save local';$('chat').style.display='none';}netMsg('');setPaused(false)}
+function startSolo(){if(NET.on){notify('Você está online','Feche ou recarregue a página para trocar de modo.');return}clearTimeout(NET.retryTimer);NET.fatal=true;if(NET.ws){NET.ws.close();NET.ws=null}try{canvas.requestPointerLock()}catch(e){}if(!isSolo){isSolo=true;hasStarted=true;let data={};try{data=JSON.parse(localStorage.getItem('aetherion-solo-v04'))||{}}catch(e){}populateSolo();unlocked=RPG.unlockValue(data.unlocked);worldCompleted=data.completed===true;trackedQuest=typeof data.trackedQuest==='string'?data.trackedQuest:null;const x=Number.isFinite(data.x)?data.x:0,z=Number.isFinite(data.z)?data.z:0;teleport(...RPG.restorePosition(x,z,unlocked));P.vx=P.vz=P.vy=0;P.gr=true;C.state='free';C.st=100;applyProfile(data.profile,Number.isFinite(data.hp)?Math.max(1,data.hp):RPG.stats(RPG.profile(data.profile)).maxHp);lastPotion=-100;$('mode').textContent='Modo solo · save local';$('chat').style.display='none';}netMsg('');setPaused(false)}
 function offlineError(msg){netMsg(msg);setPaused(true);try{document.exitPointerLock()}catch(e){}}
 function netStart(){clearTimeout(NET.retryTimer);if(NET.ws?.readyState===0)return;if(NET.on){setPaused(false);try{canvas.requestPointerLock()?.catch(()=>{})}catch(e){}return}
  const raw=$('serverAddr').value.trim(),cred={name:$('nm').value.trim(),pass:$('pw').value,world:$('wd').value.trim()||'publico'};
@@ -1234,7 +1222,7 @@ function connect(first){let ws;try{ws=new WebSocket(NET.cred.url)}catch(e){retur
   if(m.t==='pong'){NET.ping=Math.round(performance.now()-m.stamp);return;}
   onMsg(m);
  };
- ws.onclose=()=>{clearTimeout(timeout);if(NET.ws!==ws)return;$('play').disabled=false;inventoryOpen=false;atlasOpen=false;hideExpedition();$('atlasPanel').style.display='none';closeNPC(false);$('rpgpanel').style.display='none';$('dead').style.display='none';NET.on=false;NET.ping=null;$('leaveWorld').hidden=true;$('mode').textContent='Desconectado';clearRem();$('chat').style.display='none';$('party').style.display='none';
+ ws.onclose=()=>{clearTimeout(timeout);if(NET.ws!==ws)return;$('play').disabled=false;NET.on=false;NET.ping=null;$('leaveWorld').hidden=true;$('mode').textContent='Desconectado';clearRem();$('chat').style.display='none';$('party').style.display='none';setPaused(true);
   if(NET.fatal||exiting)return;if(!ok&&first)return offlineError('Não foi possível conectar. Confira se o anfitrião está com o jogo aberto, a URL e a versão.');retry()};
  ws.onerror=()=>{};
 }
@@ -1277,7 +1265,7 @@ function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.lengt
 function netTick(dt,st){if(!NET.on)return;remUpdate(dt);NET.acc+=dt;if(NET.acc<.066)return;NET.acc=0;
  const r=n=>Math.round(n*100)/100;NET.send({t:'mv',x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(model.rotation.y),a:st,sp:r(P.spd)})}
 function onMsg(m){switch(m.t){
- case'welcome':unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.st=100;$('dead').style.display='none';applyProfile(m.profile,m.hp);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
+ case'welcome':unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.st=100;applyProfile(m.profile,m.hp);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
  case'shutdown':NET.fatal=true;setPaused(true);netMsg('O anfitrião encerrou o servidor. Seu progresso foi salvo.');break;
  case'profile':applyProfile(m.profile,m.hp);rewardNotice(m.reward);break;
  case'notice':notify('Aetheria',m.message);break;
@@ -1300,8 +1288,8 @@ function onMsg(m){switch(m.t){
    else if(m.r==='hit'||m.r==='gbreak'){if(m.r==='gbreak')dmgNum(P.x,P.y+2.6,P.z,'Guarda quebrada',2);dmgNum(P.x,P.y+2,P.z,m.dmg,2);C.sh=1;C.hs=.06;
     if(C.state!=='dead'){C.state='hit';C.t=0;C.q=false;P.vx-=dx/l*5;P.vz-=dz/l*5}}}
   else{const r=NET.rem.get(m.id);if(r)dmgNum(r.x,r.y+2,r.z,m.r==='parry'?'PARRY!':m.r==='block'?'Bloqueado':m.dmg,m.r==='hit'?2:1)}break}
- case'died':if(m.id===NET.id){inventoryOpen=false;atlasOpen=false;hideExpedition();$('atlasPanel').style.display='none';$('menu').style.display='none';closeNPC(false);$('rpgpanel').style.display='none';paused=false;C.state='dead';C.t=0;$('dead').style.display='flex';try{document.exitPointerLock()}catch(e){}}break;
- case'rez':if(m.id===NET.id){C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;teleport(m.x,m.z);$('dead').style.display='none'}break}}
+ case'died':if(m.id===NET.id){C.state='dead';C.t=0;showScreen('dead');}break;
+ case'rez':if(m.id===NET.id){C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;teleport(m.x,m.z);setPaused(false)}break}}
 const beaconTex=tex(64,64,(g)=>{g.clearRect(0,0,64,64);g.translate(32,32);g.rotate(Math.PI/4);g.fillStyle='#efca83';g.fillRect(-13,-13,26,26);g.strokeStyle='#fff0bc';g.lineWidth=3;g.strokeRect(-13,-13,26,26);g.fillStyle='#263947';g.fillRect(-6,-6,12,12);});
 const questBeacon=new T.Sprite(new T.SpriteMaterial({map:beaconTex,transparent:true,depthWrite:false,depthTest:true}));questBeacon.scale.set(.65,.65,1);questBeacon.visible=false;scene.add(questBeacon);
 /* ---------- partículas ambientais ---------- */
@@ -1363,13 +1351,7 @@ function frame(now){
  }
 
 }
-let atlasOpen=false;
-function toggleAtlas(open=!atlasOpen){
- if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;
- atlasOpen=open;$('atlasPanel').style.display=open?'flex':'none';
- if(open){paused=true;$('menu').style.display='none';clearKeys();P.vx=P.vz=0;if(NET.on)NET.send({t:'guard',on:false});if(C.state==='guard')C.state='free';try{document.exitPointerLock()}catch{}}
- else{setPaused(false);try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
-}
+function toggleAtlas(open=!atlasOpen){if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;if(open)showScreen('bestiary');else resumeGame();}
 $('leaveWorld').onclick=()=>{if(!NET.on)return;NET.fatal=true;clearTimeout(NET.retryTimer);NET.send({t:'guard',on:false});const ws=NET.ws;NET.ws=null;NET.on=false;ws?.close();clearRem();clearEnemies();$('chat').style.display='none';$('party').style.display='none';$('mode').textContent='Menu';$('play').textContent='Entrar no mundo online';setPaused(true);netMsg('Você saiu do mundo. O anfitrião continua ativo.');refreshInvite();};
 $('atlasButton').onclick=()=>toggleAtlas();$('atlasClose').onclick=()=>toggleAtlas(false);
 POL.init();POL.initAtlas(RPG);
@@ -1399,8 +1381,8 @@ function partyHUD(){
 }
 let localMisses=0;
 if(exitToken)setInterval(async()=>{if(exiting)return;try{const r=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error();localMisses=0;}catch(e){if(++localMisses<2)return;saveSolo();exiting=true;NET.fatal=true;clearTimeout(NET.retryTimer);NET.ws?.close();NET.on=false;isSolo=false;setPaused(true);$('play').disabled=$('soloPlay').disabled=$('exitGame').disabled=true;netMsg('O servidor local foi encerrado. Feche esta janela.');window.close();}},4000);
-setInterval(saveSolo,5000);window.addEventListener('pagehide',saveSolo);renderRPG();renderMap();
-window.__aeth={living,P,cam,K,C,ENS,NET,CIR,BOX,assetState,npcGroups,CITY:RPG.CITY,W,model,root,motionJoints,npcActors,tryMove,step,weaponTemplates,weaponLook,motionApply,copyHero,cityRoot,luminaGroup,upperGroups,portals,scene,camera,renderer,teleport,usePortal,get unlocked(){return unlocked;},get activeFloor(){return activeFloor;}};
+setPaused(true);setInterval(saveSolo,5000);window.addEventListener('pagehide',saveSolo);renderRPG();renderMap();
+window.__aeth={get uiScreen(){return uiScreen;},living,P,cam,K,C,ENS,NET,CIR,BOX,assetState,npcGroups,CITY:RPG.CITY,W,model,root,motionJoints,npcActors,tryMove,step,weaponTemplates,weaponLook,motionApply,copyHero,cityRoot,luminaGroup,upperGroups,portals,scene,camera,renderer,teleport,usePortal,get unlocked(){return unlocked;},get activeFloor(){return activeFloor;}};
 requestAnimationFrame(frame);
 })();
 </script>
