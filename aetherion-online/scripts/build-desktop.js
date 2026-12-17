@@ -13,7 +13,9 @@ try{
  const bundled=path.join(work,'launcher.cjs'),blob=path.join(work,'sea.blob'),config=path.join(work,'sea.json');
  // Use same Node release for the SEA blob and the target executable; no machine-dependent code cache.
  const esbuild=require(path.join(toolchain,'node_modules','esbuild'));esbuild.buildSync({entryPoints:[path.join(root,'desktop','launcher.js')],outfile:bundled,bundle:true,platform:'node',format:'cjs',target:'node24',external:['bufferutil','utf-8-validate'],legalComments:'inline'});
- fs.writeFileSync(config,JSON.stringify({main:bundled,output:blob,disableExperimentalSEAWarning:true,useSnapshot:false,useCodeCache:false,assets:{'index.html':path.join(root,'public','index.html'),'rpg.js':path.join(root,'public','rpg.js'),'three.min.js':path.join(root,'node_modules','three','build','three.min.js')}}));
+ const assets={'index.html':path.join(root,'public','index.html'),'rpg.js':path.join(root,'public','rpg.js'),'three.min.js':path.join(root,'node_modules','three','build','three.min.js'),'gltf-loader.js':path.join(root,'node_modules','three','examples','js','loaders','GLTFLoader.js')};
+ const castle=path.join(root,'public','assets','skycastle.glb');if(fs.existsSync(castle))assets['skycastle.glb']=castle;
+ fs.writeFileSync(config,JSON.stringify({main:bundled,output:blob,disableExperimentalSEAWarning:true,useSnapshot:false,useCodeCache:false,assets}));
  run(process.execPath,['--experimental-sea-config',config]);
  const bin=fs.readFileSync(source);
  if(target==='win-x64'){
