@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.6 — Empunhaduras da Vigília
+- Calibra cinco cabos de espada, inverte o eixo das lâminas Orc e centraliza as armas medievais na mão.
+- Nova mão direita com dedos curvados no encaixe, fallback centrado e troca robusta de modelos em solo e rede.
+- Preserva mapa, colisões, animações de combate e saves; claymore ainda usa animações de uma mão.
+
 ## 0.5.5 — Reino de Aetheria
 - Cidade modular substitui o diorama: nove casas texturizadas, três interiores públicos, ruas, muralhas, praça e portões.
 - Dimensões e obstáculos compartilhados pelo renderizador e servidor; quatro degraus circulares e portas sem colisão de bloco inteiro.
