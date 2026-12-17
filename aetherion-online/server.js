@@ -1,10 +1,11 @@
 'use strict';
-/* Aetherion Online — servidor 0.4.0.
+/* Aetherion Online — servidor 0.5.0.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const RPG = require('./public/rpg');
+let sea;try{sea=require('node:sea')}catch(e){}
 const PORT = +process.env.PORT || 3000, MAXP = 20;
 const DATA = process.env.DATA_FILE || path.join(__dirname, 'data', 'chars.json');
 const now = () => performance.now() / 1000;
@@ -40,6 +41,7 @@ const CIR = [], BOX = [], nearHouse = (x, z, r) => Math.hypot(x - HX, z - HZ) < 
   rocks.forEach(r => CIR.push([r[0], r[1], r[2] * .95, r[2] * .8]));
   for (const [x, z] of [[HX + 3.6, HZ + 3.2], [HX + 4.5, HZ + 2.7], [HX - 3.8, HZ + 3.4]]) CIR.push([x, z, .5, 1]);
   BOX.push([HX - 3.25, HZ - 2.75, HX + 3.25, HZ + 2.75, 6]); }
+BOX.push(...RPG.VILLAGE_BOXES);
 function wallBetween(ax, az, bx, bz) { for (let i = 1; i < 6; i++) { const x = lerp(ax, bx, i / 6), z = lerp(az, bz, i / 6);
   for (const c of CIR) if (c[3] >= 50 && (x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2]) return true;
   for (const b of BOX) if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) return true; } return false; }
@@ -123,7 +125,7 @@ function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x
 /* ---- entrada de jogadores ---- */
 const NAME = /^[\p{L}\p{N}_ -]{2,16}$/u, WCODE = /^[A-Za-z0-9_-]{1,24}$/;
 const err = (c, msg) => { send(c.ws, { t: 'err', msg }); };
-function join(c, m) { const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
+function join(c, m) { if(m.version&&m.version!==RPG.VERSION)return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
   if (!NAME.test(name)) return err(c, 'Nome inválido (2 a 16 letras, números, espaço, _ ou -).');
   if (!WCODE.test(code)) return err(c, 'Código de mundo inválido (letras, números, _ ou -).');
   if (pass.length < 4 || pass.length > 64) return err(c, 'A senha deve ter de 4 a 64 caracteres.');
@@ -136,7 +138,7 @@ function join(c, m) { const name = String(m.name || '').trim(), code = String(m.
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
   const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: 0, z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
-  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp });
+  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, version:RPG.VERSION });
   bc(w, { t: 'join', p: pub(p) }, p); }
 function leave(c) { const p = c.p; if (!p) return; c.p = null; persist(p);
   p.w.players.delete(p.id); bc(p.w, { t: 'leave', id: p.id }); save(); }
@@ -154,15 +156,32 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'guard': if (p.dead) return; if (m.on && !p.guard) p.gAt = t; p.guard = !!m.on; break;
     case 'dodge': if (p.dead || p.stm < 18 || t < p.inv - .1) return; p.stm -= 18; p.stT = t + .9; p.inv = t + .24; p.guard = false; break;
     case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 200); if (!text || t - p.lastChat < .6) return; p.lastChat = t; bc(w, { t: 'chat', from: p.name, text }); break; }
+    case 'npc': {
+      if(p.dead||!RPG.npcNear(m.npc,p.x,p.z)){send(p.ws,{t:'notice',message:'Aproxime-se do NPC para interagir.'});break;}
+      const before=RPG.stats(p.rpg).maxHp;
+      const result=m.npc==='captain'?RPG.questAction(p.rpg,m.id,m.action):RPG.trade(p.rpg,m.npc,m.id,m.action);
+      if(result.ok){if(result.reward?.levels)p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+RPG.stats(p.rpg).maxHp-before);persist(p);syncProfile(p,result.reward);save();}
+      send(p.ws,{t:'notice',message:result.message});break;
+    }
     case 'equip': if(!p.dead&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;p.hp=hp;persist(p);syncProfile(p);save();break; }
     case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = 100; p.x = 0; p.z = 0; p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
-const srv = http.createServer((req, res) => { const u = req.url.split('?')[0];
-  if (u === '/' || u === '/index.html') fs.readFile(path.join(__dirname, 'public', 'index.html'), (e, b) => { if (e) { res.writeHead(500); return res.end('erro'); } res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(b); });
-  else if (u === '/three.min.js') fs.readFile(path.join(__dirname,'node_modules','three','build','three.min.js'),(e,b)=>{if(e){res.writeHead(500);return res.end('erro');}res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'public, max-age=3600'});res.end(b);});
-  else if (u === '/rpg.js') fs.readFile(path.join(__dirname,'public','rpg.js'),(e,b)=>{if(e){res.writeHead(500);return res.end('erro');}res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-cache'});res.end(b);});
-  else if (u === '/health') { res.writeHead(200); res.end('ok'); } else { res.writeHead(404); res.end(); } });
+const ASSETS={
+  '/': ['index.html','public/index.html','text/html; charset=utf-8'],
+  '/index.html':['index.html','public/index.html','text/html; charset=utf-8'],
+  '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
+  '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
+};
+const srv=http.createServer((req,res)=>{
+ const u=req.url.split('?')[0];
+ if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end()}
+ if(u==='/health'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok')}
+ if(u==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-cache'});return res.end(JSON.stringify({name:'Aetherion Online',version:RPG.VERSION}))}
+ if(!Object.prototype.hasOwnProperty.call(ASSETS,u)){res.writeHead(404);return res.end()}
+ const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead(500);return res.end('erro')}res.writeHead(200,{'Content-Type':type,'Cache-Control':asset==='three.min.js'?'public, max-age=3600':'no-cache','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bin)};
+ if(sea?.isSea()){try{done(null,Buffer.from(sea.getAsset(asset)))}catch(err){done(err)}}else fs.readFile(path.join(__dirname,file),done);
+});
 const wss = new WebSocketServer({ server: srv, maxPayload: 2048 });
 wss.on('connection', ws => { const c = { ws, p: null, tok: 40, last: Date.now() };
   ws.on('message', buf => { const n = Date.now(); c.tok = Math.min(60, c.tok + (n - c.last) / 1000 * 40); c.last = n; if (--c.tok < 0) return;
@@ -172,5 +191,9 @@ wss.on('connection', ws => { const c = { ws, p: null, tok: 40, last: Date.now() 
 let tick = 0;
 setInterval(() => { tick++; for (const w of worlds.values()) { if (!w.players.size) continue; stepWorld(w, 1 / 30); if (tick % 2 === 0) snapshot(w); } }, 1000 / 30);
 setInterval(() => { for (const w of worlds.values()) for (const p of w.players.values()) { persist(p); } save(); }, 20000);
-if (require.main === module) { srv.listen(PORT, '0.0.0.0', () => console.log('Aetherion Online em http://localhost:' + PORT)); const stop=()=>{for(const w of worlds.values())for(const p of w.players.values())persist(p);save();process.exit();}; process.on('SIGINT',stop);process.on('SIGTERM',stop); }
-module.exports = { CIR, BOX, H, srv };
+function startServer(port=PORT,host='0.0.0.0'){
+ return new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(port,host,()=>{srv.removeListener('error',reject);console.log('Aetherion Online em http://localhost:'+srv.address().port);resolve(srv.address().port)});});
+}
+function stopServer(){for(const w of worlds.values())for(const p of w.players.values())persist(p);save();process.exit();}
+if(require.main===module){startServer().catch(e=>{console.error(e.message);process.exit(1)});process.on('SIGINT',stopServer);process.on('SIGTERM',stopServer);}
+module.exports = { CIR, BOX, H, srv, startServer, stopServer };
