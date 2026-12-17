@@ -38,3 +38,35 @@ test('espadas: centro do cabo segue a mão em poses rotacionadas e diferentes es
   holder.remove(template);
  }
 });
+
+test('escudo: 60 ciclos de guarda/repouso sem acumular rotação ou deformar o braço',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require.resolve('../public/index.html'),'utf8');
+ const start=html.indexOf('function weaponPose('),end=html.indexOf('function combatPose(',start);
+ const c={T,WEAP:W,clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};vm.runInNewContext(html.slice(start,end)+'\nthis.pose=weaponPose;',c);
+ function rig(yaw){
+  const g=new T.Group();g.rotation.y=yaw;g.userData.hasShield=true;g.userData.combatStyle='knight';
+  const joints=[];for(const side of ['L','R']){
+   const sh=new T.Group();sh.name='motion_a'+side;sh.position.set(side==='L'?.212:-.212,1.35,0);g.add(sh);
+   const el=new T.Group();el.name='motion_e'+side;el.position.set(0,-.29,0);sh.add(el);
+   const hand=new T.Group();hand.position.set(0,-.255,0);el.add(hand);
+   const socket=new T.Group();socket.name=side==='L'?'avatarOffhand':'avatarWeapon';socket.position.set(side==='L'?-.014:.014,-.029,.005);hand.add(socket);
+   sh.rotation.set(-.12,.19,side==='L'?.11:-.11);el.rotation.set(-.27,.14,.08);socket.rotation.x=side==='L'?0:W.SOCKET.angle;
+   joints.push(sh,el,socket);
+  }
+  return {g,joints};
+ }
+ for(const yaw of [0,.73,-2.08]){
+  const {g,joints}=rig(yaw),base=joints.map(o=>o.quaternion.clone()),off=g.getObjectByName('avatarOffhand');
+  let lastIdle=null;
+  for(let i=0;i<60;i++){
+   c.pose(g,'guard');g.updateMatrixWorld(true);
+   const q=g.getWorldQuaternion(new T.Quaternion()),normal=new T.Vector3(0,0,1).applyQuaternion(off.getWorldQuaternion(new T.Quaternion()));
+   near(normal,new T.Vector3(0,0,1).applyQuaternion(q),1e-5);
+   c.pose(g,'idle');g.updateMatrixWorld(true);
+   near(new T.Vector3(0,1,0).applyQuaternion(off.getWorldQuaternion(new T.Quaternion())),new T.Vector3(0,1,0).applyQuaternion(q),1e-5);
+   const p=off.getWorldPosition(new T.Vector3());if(lastIdle)near(p,lastIdle,1e-5);lastIdle=p;
+   W.restorePose(g);joints.forEach((o,k)=>assert.ok(o.quaternion.angleTo(base[k])<1e-6,'joint drift'));
+  }
+  g.userData.hasShield=false;c.pose(g,'idle');joints.forEach((o,k)=>assert.ok(o.quaternion.angleTo(base[k])<1e-6));
+ }
+});

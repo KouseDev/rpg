@@ -1,8 +1,22 @@
-# Aetherion Online — 0.7.7 Beta Estabilidade
+# Aetherion Online — 0.7.8 Beta Mestre de Jogo
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
-## 0.7.7 Beta Estabilidade
+## 0.7.8 Beta Mestre de Jogo
+- Escudo: a pose temporária de defesa é restaurada antes de cada animação; braço e soquete deixam de acumular rotações. A face fica vertical no repouso e virada à frente na guarda, inclusive para jogadores remotos.
+- Painel privado Mestre de jogo: adicionar ouro, definir nível de 1 a 50 e adquirir qualquer arma/armadura existente. Operações apenas no próprio personagem em zonas seguras e gravadas pelo servidor.
+- Permissões desativadas por padrão: configure nome do dono e uma chave privada no host. Autenticação de sessão separada, limite de tentativas, bloqueio manual e desconexão revogam o acesso. Sem segredo no cliente, no banco ou no Git.
+- Saves, níveis, inventário e conquistas dos demais jogadores preservados. Todos precisam atualizar o executável/protocolo para 0.7.8.
+
+### Ativar painel de proprietário na nuvem
+No serviço existente do Render (aetherion-online), abra Environment e configure:
+- AETHERION_OWNER_NAME: nome exato do seu personagem (comparação sem distinguir maiúsculas).
+- AETHERION_OWNER_KEY: chave privada aleatória de 32 a 256 caracteres. Use Generate no Render; nunca a coloque no Git, convite, EXE ou chat.
+- AETHERION_OWNER_WORLD (opcional, recomendado): código exato do seu mundo, para limitar a permissão a um único mundo.
+
+Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona segura. Esc > Painel do mestre de jogo, informe a chave privada e desbloqueie. O botão só aparece para a conta elegível; os comandos são validados no servidor e não podem alterar personagens de terceiros. O acesso é revogado ao bloquear ou desconectar. O painel exige HTTPS ou servidor local. Não altera desbloqueios de andares nem concede conquistas. Alterar o nível reinicia o XP do nível atual; reduzir nível pode desequipar itens que exigem nível superior. Não há chave padrão.
+
+## 0.7.7 Beta Estabilidade (histórico)
 - Acesso à forja do Kael e à taverna sem colisores obsoletos; câmera com consulta de colisão única por raio e iluminação interna estável.
 - Telhados, empenas, torres e fundações corrigidos; casas importadas assentadas como unidades completas em terreno irregular.
 - NPCs viram antes de caminhar, com marcha baseada em deslocamento e eixo anatômico dos modelos importados.
@@ -19,21 +33,21 @@ RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por 
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e do protocolo é 0.7.7. Todos devem atualizar o executável; os assets privados continuam embutidos no EXE. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e do protocolo é 0.7.8. Todos devem atualizar o executável; os assets privados continuam embutidos no EXE. O navegador também funciona, com os visuais de reserva quando assets opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
 3. Em Environment Variables: `SUPABASE_URL=https://SEU-PROJETO.supabase.co` e `SUPABASE_SECRET_KEY=sb_secret_...` (a chave secreta do painel Supabase; nunca Git, cliente, chat ou log). O Render fornece `PORT`. A ausência/configuração inválida de credenciais no Render interrompe o servidor em vez de começar um save vazio.
-4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos completos, abram o EXE 0.7.7, que preenche o endereço do Render automaticamente. O EXE 0.7.4 também funciona: colem a URL HTTPS no campo Servidor de um amigo. Usem Copiar convite para enviar o endereço e o código exato de mundo juntos, e senhas exclusivas. Para hospedar no computador, apague o endereço ou use `--local`. O modo solo mantém seu save separado. Após repouso do Render Free, aguarde as tentativas de reconexão durante o despertar. Se a página estiver parada mesmo após carregar, confira WebGL e aceleração gráfica.
+4. Faça o deploy, espere o servidor emitir `Save cloud carregado.` e a URL HTTPS ficar acessível. Compartilhe a URL apenas com amigos. Para manter os gráficos completos, abram o EXE 0.7.8, que preenche o endereço do Render automaticamente. Executáveis anteriores não são compatíveis com o protocolo atual; colem a URL HTTPS no campo Servidor de um amigo caso necessário. Usem Copiar convite para enviar o endereço e o código exato de mundo juntos, e senhas exclusivas. Para hospedar no computador, apague o endereço ou use `--local`. O modo solo mantém seu save separado. Após repouso do Render Free, aguarde as tentativas de reconexão durante o despertar. Se a página estiver parada mesmo após carregar, confira WebGL e aceleração gráfica.
 5. Use uma única instância do servidor. Escritas de snapshot são serializadas, com revisão condicional para rejeitar sobrescritas de uma segunda instância e repetição segura quando a resposta é perdida. Se falhar, o servidor mantém alterações na memória e tenta novamente; uma interrupção abrupta durante falha de rede pode perder mudanças ainda não confirmadas. Não é um sistema de backup: exporte o save periodicamente de forma privada.
 
 Sem as duas variáveis e fora do Render, mantém o arquivo JSON local, com escrita atômica. Não use o mesmo banco em várias instâncias/testes. A migração de personagens do PC exige backup e importação deliberada, sem sobrescrever o banco ativo. O plano grátis pode suspender por inatividade, e capacidade/latência sob carga ainda precisam de playtest. O Supabase guarda o progresso; não simula o jogo nem renderiza 3D.
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.7-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.8-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.7-win-x64.exe --port 3001` no terminal.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.8-win-x64.exe --port 3001` no terminal.
 - Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.6 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.

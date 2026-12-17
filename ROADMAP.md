@@ -21,6 +21,7 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.7.2 Beta — Reinos Vivos:** quatro biomas enriquecidos, 740 posições de cenário, 14 locais novos, 8 bacias, 31 moradores cosméticos e 47 missões; mitigação de desempenho e testes de colisão/rotas.
 - **0.7.3 Beta — Interface da Vigília:** HUD responsivo, controlador de telas, inventário e serviços por abas, mapa/diário/bestiário com rolagem e correções de sobreposição.
 - **0.7.4 Beta — Expedição Leve:** preset de desempenho, tiles, culling, lotes de cenário, carregamento sob demanda e métricas de FPS. Playtest em hardware antigo pendente.
+- **0.7.8 Beta Mestre de Jogo:** pose de escudo sem acúmulo de rotações, regressão visual e de rede; painel individual do dono com chave de ambiente, validação server-side e persistência.
 - **0.7.7 Beta Estabilidade:** correções de colisão, câmera, telhados e orientação dos NPCs; distribuição e renascimento de monstros com aggro coordenado; playtest em grupo pendente.
 - **0.7.6 Beta Combate:** arco carregável, escudo funcional, encaixes do montante, regressão de movimento e conquista individual; validar animações e colisões em sessão Windows com amigos.
 - **0.7.5 Beta Cloud:** persistência Supabase, configuração Render, protocolo 0.7.4 mantido; teste de implantação real e carga pendentes.

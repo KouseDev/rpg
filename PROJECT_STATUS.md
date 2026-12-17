@@ -1,6 +1,12 @@
 # Estado do projeto
 
-Versão proposta: 0.7.7 Beta Estabilidade, base 0.7.6.
+Versão proposta: 0.7.8 Beta Mestre de Jogo, base 0.7.7.
+
+- Escudo: a pose temporária de defesa é restaurada antes de cada animação; braço e soquete deixam de acumular rotações. A face fica vertical no repouso e virada à frente na guarda, inclusive para jogadores remotos.
+- Painel privado Mestre de jogo: adicionar ouro, definir nível de 1 a 50 e adquirir qualquer arma/armadura existente. Operações apenas no próprio personagem em zonas seguras e gravadas pelo servidor.
+- Permissões desativadas por padrão: configure nome do dono e uma chave privada no host. Autenticação de sessão separada, limite de tentativas, bloqueio manual e desconexão revogam o acesso. Sem segredo no cliente, no banco ou no Git.
+- Saves, níveis, inventário e conquistas dos demais jogadores preservados. Todos precisam atualizar o executável/protocolo para 0.7.8.
+
 
 - Acesso à forja do Kael e à taverna sem colisores obsoletos; câmera com consulta de colisão única por raio e iluminação interna estável.
 - Telhados, empenas, torres e fundações corrigidos; casas importadas assentadas como unidades completas em terreno irregular.

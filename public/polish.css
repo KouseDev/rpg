@@ -62,7 +62,7 @@ body:not([data-screen=play]) .dn{visibility:hidden}@keyframes rise{to{transform:
 .k0{color:#fff}.k1{color:#7fd0ff}.k2{color:#ff6b6b}.kc{color:#ffd24a;font-size:24px}
 /* Dialogs: header and controls stay visible; content scrolls within the screen. */
 .screen{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:clamp(8px,2vh,24px) clamp(10px,2vw,30px);background:#061119d9;backdrop-filter:blur(5px)}
-body[data-screen=menu] #menu,body[data-screen=inventory] #rpgpanel,body[data-screen=npc] #npcpanel,body[data-screen=bestiary] #atlasPanel,body[data-screen=expedition] #expeditionPanel,body[data-screen=dead] #dead{display:flex}
+body[data-screen=menu] #menu,body[data-screen=inventory] #rpgpanel,body[data-screen=npc] #npcpanel,body[data-screen=bestiary] #atlasPanel,body[data-screen=expedition] #expeditionPanel,body[data-screen=dead] #dead,body[data-screen=owner] #ownerPanel{display:flex}
 .card,.expedition-card{width:min(100%,900px);max-height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px;padding:clamp(12px,2vw,24px);background:linear-gradient(145deg,#1b303a,#101f2a 75%);border:1px solid #baa17a80;border-radius:12px;box-shadow:0 22px 90px #0008}
 .screen header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-shrink:0}
 .screen header button{flex:none;padding:8px 12px;background:#263b46;color:#f4e4c4;border-color:#baa17a70;font-size:12px}
@@ -136,3 +136,17 @@ body[data-screen=menu] #menu,body[data-screen=inventory] #rpgpanel,body[data-scr
 /* Compact bow charge meter, separate from the HUD and crosshair. */
 #bowCharge{position:fixed;z-index:3;pointer-events:none;left:50%;top:calc(50% + 30px);transform:translateX(-50%);width:124px;text-align:center;color:#f6e5bf;font-size:11px;text-shadow:0 1px 3px #000}
 #bowCharge[hidden]{display:none}#bowCharge i{display:block;height:5px;border-radius:4px;background:#132635cc;margin-top:5px;overflow:hidden;border:1px solid #b59d71aa}#bowCharge b{display:block;height:100%;width:0;background:#e5c17d}
+
+/* Private owner console uses the same exclusive screen/focus controller. */
+#ownerPanel .owner-card{max-width:780px}
+#ownerStatus{color:var(--teal);background:#0d202a;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-wrap:anywhere}
+.owner-auth{display:grid;gap:12px;max-width:450px;margin:12px auto 18px}
+.owner-summary{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.owner-summary>div,.owner-section{background:#10242d;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.owner-summary strong{display:block;color:var(--gold);font-size:20px;overflow-wrap:anywhere}
+.owner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.owner-section{display:grid;gap:10px}.owner-section p{font-size:12px;color:var(--muted)}
+.owner-section input[type=number]{width:50%;min-width:0}
+.owner-equipment{grid-column:1/-1}.owner-equipment select{width:100%}
+.owner-lock{background:#263b46;color:#e8d8bb;margin-top:12px}
+@media(max-width:560px){.owner-grid{grid-template-columns:1fr}.owner-summary{grid-template-columns:1fr 1fr}.owner-summary>div:first-child{grid-column:1/-1}}

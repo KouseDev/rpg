@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.7.7 Beta Estabilidade</title>
+<title>Aetherion Online — 0.7.8 Beta Mestre de Jogo</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.7.7 Beta Estabilidade</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.7.8 Beta Mestre de Jogo</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Expedição dos Reinos</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -49,9 +49,21 @@
 <label>Inverter eixo vertical <input id="inv" type="checkbox"></label>
 </details>
 <div id="net" style="min-height:1.4em;font-size:12.5px"></div>
-<button id="continueGame" hidden>Continuar aventura</button><button id="play">Entrar no mundo online</button><button id="soloPlay">Jogar solo (save separado)</button><button id="leaveWorld" class="secondary" hidden>Sair do mundo (manter servidor)</button><button id="exitGame">Salvar e sair</button>
+<button id="continueGame" hidden>Continuar aventura</button><button id="play">Entrar no mundo online</button><button id="soloPlay">Jogar solo (save separado)</button><button id="leaveWorld" class="secondary" hidden>Sair do mundo (manter servidor)</button><button id="ownerOpen" class="secondary" hidden>Painel do mestre de jogo</button><button id="exitGame">Salvar e sair</button>
 <details><summary>Controles do jogo</summary><small>WASD mover · Shift correr · Espaço pular · mouse ou J atacar (arco: segure e solte) · R golpe pesado (arco: segure e solte) · botão direito ou L defender · Q esquivar · E interagir · I inventário · B bestiário · M mapa · U diário · H poção · Enter chat · Esc menu.</small></details>
 </div></div></div>
+<div id="ownerPanel" class="screen" role="dialog" aria-label="Painel do mestre de jogo" inert>
+<section class="card owner-card"><header><div><small>ACESSO PRIVADO</small><h2>Mestre de jogo</h2></div><button id="ownerClose">Voltar ao menu</button></header>
+<p id="ownerStatus" role="status" aria-live="polite">Acesso exclusivo do proprietário.</p>
+<div class="panel-scroll" id="ownerScroll">
+<form id="ownerAuthForm" class="owner-auth"><label for="ownerKey">Chave de administração</label><input id="ownerKey" type="password" maxlength="256" autocomplete="off" spellcheck="false" placeholder="Chave privada do servidor" required><button type="submit" id="ownerLogin">Desbloquear painel</button><small>Use a chave configurada no Render. Nunca compartilhe com outros jogadores.</small></form>
+<div id="ownerControls" hidden><div class="owner-summary"><div><small>Personagem</small><strong id="ownerCharacter"></strong></div><div><small>Nível</small><strong id="ownerLevelNow"></strong></div><div><small>Ouro</small><strong id="ownerGoldNow"></strong></div></div>
+<div class="owner-grid">
+<section class="owner-section"><h3>Ouro</h3><p>Adicione moedas à sua própria conta.</p><label>Quantidade <input id="ownerGold" type="number" min="1" max="99999999" step="1" value="1000"></label><button id="ownerGoldAdd">Adicionar ouro</button></section>
+<section class="owner-section"><h3>Progressão</h3><p>Alterar o nível reinicia o XP do nível atual.</p><label>Nível (1–50) <input id="ownerLevel" type="number" min="1" max="50" step="1" value="50"></label><button id="ownerLevelSet">Definir nível</button></section>
+<section class="owner-section owner-equipment"><h3>Equipamentos</h3><label for="ownerItem">Arma ou armadura</label><select id="ownerItem"></select><label><span>Equipar imediatamente (se tiver nível)</span><input type="checkbox" id="ownerEquip" checked></label><button id="ownerGrant">Adicionar equipamento</button></section>
+</div><small>As alterações são salvas no servidor, afetam apenas seu personagem e só podem ser feitas em uma zona segura. Chefes e conquistas continuam com as regras normais.</small><button class="owner-lock" id="ownerLock">Bloquear painel</button></div>
+</div></section></div>
 <div id="npcpanel" class="screen" role="dialog" aria-label="Interagir com NPC" inert><section class="card" aria-label="Interagir com NPC"><header><div><span id="npcRole"></span><h2 id="npcName"></h2></div><button id="npcClose">Voltar [E]</button></header><p id="npcDialogue"></p><div id="npcBalance"></div><nav id="npcTabs" class="tabs" aria-label="Serviços"></nav><div id="npcContent" class="panel-scroll"></div></section></div>
 <div id="rpgpanel" class="screen" role="dialog" aria-label="Personagem e inventário" inert><section class="card" aria-label="Inventário do personagem"><header><h2>Personagem e inventário</h2><button id="rpgclose">Voltar [I]</button></header>
 <div id="profileStats"></div><nav id="inventoryTabs" class="tabs" aria-label="Inventário"><button data-inventory="gear" class="selected">Equipamento e itens</button><button data-inventory="look">Aparência</button></nav>
@@ -314,7 +326,7 @@ function applyLook(g,raw,armor='cloth',weapon='training'){const a=RPG.appearance
  g.traverse(o=>{if(o.isMesh)for(const m of (Array.isArray(o.material)?o.material:[o.material])){const k=m?.userData?.avatarPart;if(k==='skin'||k==='hair'||k==='cloth')m.color.setHex(palette[k][a[k]]).convertSRGBToLinear();if(k==='armor')m.color.setHex(palette.armor[armor]||0xaab4c4).convertSRGBToLinear();if(k==='blade'||k==='glow')m.color.setHex(palette.blade[weapon]||palette.blade.training);}});
  for(let i=0;i<3;i++)g.getObjectByName('avatarHair'+i).visible=i===(a.style===3?0:a.style);g.getObjectByName('avatarArmor').visible=armor!=='cloth';weaponLook(g,weapon);styleAdventurer(g,a);
 }
-function copyHero(){const layer=model.getObjectByName(skinLayerName);if(layer)model.remove(layer);const g=model.clone(true);const mats=new Map(),original=[],clones=[],map=new Map();model.traverse(o=>original.push(o));g.traverse(o=>clones.push(o));original.forEach((o,i)=>map.set(o,clones[i]));
+function copyHero(){WEAP.restorePose(model);const layer=model.getObjectByName(skinLayerName);if(layer)model.remove(layer);const g=model.clone(true);const mats=new Map(),original=[],clones=[],map=new Map();model.traverse(o=>original.push(o));g.traverse(o=>clones.push(o));original.forEach((o,i)=>map.set(o,clones[i]));
  const cloneMat=m=>{if(!m?.userData?.avatarPart)return m;if(!mats.has(m))mats.set(m,m.clone());return mats.get(m)};
  for(let i=0;i<original.length;i++){const src=original[i],o=clones[i];if(!o.isMesh)continue;o.material=Array.isArray(src.material)?src.material.map(cloneMat):cloneMat(src.material);if(o.isSkinnedMesh){o.skeleton=src.skeleton.clone();o.skeleton.bones=src.skeleton.bones.map(b=>map.get(b));o.bind(o.skeleton,src.bindMatrix);o.frustumCulled=false;}}
  if(layer)model.add(layer);baseMeshVisibility(g,true);g.userData.look='';g.getObjectByName('avatarWeapon').userData.classSig='';return g;
@@ -652,6 +664,7 @@ W.gates.forEach(gateSign);
 }
 // Armas: as cinco espadas têm calibração própria, medida no GLB.
 function weaponLook(g,weapon){
+ WEAP.restorePose(g);
  const holder=g.getObjectByName('avatarWeapon'),off=g.getObjectByName('avatarOffhand');if(!holder||!off)return;
  const item=RPG.ITEMS[weapon]||RPG.ITEMS.training,style=RPG.styleOf(weapon),custom=style!=='knight',sig=weapon+'|'+style;
  // Reapply when an imported sword arrives; avoid duplicating custom meshes on snapshots.
@@ -663,7 +676,7 @@ function weaponLook(g,weapon){
  }
  if(custom){const old=holder.getObjectByName('importedWeapon');if(old)holder.remove(old);holder.getObjectByName('fallbackWeapon').visible=false;holder.userData.weapon=weapon;}
  else WEAP.equip(holder,weapon,weaponTemplates);
- off.visible=holder.visible;off.rotation.x=style==='archer'?0:style==='knight'&&item.shield?0:WEAP.SOCKET.angle;
+ off.visible=holder.visible;holder.rotation.set(WEAP.SOCKET.angle,0,0);off.rotation.set(style==='archer'?0:style==='knight'&&item.shield?0:WEAP.SOCKET.angle,0,0);
  g.userData.combatStyle=style;g.userData.hasShield=!!item.shield;
 }
 
@@ -704,8 +717,8 @@ const K={},P={x:SPAWN[0],y:walkHeight(SPAWN[0],SPAWN[1]),z:SPAWN[1],vx:0,vz:0,vy
 const cam={yaw:0,pitch:.28,d:5.6,dd:5.6,cd:5.6,t:new T.Vector3(P.x,P.y+1.45,P.z)};
 const cfg={sens:1,inv:false};let paused=true,hadLock=false,drag=false,inventoryOpen=false,npcOpen=null,isSolo=false,hasStarted=false,expeditionOpen=false;
 const clearKeys=()=>{for(const k in K)K[k]=false;C.mr=false;if(C.state==='draw')cancelDraw();};
-const UI_SCREENS={menu:'menu',inventory:'rpgpanel',npc:'npcpanel',bestiary:'atlasPanel',expedition:'expeditionPanel',dead:'dead'};
-const UI_FOCUS={menu:'play',inventory:'rpgclose',npc:'npcClose',bestiary:'atlasClose',expedition:'expeditionClose',dead:'rez'};
+const UI_SCREENS={menu:'menu',inventory:'rpgpanel',npc:'npcpanel',bestiary:'atlasPanel',expedition:'expeditionPanel',owner:'ownerPanel',dead:'dead'};
+const UI_FOCUS={menu:'play',inventory:'rpgclose',npc:'npcClose',bestiary:'atlasClose',expedition:'expeditionClose',owner:'ownerClose',dead:'rez'};
 let uiScreen='menu',ignoreUnlock=false,atlasOpen=false;
 function showScreen(next,npcId=null){
  if(next!=='play'&&!UI_SCREENS[next])return;
@@ -723,7 +736,7 @@ function showScreen(next,npcId=null){
 function requestGameLock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
 function resumeGame(){if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;setPaused(false);requestGameLock();}
 function setPaused(p){
- $('leaveWorld').hidden=!NET.on;$('menu').classList.toggle('started',hasStarted);$('menuHeading').textContent=hasStarted?'Sua aventura':'Sua aventura começa aqui';
+ $('ownerOpen').hidden=!(NET.on&&NET.ownerAvailable);$('leaveWorld').hidden=!NET.on;$('menu').classList.toggle('started',hasStarted);$('menuHeading').textContent=hasStarted?'Sua aventura':'Sua aventura começa aqui';
  $('play').textContent=NET.on?'Continuar online':'Entrar no mundo online';$('soloPlay').textContent=isSolo?'Continuar solo':'Jogar solo (save separado)';$('continueGame').hidden=!(hasStarted&&(NET.on||isSolo)&&C.state!=='dead');$('play').hidden=NET.on;$('soloPlay').hidden=isSolo||NET.on;
  showScreen(p?'menu':'play');
 }
@@ -742,12 +755,13 @@ window.addEventListener('keydown',e=>{
  }
  if(e.code==='Escape'){
   if(uiScreen==='dead')return;
+  if(uiScreen==='owner'){e.preventDefault();$('ownerKey').value='';setPaused(true);return;}
   if(uiScreen==='menu'){if(hasStarted&&(NET.on||isSolo)&&C.state!=='dead'){e.preventDefault();resumeGame();}return;}
   if(uiScreen!=='play'){e.preventDefault();resumeGame();return;}
   if(!locked())setPaused(true);return;
  }
  const editing=document.activeElement?.matches('input,select,textarea');
- if(editing&&paused)return;
+ if((editing&&paused)||uiScreen==='owner')return;
  const shortcuts={KeyI:'inventory',KeyB:'bestiary',KeyM:'map',KeyU:'journal'};
  if(shortcuts[e.code]&&hasStarted&&uiScreen!=='menu'&&uiScreen!=='dead'){
   e.preventDefault();const action=shortcuts[e.code];
@@ -817,7 +831,7 @@ function step(dt){
 function wrapA(a){return((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}
 
 // Clipes CC0 retargetados para os pivôs do avatar e o rig da Lyra. Sem root motion.
-let motionData=null;const motionState=new WeakMap(),mq1=new T.Quaternion(),mq2=new T.Quaternion();
+let motionData=null;const poseMode=new WeakMap(),motionState=new WeakMap(),mq1=new T.Quaternion(),mq2=new T.Quaternion();
 fetch('./motion.json').then(r=>r.ok?r.json():null).then(d=>{if(d?.clips?.idle&&d?.elfClips){motionData=d;assetState.motion=true}}).catch(()=>{});
 function motionSample(clip,t,loop=true){const tt=loop?((t%clip.duration)+clip.duration)%clip.duration:clamp(t,0,clip.duration);const x=tt/Math.max(.001,clip.duration)*(clip.frames.length-1),i=Math.floor(x);return [clip.frames[i],clip.frames[Math.min(i+1,clip.frames.length-1)],x-i]}
 function motionApply(g,key,dt,speed=0,normalized=null,elf=false){
@@ -829,7 +843,7 @@ function motionApply(g,key,dt,speed=0,normalized=null,elf=false){
  const [a,b,k]=motionSample(clip,t,loop&&key!=='guard'),f=1-Math.exp(-dt*(key.startsWith('attack')||key==='heavy'||key==='mcoHeavy'?30:16));
  st.joints.forEach((j,i)=>{if(!j)return;const off=i*4+(elf?0:1);mq1.fromArray(a,off).normalize();mq2.fromArray(b,off).normalize();mq1.slerp(mq2,k);j.quaternion.slerp(mq1,f)});
  if(st.hip&&!elf)st.hip.position.y=lerp(st.hip.position.y,lerp(a[0],b[0],k),f);
- return true;
+ poseMode.set(g,'clip');return true;
 }
 function npcUpdate(dt){for(const [id,n]of Object.entries(npcActors)){const g=n.origin,d=Math.hypot(P.x-g.position.x,P.z-g.position.z),talk=npcOpen===id||d<3.5;
  g.visible=W.floor(P.x,P.z)===W.floor(g.position.x,g.position.z)&&d<qualityBudget.npcRange;if(!g.visible)continue;const label=n.sp;label.visible=d<20;label.material.opacity=clamp((24-d)/6,.12,1);label.scale.set(1.52,.57,1);
@@ -849,6 +863,7 @@ function npcUpdate(dt){for(const [id,n]of Object.entries(npcActors)){const g=n.o
 
 /* ---------- animação procedural ---------- */
 function animate(dt){
+ WEAP.restorePose(model);
  tAnim+=dt;const sp=P.spd,k=clamp((sp-1.5)/4.5,0,1);let st='idle',hy=Math.sin(tAnim*2)*.005;
  const z={tL:0,tR:0,kL:0,kR:0,aL:.05,aR:-.12,zL:.1,zR:-.1,eL:-.15,eR:-.5,tx:0,ty:0,hx:0};
  if(!P.gr){
@@ -864,7 +879,7 @@ function animate(dt){
  if(st==='attack'){key=C.def.hv?(motionData?.clips.mcoHeavy?'mcoHeavy':'heavy'):'attack'+C.combo;st=C.def.hv?'heavy':key;normalized=C.t/(C.def.w+C.def.a+C.def.r);if(key==='heavy')normalized*=.33;}
  if(st==='land')normalized=1-P.land/.18;if(st==='dodge')normalized=clamp(C.t/.52,0,1);if(st==='jump')normalized=clamp(1-P.vy/7.6,0,1);if(st==='hit')normalized=clamp(C.t/.28,0,1);
  if(st!=='dead'&&C.state!=='draw'&&((C.state!=='atk'&&C.state!=='guard')||(RPG.styleOf(progress)==='knight'&&!(C.state==='guard'&&RPG.ITEMS[progress.equipment.weapon]?.shield)))&&motionApply(model,key,dt,sp,normalized)){if(RPG.styleOf(progress)==='archer')archerCarry(model);return st;}
- const f=1-Math.exp(-dt*(C.state==='atk'?48:24));for(const j of J){rot[j[2]]+=(z[j[2]]-rot[j[2]])*f;j[0].rotation[j[1]]=rot[j[2]]}
+ const f=1-Math.exp(-dt*(C.state==='atk'?48:24));resetProceduralAxes(model,J,rot);for(const j of J){rot[j[2]]+=(z[j[2]]-rot[j[2]])*f;j[0].rotation[j[1]]=rot[j[2]]}
  hyv+=(hy-hyv)*f;hips.position.y=.92+hyv;return st}
 
 
@@ -1046,7 +1061,17 @@ function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss'
  return'hit'}
 $('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=100;C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.gr=true;setPaused(false);requestGameLock();};
 function archerCarry(g){const l=g.getObjectByName('motion_aL'),el=g.getObjectByName('motion_eL');if(l&&el){l.rotation.x=-.43;l.rotation.z=.12;el.rotation.x=-.5;}}
+function resetProceduralAxes(g,joints,state){
+ if(poseMode.get(g)==='clip')for(const j of joints)state[j[2]]=j[0].rotation[j[1]];poseMode.set(g,'procedural');
+ // The procedural animator owns only selected Euler channels. Clear the
+ // others when switching from retargeted clips so the arms cannot twist.
+ for(const name of ['aL','aR','eL','eR','hL','hR','tL','tR','kL','kR','fL','fR','torso','head']){
+  const joint=g.getObjectByName('motion_'+name);if(!joint)continue;
+  joint.rotation.set(0,0,0);
+ }
+}
 function weaponPose(g,anim='idle',draw=0){
+ WEAP.restorePose(g);
  const style=g.userData.combatStyle,off=g.getObjectByName('avatarOffhand'),right=g.getObjectByName('avatarWeapon');
  if(!right||!off||!g.visible||anim==='dead')return;
  if(style!=='archer'&&style!=='great'&&!g.userData.hasShield)return;
@@ -1054,6 +1079,7 @@ function weaponPose(g,anim='idle',draw=0){
  const q=g.getWorldQuaternion(new T.Quaternion()),vec=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(q);
  const l=g.getObjectByName('motion_aL'),le=g.getObjectByName('motion_eL'),r=g.getObjectByName('motion_aR'),re=g.getObjectByName('motion_eR');
  if(!l||!le||!r||!re)return;
+ WEAP.capturePose(g,[l,le,r,re,off,right]);
  const orient=(o)=>{o.quaternion.copy(o.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));o.updateWorldMatrix(true,true)};
  const place=(sh,el,socket,target,pole)=>WEAP.gripIK(sh,el,socket,target,pole);
  if(style==='archer'){
@@ -1072,8 +1098,12 @@ function weaponPose(g,anim='idle',draw=0){
   if(delta.length()>.49){const correction=delta.normalize().multiplyScalar(.49).add(shoulder).sub(target);const primary=right.getWorldPosition(new T.Vector3()).add(correction);place(r,re,right,primary,vec(-1,-.5,-.6));}
   place(l,le,off,right.localToWorld(new T.Vector3(0,-.155,0)),vec(1,-.6,-.3));
  }else if(g.userData.hasShield){
-  if(anim==='guard'){const target=l.getWorldPosition(new T.Vector3()).add(vec(-.13,-.16,.35));place(l,le,off,target,vec(.8,-1,0));orient(off);}
-  else {const facing=q.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI*.5));off.quaternion.copy(off.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(facing));}
+  // Left shoulder is +X in this rig. Keep the shield vertical in both
+  // poses, with its actual exterior facing away from the character.
+  const guarding=anim==='guard',target=l.getWorldPosition(new T.Vector3()).add(guarding?vec(-.12,-.16,.39):vec(.12,-.44,.10));
+  place(l,le,off,target,vec(.85,-1,0));
+  const facing=q.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),guarding?0:Math.PI/3));
+  off.quaternion.copy(off.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(facing));off.updateWorldMatrix(true,true);
  }
 }
 function combatPose(z){
@@ -1285,7 +1315,34 @@ function enemiesUpdate(dt){if(NET.on)return netEnemies(dt);if(!isSolo)return;ene
  const k=e.state==='windup'?.3+.25*Math.sin(time*35):e.state==='hurt'?.45:0,hu=e.state==='hurt';e.bm.emissive.setRGB(k,hu?k:k*.1,hu?k:0);
  e.ph+=sp*dt*2.4;e.legs.forEach((l,i)=>{let a=Math.sin(e.ph+(i===0||i===3?0:Math.PI))*Math.min(.8,sp*.1);if(['golem','guardian','warden','luminaSentinel'].includes(e.def.family||e.type)&&i%2===1)a+=e.state==='windup'?-1.1:e.state==='charge'?-.58:0;l.p.rotation.x+=(a-l.p.rotation.x)*Math.min(1,dt*15);if(l.shin)l.shin.rotation.x+=(Math.max(0,-a)*.65-l.shin.rotation.x)*Math.min(1,dt*12)});if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}}}
 /* ---------- multiplayer (Fase 3) ---------- */
-const NET={on:false,ws:null,id:0,rem:new Map(),acc:0,cred:null,tries:0,chat:[],fatal:false,en:[],send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}};
+const NET={on:false,ownerAvailable:false,ownerUnlocked:false,ownerPending:false,ws:null,id:0,rem:new Map(),acc:0,cred:null,tries:0,chat:[],fatal:false,en:[],send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}};
+function ownerRender(){
+ const eligible=NET.on&&NET.ownerAvailable,unlocked=eligible&&NET.ownerUnlocked;
+ $('ownerOpen').hidden=!eligible;$('ownerAuthForm').hidden=unlocked;$('ownerControls').hidden=!unlocked;
+ $('ownerLogin').disabled=NET.ownerPending;for(const id of ['ownerGoldAdd','ownerLevelSet','ownerGrant'])$(id).disabled=!unlocked||NET.ownerPending;
+ $('ownerCharacter').textContent=NET.cred?.name||'';$('ownerLevelNow').textContent=progress.level;$('ownerGoldNow').textContent=progress.gold.toLocaleString('pt-BR');
+}
+function ownerReset(){NET.ownerAvailable=false;NET.ownerUnlocked=false;NET.ownerPending=false;$('ownerKey').value='';ownerRender();}
+function ownerOpen(){if(!NET.on||!NET.ownerAvailable)return;$('ownerStatus').textContent=NET.ownerUnlocked?'Gerencie seu próprio personagem.':'Acesso exclusivo do proprietário.';ownerRender();showScreen('owner');}
+function ownerSend(action,data={}){
+ if(!NET.on||!NET.ownerUnlocked||NET.ownerPending)return;NET.ownerPending=true;ownerRender();$('ownerStatus').textContent='Processando no servidor…';NET.send({t:'ownerAction',action,...data});
+}
+$('ownerOpen').onclick=ownerOpen;
+$('ownerClose').onclick=()=>{$('ownerKey').value='';setPaused(true);};
+$('ownerAuthForm').onsubmit=e=>{e.preventDefault();if(!NET.on||!NET.ownerAvailable||NET.ownerPending)return;
+ // Do not submit the private key over an unencrypted remote connection.
+ if(!NET.cred?.url?.startsWith('wss://')&&!/^ws:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(NET.cred?.url||'')){$('ownerStatus').textContent='O painel exige uma conexão HTTPS (ou servidor local).';return;}
+ const key=$('ownerKey').value;$('ownerKey').value='';if(!key)return;NET.ownerPending=true;ownerRender();$('ownerStatus').textContent='Validando acesso…';NET.send({t:'ownerAuth',key});
+};
+$('ownerGoldAdd').onclick=()=>{if($('ownerGold').reportValidity())ownerSend('gold',{amount:Number($('ownerGold').value)});};
+$('ownerLevelSet').onclick=()=>{if($('ownerLevel').reportValidity())ownerSend('level',{level:Number($('ownerLevel').value)});};
+$('ownerGrant').onclick=()=>ownerSend('item',{item:$('ownerItem').value,equip:$('ownerEquip').checked});
+$('ownerLock').onclick=()=>{NET.send({t:'ownerLock'});NET.ownerUnlocked=false;NET.ownerPending=false;$('ownerKey').value='';ownerRender();$('ownerStatus').textContent='Painel bloqueado.';};
+for(const [slot,title] of [['weapon','Armas'],['armor','Armaduras']]){
+ const group=document.createElement('optgroup');group.label=title;
+ for(const [id,item] of Object.entries(RPG.ITEMS).filter(([,item])=>item.slot===slot).sort((a,b)=>a[1].level-b[1].level)){const option=document.createElement('option');option.value=id;option.textContent=item.name+' · Nv. '+item.level;group.append(option);}
+ $('ownerItem').append(group);
+}
 const netMsg=t=>{$('net').textContent=t};
 function startSolo(){if(NET.on){notify('Você está online','Feche ou recarregue a página para trocar de modo.');return}clearTimeout(NET.retryTimer);NET.fatal=true;if(NET.ws){NET.ws.close();NET.ws=null}try{canvas.requestPointerLock()}catch(e){}if(!isSolo){isSolo=true;hasStarted=true;let data={};try{data=JSON.parse(localStorage.getItem('aetherion-solo-v04'))||{}}catch(e){}populateSolo();unlocked=RPG.unlockValue(data.unlocked);worldCompleted=data.completed===true;trackedQuest=typeof data.trackedQuest==='string'?data.trackedQuest:null;const x=Number.isFinite(data.x)?data.x:0,z=Number.isFinite(data.z)?data.z:0;teleport(...RPG.restorePosition(x,z,unlocked));P.vx=P.vz=P.vy=0;P.gr=true;C.state='free';C.st=100;applyProfile(data.profile,Number.isFinite(data.hp)?Math.max(1,data.hp):RPG.stats(RPG.profile(data.profile)).maxHp);lastPotion=-100;$('mode').textContent='Modo solo · save local';$('chat').style.display='none';}netMsg('');setPaused(false)}
 function offlineError(msg){netMsg(msg);setPaused(true);try{document.exitPointerLock()}catch(e){}}
@@ -1308,7 +1365,7 @@ function connect(first){let ws;try{ws=new WebSocket(NET.cred.url)}catch(e){retur
   if(m.t==='pong'){NET.ping=Math.round(performance.now()-m.stamp);return;}
   onMsg(m);
  };
- ws.onclose=()=>{clearTimeout(timeout);if(NET.ws!==ws)return;$('play').disabled=false;NET.on=false;NET.ping=null;$('leaveWorld').hidden=true;$('mode').textContent='Desconectado';clearRem();$('chat').style.display='none';$('party').style.display='none';setPaused(true);
+ ws.onclose=()=>{clearTimeout(timeout);if(NET.ws!==ws)return;$('play').disabled=false;NET.on=false;ownerReset();NET.ping=null;$('leaveWorld').hidden=true;$('mode').textContent='Desconectado';clearRem();$('chat').style.display='none';$('party').style.display='none';setPaused(true);
   if(NET.fatal||exiting)return;if(!ok&&first&&!NET.cred.url.startsWith('wss://'))return offlineError('Não foi possível conectar. Confira o endereço do servidor e a versão.');retry()};
  ws.onerror=()=>{};
 }
@@ -1325,9 +1382,10 @@ function clearRem(){for(const id of [...NET.rem.keys()])delRem(id)}
 function remUpdate(dt){const f=1-Math.exp(-dt*12),ff=1-Math.exp(-dt*20);
  for(const r of NET.rem.values()){if(!r.init){r.x=r.tx;r.y=r.ty;r.z=r.tz;r.yaw=r.tyaw;r.init=true}
   r.x+=(r.tx-r.x)*f;r.y+=(r.ty-r.y)*f;r.z+=(r.tz-r.z)*f;r.yaw+=wrapA(r.tyaw-r.yaw)*f;r.grp.position.set(r.x,r.y,r.z);r.grp.visible=W.floor(r.x,r.z)===W.floor(P.x,P.z)&&Math.hypot(r.x-P.x,r.z-P.z)<Math.max(qualityBudget.enemyRange,60);if(!r.grp.visible)continue;r.g.rotation.y=r.yaw;
+  WEAP.restorePose(r.g);
   r.g.rotation.x+=((r.anim==='dead'?-1.45:0)-r.g.rotation.x)*Math.min(1,dt*8);
   const key=r.anim==='idle'?(W.safe(r.x,r.z)?'idle':'armed'):r.anim==='run'?(r.sp>5.4?'sprint':'run'):r.anim==='heavy'&&motionData?.clips.mcoHeavy?'mcoHeavy':r.anim;
-  if(r.anim!=='dead'&&r.anim!=='draw'&&(!(r.anim.startsWith('attack')||r.anim==='heavy')||r.g.userData.combatStyle==='knight')&&motionApply(r.g,key,dt,r.sp)){if(r.g.userData.combatStyle==='archer')archerCarry(r.g);weaponPose(r.g,r.anim);continue;}
+  if(r.anim!=='dead'&&r.anim!=='draw'&&!(r.anim==='guard'&&r.g.userData.hasShield)&&(!(r.anim.startsWith('attack')||r.anim==='heavy')||r.g.userData.combatStyle==='knight')&&motionApply(r.g,key,dt,r.sp)){if(r.g.userData.combatStyle==='archer')archerCarry(r.g);weaponPose(r.g,r.anim);continue;}
   const z={aL:.05,aR:-.12,zL:.1,zR:-.1,eL:-.15,eR:-.5},a=r.anim,k=clamp((r.sp-1.5)/4.5,0,1);let hy=0;
   if(a==='walk'||a==='run'){r.ph+=6.2832*r.sp*dt/lerp(1.2,2.9,k);const s=Math.sin(r.ph),c=Math.cos(r.ph),A=lerp(.35,.95,k),B=lerp(.45,1.35,k);
    Object.assign(z,{tL:-A*s,tR:A*s,kL:B*Math.max(0,c),kR:B*Math.max(0,-c),aL:A*.9*s,aR:-A*.45*s-.1,eL:-lerp(.2,1,k),eR:-lerp(.5,1,k),tx:.24*k,ty:s*.14*k});hy=-.05*k*Math.abs(s)}
@@ -1336,7 +1394,7 @@ function remUpdate(dt){const f=1-Math.exp(-dt*12),ff=1-Math.exp(-dt*20);
   else if(a==='jump'||a==='fall')Object.assign(z,{tL:-.4,tR:.2,kL:.8,kR:.4,aL:-.5,aR:-.5,zL:.7,zR:-.7});
   else if(a==='dodge'||a==='land'){Object.assign(z,{tx:.5,kL:1.1,kR:1.1,tL:-.7,tR:-.5});hy=-.25}
   else if(a==='hit')Object.assign(z,{tx:-.3,hx:.3,aL:-.5,aR:.3});
-  for(const j of r.jm){const v=r.rot[j[2]]||0;r.rot[j[2]]=v+((z[j[2]]||0)-v)*ff;j[0].rotation[j[1]]=r.rot[j[2]]}
+  resetProceduralAxes(r.g,r.jm,r.rot);for(const j of r.jm){const v=r.rot[j[2]]||0;r.rot[j[2]]=v+((z[j[2]]||0)-v)*ff;j[0].rotation[j[1]]=r.rot[j[2]]}
   r.hipN.position.y=.92+hy;weaponPose(r.g,r.anim,r.anim==='draw'?r.draw:0)}}
 function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.length){const e=ENS.pop();disposeEnemy(e)}
  NET.en.forEach((s,i)=>{const type=RPG.MONSTERS[s[6]]?s[6]:'boar';if(!ENS[i]||ENS[i].type!==type){if(ENS[i])disposeEnemy(ENS[i]);ENS[i]=makeEnemy(type,s[0],s[1],true)}const e=ENS[i];const reset=(e.state==='dead'||e.state==='return')&&s[3]!=='dead'&&s[3]!=='return';if(!e.init||reset||Math.hypot(s[0]-e.x,s[1]-e.z)>12){e.x=s[0];e.z=s[1];e.yaw=s[2];e.init=true}
@@ -1352,9 +1410,11 @@ function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.lengt
 function netTick(dt,st){if(!NET.on)return;remUpdate(dt);NET.acc+=dt;if(NET.acc<.066)return;NET.acc=0;
  const r=n=>Math.round(n*100)/100;if(C.state==='guard'&&!paused)NET.send({t:'guard',on:true,yaw:r(model.rotation.y)});NET.send({t:'mv',x:Math.round(P.x*1000)/1000,y:r(P.y),z:Math.round(P.z*1000)/1000,yaw:r(model.rotation.y),a:st,sp:r(P.spd)})}
 function onMsg(m){switch(m.t){
- case'welcome':unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.st=100;applyProfile(m.profile,m.hp);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
+ case'welcome':NET.ownerAvailable=m.ownerAvailable===true;NET.ownerUnlocked=false;NET.ownerPending=false;unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.st=100;applyProfile(m.profile,m.hp);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
  case'shutdown':NET.fatal=true;setPaused(true);netMsg('O anfitrião encerrou o servidor. Seu progresso foi salvo.');break;
- case'profile':applyProfile(m.profile,m.hp);rewardNotice(m.reward);break;
+ case'profile':applyProfile(m.profile,m.hp);rewardNotice(m.reward);if(NET.ownerAvailable)ownerRender();break;
+ case'ownerState':NET.ownerPending=false;NET.ownerUnlocked=m.unlocked===true&&NET.ownerAvailable;ownerRender();$('ownerStatus').textContent=m.message;break;
+ case'ownerResult':NET.ownerPending=false;ownerRender();$('ownerStatus').textContent=m.message;break;
  case'notice':notify('Aetheria',m.message);break;
  case'join':addRem(m.p);chatLine('',m.p.name+' entrou no mundo.');partyHUD();break;
  case'leave':{const r=NET.rem.get(m.id);if(r)chatLine('',r.name+' saiu.');delRem(m.id);partyHUD();break}
@@ -1448,7 +1508,7 @@ function frame(now){
 
 }
 function toggleAtlas(open=!atlasOpen){if(!hasStarted||C.state==='dead'||(!NET.on&&!isSolo))return;if(open)showScreen('bestiary');else resumeGame();}
-$('leaveWorld').onclick=()=>{if(!NET.on)return;NET.fatal=true;clearTimeout(NET.retryTimer);NET.send({t:'guard',on:false});const ws=NET.ws;NET.ws=null;NET.on=false;ws?.close();clearRem();clearEnemies();$('chat').style.display='none';$('party').style.display='none';$('mode').textContent='Menu';$('play').textContent='Entrar no mundo online';setPaused(true);netMsg('Você saiu do mundo. O anfitrião continua ativo.');refreshInvite();};
+$('leaveWorld').onclick=()=>{if(!NET.on)return;NET.fatal=true;clearTimeout(NET.retryTimer);NET.send({t:'guard',on:false});const ws=NET.ws;NET.ws=null;NET.on=false;ownerReset();ws?.close();clearRem();clearEnemies();$('chat').style.display='none';$('party').style.display='none';$('mode').textContent='Menu';$('play').textContent='Entrar no mundo online';setPaused(true);netMsg('Você saiu do mundo. O anfitrião continua ativo.');refreshInvite();};
 $('atlasButton').onclick=()=>toggleAtlas();$('atlasClose').onclick=()=>toggleAtlas(false);
 POL.init();POL.initAtlas(RPG);
 const q=new URLSearchParams(location.search),inviteWorld=q.get('world');
@@ -1478,7 +1538,7 @@ function partyHUD(){
 let localMisses=0;
 if(exitToken)setInterval(async()=>{if(exiting)return;try{const r=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error();localMisses=0;}catch(e){if(++localMisses<2)return;saveSolo();exiting=true;NET.fatal=true;clearTimeout(NET.retryTimer);NET.ws?.close();NET.on=false;isSolo=false;setPaused(true);$('play').disabled=$('soloPlay').disabled=$('exitGame').disabled=true;netMsg('O servidor local foi encerrado. Feche esta janela.');window.close();}},4000);
 setPaused(true);setInterval(saveSolo,5000);window.addEventListener('pagehide',saveSolo);renderRPG();renderMap();
-window.__aeth={get performance(){return {quality:qualityName,budget:qualityBudget,fps:fpsActual,frames:renderer.info.render.frame,cap:fpsCap,hydrated:ENS.filter(e=>!e.deferredVisual).length};},get uiScreen(){return uiScreen;},living,P,cam,K,C,ENS,NET,CIR,BOX,assetState,npcGroups,CITY:RPG.CITY,W,model,root,motionJoints,npcActors,tryMove,step,weaponTemplates,weaponLook,motionApply,copyHero,cityRoot,luminaGroup,upperGroups,portals,scene,camera,renderer,teleport,usePortal,get unlocked(){return unlocked;},get activeFloor(){return activeFloor;}};
+window.__aeth={get performance(){return {quality:qualityName,budget:qualityBudget,fps:fpsActual,frames:renderer.info.render.frame,cap:fpsCap,hydrated:ENS.filter(e=>!e.deferredVisual).length};},get uiScreen(){return uiScreen;},living,P,cam,K,C,ENS,NET,CIR,BOX,assetState,npcGroups,CITY:RPG.CITY,W,model,root,motionJoints,npcActors,tryMove,step,weaponTemplates,weaponLook,weaponPose,motionApply,copyHero,cityRoot,luminaGroup,upperGroups,portals,scene,camera,renderer,teleport,usePortal,get unlocked(){return unlocked;},get activeFloor(){return activeFloor;}};
 requestAnimationFrame(frame);
 })();
 </script>

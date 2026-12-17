@@ -105,6 +105,17 @@
   }else return null;
   g.name='classWeapon';return g;
  }
+ // Weapon IK is a transient render overlay, never the next animation's input.
+ const poseOverlays=new WeakMap();
+ function restorePose(root){
+  const state=poseOverlays.get(root);if(!state)return;
+  for(const [joint,q] of state)joint.quaternion.copy(q);
+  poseOverlays.delete(root);
+ }
+ function capturePose(root,joints){
+  restorePose(root);
+  poseOverlays.set(root,joints.filter(Boolean).map(joint=>[joint,joint.quaternion.clone()]));
+ }
  // Two-bone solver using real wrist and elbow offsets in world space.
  // Two small refinements account for the offset between wrist and fist.
  function gripIK(sh,el,socket,target,pole){
@@ -126,5 +137,5 @@
   }
   return true;
  }
- return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon,gripIK};
+ return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon,gripIK,capturePose,restorePose};
 });

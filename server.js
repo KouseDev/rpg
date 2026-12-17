@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.7.7 Beta Estabilidade.
+/* Aetherion Online — servidor 0.7.8 Beta Mestre de Jogo.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -134,6 +134,60 @@ function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x
 
 /* ---- entrada de jogadores ---- */
 const NAME = /^[\p{L}\p{N}_ -]{2,16}$/u, WCODE = /^[A-Za-z0-9_-]{1,24}$/;
+// Owner privileges are disabled unless an authenticated character name AND
+// a separate high-entropy secret are configured on the server. No defaults.
+const ownerName=(process.env.AETHERION_OWNER_NAME||'').trim().toLowerCase();
+const ownerWorld=(process.env.AETHERION_OWNER_WORLD||'').trim();
+const ownerSecret=process.env.AETHERION_OWNER_KEY||'';
+const ownerDigest=NAME.test(ownerName)&&(!ownerWorld||WCODE.test(ownerWorld))&&ownerSecret.length>=32&&ownerSecret.length<=256?crypto.createHash('sha256').update(ownerSecret).digest():null;
+const ownerCandidate=p=>!!ownerDigest&&p.name.toLowerCase()===ownerName&&(!ownerWorld||p.w.code===ownerWorld);
+const ownerAttempts=[];
+const ownerState=(p,message)=>send(p.ws,{t:'ownerState',unlocked:p.ownerUnlocked===true,message});
+const ownerResult=(p,ok,message)=>send(p.ws,{t:'ownerResult',ok,message});
+function ownerAuth(p,m,t){
+ p.ownerUnlocked=false;
+ if(!ownerCandidate(p))return ownerState(p,'Acesso não autorizado.');
+ if(t-(p.ownerLastAuth??-100)<2)return ownerState(p,'Aguarde alguns segundos para tentar novamente.');
+ p.ownerLastAuth=t;
+ while(ownerAttempts.length&&ownerAttempts[0]<t-60)ownerAttempts.shift();
+ if(ownerAttempts.length>=10)return ownerState(p,'Muitas tentativas. Aguarde um minuto.');
+ ownerAttempts.push(t);
+ if(typeof m.key!=='string'||m.key.length<32||m.key.length>256)return ownerState(p,'Chave inválida.');
+ const digest=crypto.createHash('sha256').update(m.key).digest();
+ if(!crypto.timingSafeEqual(digest,ownerDigest))return ownerState(p,'Chave inválida.');
+ p.ownerUnlocked=true;ownerState(p,'Acesso confirmado. Gerencie apenas seu personagem.');
+}
+function ownerAction(p,m,t){
+ // Authorization is session-local; never accept flags, actor IDs or a
+ // replacement profile supplied by a client. All operations are self-only.
+ if(!ownerCandidate(p)||p.ownerUnlocked!==true)return ownerResult(p,false,'Acesso não autorizado.');
+ if(p.ownerBusy||t-(p.ownerLastAction??-100)<.35)return ownerResult(p,false,'Aguarde o comando anterior.');
+ p.ownerLastAction=t;
+ if(p.dead||!safe(p.x,p.z))return ownerResult(p,false,'Entre em uma zona segura para alterar o personagem.');
+ if(cloudUnavailable||cloudConflict)return ownerResult(p,false,'Salvamento indisponível. Tente novamente.');
+ if(Object.hasOwn(m,'target')||Object.hasOwn(m,'player')||Object.hasOwn(m,'profile'))return ownerResult(p,false,'Só é possível alterar seu próprio personagem.');
+ const next=RPG.profile(p.rpg);let message;
+ if(m.action==='gold'){
+  if(!Number.isSafeInteger(m.amount)||m.amount<1||m.amount>99999999)return ownerResult(p,false,'Quantidade inválida.');
+  const amount=Math.min(99999999-next.gold,m.amount);if(!amount)return ownerResult(p,false,'Seu ouro já está no máximo.');
+  next.gold+=amount;message='Ouro adicionado: '+amount.toLocaleString('pt-BR')+'.';
+ }else if(m.action==='level'){
+  if(!Number.isSafeInteger(m.level)||m.level<1||m.level>RPG.MAX_LEVEL)return ownerResult(p,false,'Nível inválido (1–'+RPG.MAX_LEVEL+').');
+  if(next.level!==m.level){next.level=m.level;next.xp=0;}message='Nível definido: '+m.level+'.';
+ }else if(m.action==='item'){
+  const id=m.item;if(typeof id!=='string'||!Object.hasOwn(RPG.ITEMS,id)||!RPG.ITEMS[id].slot)return ownerResult(p,false,'Equipamento inválido.');
+  next.inventory[id]=1;message=RPG.ITEMS[id].name+' adicionada ao inventário.';
+  if(m.equip===true)message=RPG.equip(next,id)?RPG.ITEMS[id].name+' equipada.':message+' Equipe ao atingir o nível exigido.';
+ }else return ownerResult(p,false,'Comando inválido.');
+ const before=RPG.stats(p.rpg).maxHp;p.rpg=RPG.profile(next);const after=RPG.stats(p.rpg).maxHp;
+ p.hp=clamp(p.hp+Math.max(0,after-before),1,after);p.atk=null;p.draw=null;p.guard=false;p.anim='idle';
+ persist(p);syncProfile(p);p.ownerBusy=true;
+ // Acknowledge durability only after the real save succeeds. On a transient
+ // failure the regular retry path retains the pending dirty snapshot.
+ Promise.resolve(save()).then(ok=>ownerResult(p,ok,ok?message+' Salvo.':message+' Salvamento pendente; não repita o comando.')).finally(()=>{p.ownerBusy=false});
+ console.log('[Mestre de jogo]',p.key,m.action);
+}
+
 const err = (c, msg) => { send(c.ws, { t: 'err', msg }); };
 function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamente indisponível. Tente novamente em instantes.');if(m.version&&m.version!==RPG.VERSION)return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
   if (!NAME.test(name)) return err(c, 'Nome inválido (2 a 16 letras, números, espaço, _ ou -).');
@@ -161,13 +215,16 @@ function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamen
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
   const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,unlocked:rec.unlocked,completed:rec.completed,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: 100, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
-  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, unlocked:p.unlocked,completed:p.completed, version:RPG.VERSION });
+  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, unlocked:p.unlocked,completed:p.completed, version:RPG.VERSION,ownerAvailable:ownerCandidate(p) });
   bc(w, { t: 'join', p: pub(p) }, p);if(cloud)save(); }
 function leave(c) { const p = c.p; if (!p) return; c.p = null; persist(p);
   p.w.players.delete(p.id); bc(p.w, { t: 'leave', id: p.id }); if(!p.w.players.size){const w=p.w;setTimeout(()=>{if(!w.players.size&&worlds.get(w.code)===w)worlds.delete(w.code);},120000).unref();} save(); }
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
 function handle(p, m) { const t = now(), w = p.w;
   switch (m.t) {
+    case 'ownerAuth': ownerAuth(p,m,t);break;
+    case 'ownerLock': p.ownerUnlocked=false;ownerState(p,'Painel bloqueado.');break;
+    case 'ownerAction': ownerAction(p,m,t);break;
     case 'mv': { if (!num(m.x, -RPG.WORLD_RADIUS-5, W.F4.x+W.F4.r+5) || !num(m.z, -RPG.WORLD_RADIUS-5, RPG.WORLD_RADIUS+5) || !num(m.y, -10, 100) || !num(m.yaw, -10, 10) || !num(m.sp, 0, 30)) return;
       const dt = Math.max(t - p.lastMv, .05); p.lastMv = t;
       if (p.dead) return;
