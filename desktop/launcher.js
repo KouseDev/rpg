@@ -32,7 +32,7 @@ function startTunnel(url){
  try{
   const child=spawn(bin,['tunnel','--no-autoupdate','--url',url],{stdio:['ignore','pipe','pipe'],windowsHide:true});tunnelChild=child;
   let tail='',announced=false;
-  const consume=b=>{tail=(tail+b.toString()).slice(-6000);const match=tail.match(/https:\/\/[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com/i);
+  const consume=b=>{tail=(tail+b.toString()).slice(-6000);const match=tail.match(/https:\/\/[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com\b/i);
    if(match&&!announced){announced=true;process.env.AETHERION_INVITE_URL=match[0];process.env.AETHERION_TUNNEL_STATUS='ready';console.log('Link de internet: '+match[0]+' (compartilhe pelo menu do jogo).');}
   };
   child.stdout.on('data',consume);child.stderr.on('data',consume);
