@@ -4,6 +4,7 @@
 - Persistência opcional no Supabase via API privada do servidor, com recuperação no boot, revisão condicional, gravações serializadas, retry e flush no desligamento.
 - Configuração Render Free e schema com RLS; modo local continua disponível.
 - Protocolo 0.7.4 preservado para reutilizar o EXE e os assets privados existentes.
+- EXE Cloud inicia com o endereço Render preenchido; convite leva o código exato do mundo. Repetição automática durante o despertar do servidor e mensagem clara quando WebGL não inicia.
 - Nova regressão de reinício, autenticação e proteção contra sobrescrita; banco de produção inicia vazio.
 
 ## 0.7.4 Beta — Expedição Leve

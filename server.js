@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.7.4 Beta Cloud.
+/* Aetherion Online — servidor 0.7.5 Beta Cloud.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -176,6 +176,7 @@ const ASSETS={
   '/city.js':['city.js','public/city.js','application/javascript; charset=utf-8'],
  '/world.js':['world.js','public/world.js','application/javascript; charset=utf-8'],
  '/performance.js':['performance.js','public/performance.js','application/javascript; charset=utf-8'],
+ '/cloud-client.js':['cloud-client.js','public/cloud-client.js','application/javascript; charset=utf-8'],
  '/living-world.js':['living-world.js','public/living-world.js','application/javascript; charset=utf-8'],
  '/motion.json':['motion.json','public/assets/motion.json','application/json'],
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],

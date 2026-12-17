@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.7.4 Beta</title>
+<title>Aetherion Online — 0.7.5 Beta Cloud</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -28,14 +28,14 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.7.4 Beta</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.7.5 Beta Cloud</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Expedição dos Reinos</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
 <label>Senha <input id="pw" type="password" maxlength="64" placeholder="mín. 4 caracteres" style="width:61%"></label>
 <label>Mundo (código) <input id="wd" maxlength="24" value="publico" style="width:61%"></label>
 <label>Servidor de um amigo <input id="serverAddr" maxlength="200" placeholder="Vazio = meu servidor" style="width:61%"></label>
-<small>Abra o convite de um amigo ou cole o link completo no campo Servidor. Use uma senha exclusiva do jogo.</small>
+<small>Use o mesmo endereço e o mesmo código de mundo dos amigos (inclusive maiúsculas). Cada jogador usa seu próprio personagem e senha.</small>
 <div id="invitePanel" hidden><strong>Convidar amigos</strong><small id="inviteStatus">Escolha o código do mundo e compartilhe o endereço.</small><input id="inviteLink" readonly placeholder="Link de convite" aria-label="Link de convite"><div class="small-buttons"><button id="newWorld" class="secondary">Gerar código</button><button id="copyInvite" class="secondary">Copiar convite</button></div></div>
 <details><summary>Gráficos, áudio e controle</summary>
 <label>Volume dos efeitos <input id="sfxVolume" type="range" min="0" max="1" step=".05" value=".55"></label>
@@ -68,10 +68,11 @@
 <script src="./weapons.js"></script>
 <script src="./performance.js"></script>
 <script src="./living-world.js"></script>
+<script src="./cloud-client.js"></script>
 <script id="game">
 (()=>{
 'use strict';
-const T=THREE,$=i=>document.getElementById(i),RPG=AetherionRPG,WEAP=AetherionWeapons,POL=AetherionPolish,PERF=AetherionPerformance;
+const T=THREE,$=i=>document.getElementById(i),RPG=AetherionRPG,WEAP=AetherionWeapons,POL=AetherionPolish,PERF=AetherionPerformance,CLOUD=AetherionCloud;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -88,7 +89,11 @@ const CIR=W.cir,BOX=W.box;
 /* ---------- renderer, cena, luz, céu ---------- */
 let qualityName=PERF.recommend(navigator.deviceMemory,navigator.hardwareConcurrency);try{const q=localStorage.getItem('aetherion-quality');if(PERF.PRESETS[q])qualityName=q}catch{}
 let qualityBudget=PERF.profile(qualityName),fpsCap=qualityBudget.cap,drawLast=-Infinity,drawCount=0,fpsWindow=performance.now(),fpsActual=0;
-const canvas=$('c'),renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+const canvas=$('c');let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});}catch{try{renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});}catch{
+ $('net').textContent='Não foi possível iniciar os gráficos 3D (WebGL). Atualize o navegador e o driver de vídeo; habilite aceleração gráfica e reinicie. O jogo não consegue entrar sem WebGL.';
+ $('play').disabled=$('soloPlay').disabled=true;$('exitGame').onclick=async()=>{const token=new URLSearchParams(location.hash.slice(1)).get('exit');if(token)try{await fetch('/shutdown',{method:'POST',headers:{'x-aetherion-exit':token}})}catch{}window.close();};return;
+}}
 renderer.setPixelRatio(PERF.resolution(qualityName,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;
 const scene=new T.Scene(),viewFrustum=new T.Frustum(),viewProjection=new T.Matrix4(),camera=new T.PerspectiveCamera(65,1,.1,900);
 scene.fog=new T.Fog(0xd1e0f2,100,390);
@@ -1243,19 +1248,16 @@ function startSolo(){if(NET.on){notify('Você está online','Feche ou recarregue
 function offlineError(msg){netMsg(msg);setPaused(true);try{document.exitPointerLock()}catch(e){}}
 function netStart(){clearTimeout(NET.retryTimer);if(NET.ws?.readyState===0)return;if(NET.on){setPaused(false);try{canvas.requestPointerLock()?.catch(()=>{})}catch(e){}return}
  const raw=$('serverAddr').value.trim(),cred={name:$('nm').value.trim(),pass:$('pw').value,world:$('wd').value.trim()||'publico'};
- try{const u=raw?new URL(raw.includes('://')?raw:'http://'+raw):new URL(location.origin);if(!['http:','https:','ws:','wss:'].includes(u.protocol)||u.username||u.password||u.hash||u.pathname!=='/')throw Error();
-  if(location.protocol==='https:'&&['http:','ws:'].includes(u.protocol))throw Error();if(u.searchParams.has('world'))cred.world=u.searchParams.get('world');if([...u.searchParams.keys()].some(k=>k!=='world'))throw Error();
-  cred.url=(['https:','wss:'].includes(u.protocol)?'wss://':'ws://')+u.host; 
- }catch(e){return offlineError('Endereço inválido. Cole o convite HTTPS ou use IP:porta na rede privada.')}
- if(!/^[\p{L}\p{N}_ -]{2,16}$/u.test(cred.name)||cred.pass.length<4||!/^[-_A-Za-z0-9]{1,24}$/.test(cred.world))return offlineError('Informe nome válido, senha do jogo (4–64 caracteres) e código sem espaços.');
+ try{const target=CLOUD.target(raw,location.origin,cred.world);cred.url=target.url;cred.world=target.world;}catch(e){return offlineError('Endereço inválido. Cole o convite HTTPS ou use IP:porta na rede privada.')}
+ if(!/^[\p{L}\p{N}_ -]{2,16}$/u.test(cred.name)||(cred.pass.length<4||cred.pass.length>64)||!/^[-_A-Za-z0-9]{1,24}$/.test(cred.world))return offlineError('Informe nome válido, senha do jogo (4–64 caracteres) e código sem espaços.');
  if(location.protocol==='file:'||typeof WebSocket==='undefined')return offlineError('Abra o jogo pelo servidor ou escolha modo solo.');
  if(isSolo){saveSolo();isSolo=false;}NET.ws?.close();POL.soundUnlock();NET.cred=cred;NET.tries=0;NET.fatal=false;
  $('wd').value=cred.world;POL.store('aeth-player',cred.name);POL.store('aeth-world',cred.world);POL.store('aeth-server',raw);connect(true)}
 function retry(){if(NET.fatal||exiting||isSolo)return;setPaused(true);try{document.exitPointerLock()}catch{}
- if(NET.tries++<12){const wait=Math.min(15,2+NET.tries);netMsg('Conexão perdida · nova tentativa em '+wait+' s ('+NET.tries+'/12).');NET.retryTimer=setTimeout(()=>{if(!isSolo&&!NET.on&&!NET.fatal)connect(false)},wait*1000)}else netMsg('Servidor não respondeu. Confira o convite e tente Entrar novamente.');}
+ if(NET.tries++<12){const wait=Math.min(15,2+NET.tries);netMsg((NET.cred.url.startsWith('wss://')?'Aguardando servidor na nuvem (pode demorar ao despertar)':'Conexão perdida')+' · nova tentativa em '+wait+' s ('+NET.tries+'/12).');NET.retryTimer=setTimeout(()=>{if(!isSolo&&!NET.on&&!NET.fatal)connect(false)},wait*1000)}else netMsg('Servidor não respondeu. Confira o convite e tente Entrar novamente.');}
 function connect(first){let ws;try{ws=new WebSocket(NET.cred.url)}catch(e){return first?offlineError('Servidor indisponível. Confira o endereço.'):retry()}
- NET.ws=ws;let ok=false;netMsg(first?'Conectando ao mundo…':'Reconectando ao mundo…');$('play').disabled=true;
- const timeout=setTimeout(()=>{if(!ok&&NET.ws===ws)ws.close()},14000);
+ NET.ws=ws;let ok=false;netMsg(NET.cred.url.startsWith('wss://')?'Conectando à nuvem… O primeiro acesso pode demorar cerca de um minuto.':first?'Conectando ao mundo…':'Reconectando ao mundo…');$('play').disabled=true;
+ const timeout=setTimeout(()=>{if(!ok&&NET.ws===ws)ws.close()},NET.cred.url.startsWith('wss://')?30000:14000);
  ws.onopen=()=>ws.send(JSON.stringify({t:'join',name:NET.cred.name,pass:NET.cred.pass,world:NET.cred.world,version:RPG.VERSION}));
  ws.onmessage=e=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.t==='welcome'){clearTimeout(timeout);$('play').disabled=false;if(m.version!==RPG.VERSION){NET.fatal=true;ws.close();return offlineError('Servidor em outra versão. Use '+RPG.VERSION+' nos dois computadores.')}ok=true;}
@@ -1264,7 +1266,7 @@ function connect(first){let ws;try{ws=new WebSocket(NET.cred.url)}catch(e){retur
   onMsg(m);
  };
  ws.onclose=()=>{clearTimeout(timeout);if(NET.ws!==ws)return;$('play').disabled=false;NET.on=false;NET.ping=null;$('leaveWorld').hidden=true;$('mode').textContent='Desconectado';clearRem();$('chat').style.display='none';$('party').style.display='none';setPaused(true);
-  if(NET.fatal||exiting)return;if(!ok&&first)return offlineError('Não foi possível conectar. Confira se o anfitrião está com o jogo aberto, a URL e a versão.');retry()};
+  if(NET.fatal||exiting)return;if(!ok&&first&&!NET.cred.url.startsWith('wss://'))return offlineError('Não foi possível conectar. Confira o endereço do servidor e a versão.');retry()};
  ws.onerror=()=>{};
 }
 function chatLine(from,text){const d=document.createElement('div');d.textContent=(from?from+': ':'')+text;NET.chat.push(d.textContent);const c=$('clog');c.appendChild(d);if(c.childNodes&&c.childNodes.length>8)c.removeChild(c.firstChild)}
@@ -1407,19 +1409,19 @@ $('leaveWorld').onclick=()=>{if(!NET.on)return;NET.fatal=true;clearTimeout(NET.r
 $('atlasButton').onclick=()=>toggleAtlas();$('atlasClose').onclick=()=>toggleAtlas(false);
 POL.init();POL.initAtlas(RPG);
 const q=new URLSearchParams(location.search),inviteWorld=q.get('world');
-$('nm').value=POL.get('aeth-player','');$('wd').value=inviteWorld&&/^[-_A-Za-z0-9]{1,24}$/.test(inviteWorld)?inviteWorld:POL.get('aeth-world','publico');$('serverAddr').value=inviteWorld?'':POL.get('aeth-server','');
+$('nm').value=POL.get('aeth-player','');$('wd').value=inviteWorld&&/^[-_A-Za-z0-9]{1,24}$/.test(inviteWorld)?inviteWorld:POL.get('aeth-world','publico');$('serverAddr').value=CLOUD.initialAddress(location.search,location.origin,POL.get('aeth-server',''));
 let inviteBase=location.protocol==='https:'?location.origin:'',tunnelStatus='';
 function refreshInvite(){
  const room=NET.on?NET.cred.world:$('wd').value.trim();
- const origin=NET.on&&NET.cred.url.startsWith('wss://')?NET.cred.url.replace('wss://','https://'):inviteBase;
- $('invitePanel').hidden=!exitToken&&!origin;
+ const raw=NET.on?NET.cred.url:$('serverAddr').value.trim(),link=CLOUD.invite(raw,location.origin,inviteBase,room);
+ $('invitePanel').hidden=!exitToken&&!link;
  $('newWorld').disabled=NET.on;
- if(origin&&/^[-_A-Za-z0-9]{1,24}$/.test(room)){$('inviteLink').value=origin+'/?world='+encodeURIComponent(room);$('inviteStatus').textContent='Envie este link à galera. Cada amigo cria seu próprio personagem.';}
- else{$('inviteLink').value='';$('inviteStatus').textContent=({starting:'Criando túnel de internet…',waiting:'Aguardando túnel. Consulte o console.',missing:'Cloudflared não instalado. Veja o guia do ZIP.',closed:'Túnel encerrado. Abra o modo internet novamente.'}[tunnelStatus]||'Para amigos de outras casas, abra o launcher MODO INTERNET. Na LAN/VPN, use o IP do console.');}
+ if(link){$('inviteLink').value=link;$('inviteStatus').textContent='Copie e envie este link: ele já contém o servidor e o código exato do mundo. Cada amigo cria seu próprio personagem.';}
+ else{$('inviteLink').value='';$('inviteStatus').textContent=({starting:'Criando túnel de internet…',waiting:'Aguardando túnel. Consulte o console.',missing:'Cloudflared não instalado. Veja o guia do ZIP.',closed:'Túnel encerrado. Abra o modo internet novamente.'}[tunnelStatus]||'Informe um endereço HTTPS para copiar o convite à galera.');}
  $('copyInvite').disabled=!$('inviteLink').value;
 }
 $('newWorld').onclick=()=>{const b=new Uint8Array(6);crypto.getRandomValues(b);$('wd').value='aeth-'+Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');refreshInvite()};
-$('wd').oninput=refreshInvite;$('copyInvite').onclick=async()=>{const field=$('inviteLink');try{await navigator.clipboard.writeText(field.value);netMsg('Convite copiado!')}catch{field.focus();field.select();netMsg('Pressione Ctrl+C para copiar o link selecionado.')}};
+$('wd').oninput=refreshInvite;$('serverAddr').oninput=refreshInvite;$('copyInvite').onclick=async()=>{const field=$('inviteLink');try{await navigator.clipboard.writeText(field.value);netMsg('Convite copiado!')}catch{field.focus();field.select();netMsg('Pressione Ctrl+C para copiar o link selecionado.')}};
 async function pollInvite(){if(exitToken)try{const r=await fetch('/invite',{headers:{'x-aetherion-exit':exitToken},cache:'no-store'});if(r.ok){const m=await r.json();inviteBase=m.url||'';tunnelStatus=m.status;}}catch{}refreshInvite()}
 pollInvite();setInterval(pollInvite,3000);
 setInterval(()=>{if(NET.on)NET.send({t:'ping',stamp:performance.now()})},5000);

@@ -71,6 +71,6 @@ function openApp(url){
   process.on('SIGINT',stop);process.on('SIGTERM',stop);if(process.platform==='win32')process.on('SIGBREAK',stop);
   process.on('exit',()=>{if(process.platform==='win32'&&appChild?.pid&&appChild.exitCode===null)try{spawnSync('taskkill.exe',['/PID',String(appChild.pid),'/T','/F'],{stdio:'ignore',windowsHide:true,timeout:3000});}catch{}});
   if(process.stdin.isTTY){process.stdin.resume();process.stdin.once('data',stop);}
-  if(!onlyServer)openApp(url+'/#exit='+process.env.AETHERION_EXIT_TOKEN);
+  if(!onlyServer)openApp(url+'/?'+(internet||args.includes('--local')?'local=1':'cloud=1')+'#exit='+process.env.AETHERION_EXIT_TOKEN);
  }catch(e){console.error('\nNão foi possível iniciar: '+e.message);if(process.stdin.isTTY&&!onlyServer){console.log('Pressione Enter para sair.');process.stdin.resume();process.stdin.once('data',()=>process.exit(1))}else process.exit(1)}
 })();

@@ -2,7 +2,7 @@
 
 Versão proposta: 0.7.5 Beta Cloud, base 0.7.4.
 
-Persistência Supabase opcional e configuração Render, com RLS e snapshot revisado, retry e restauração após reinício. Protocolo 0.7.4 mantido. Schema remoto criado; operação fim a fim no Render ainda depende das credenciais e do deploy do usuário. Assets privados não entram no Git; o executável 0.7.4 continua recomendado para a apresentação completa.
+Persistência Supabase opcional e configuração Render, com RLS e snapshot revisado, retry e restauração após reinício. Protocolo 0.7.4 mantido. Schema remoto criado; deploy Render confirmado pelo log do proprietário; dois personagens gravados em mundos distintos. Cliente Cloud com endereço predefinido, convite exato e retry; teste de entrada via navegador remoto limitado pela ausência de WebGL. Assets privados não entram no Git; o executável 0.7.4 continua recomendado para a apresentação completa.
 
 Modo Muito leve para hardware limitado, terrenos em tiles, inimigos sob demanda, agrupamento de cenário, culling, resolução e limite de FPS locais, animações cosméticas dispensáveis e assets detalhados carregados sob demanda. Nenhum conteúdo jogável removido; qualidade visual reduzida deliberadamente no preset Muito leve.
 
