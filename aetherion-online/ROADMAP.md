@@ -1,0 +1,19 @@
+# Aetherion Online — visão e roadmap
+
+## Visão
+Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares será compartilhada por mundo.
+
+## Versões
+- **0.3.0 (base):** cenário, física, combate, multiplayer por código de mundo.
+- **0.4.0 — O despertar:** perfil, XP, nível, atributos, ouro, itens, equipamentos, poções, regiões/monstros, persistência. Critério de aceite: dois amigos conseguem entrar no mesmo mundo, lutar, evoluir, equipar loot e voltar depois sem perder os dados.
+- **0.5.0 — Um mundo vivo:** vila com zona segura e NPCs, quadro de missões, comércio (ouro e materiais passam a ter utilidade), mapa e exploração.
+- **0.6.0 — O poder da espada:** maestria, habilidades, armas diferentes, aprimoramento/crafting, party com objetivos compartilhados.
+- **0.7.0 — A conquista:** dungeon, elites, chefe com padrões próprios e portal para o segundo andar; progresso coletivo salvo.
+- **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
+
+## Princípios
+- Entregar ciclos completos jogáveis antes de novos sistemas; evitar adicionar conteúdo sem utilidade.
+- Preservar os controles e o estilo procedural low-poly, melhorar a arte conforme o conteúdo exigir.
+- Multijogador primeiro: servidor autoritativo para XP, loot, ações, economia e progresso. Não misturar o save solo com o online.
+- Evolução gradual, sem grind excessivo. Derrota deve trazer aprendizado, não apagar horas de jogo.
+- Primeiro tornar um andar divertido; ampliar depois.
