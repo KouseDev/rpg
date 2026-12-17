@@ -16,8 +16,9 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 - **0.6.0 — Além da Vigília:** placas físicas, telhados e sombras aprimorados, Arauto de Âmbar, conquista persistente por código de mundo, portal para Jardins de Lúmina, segundo andar com três espécies e dois equipamentos.
 - **0.6.1 — Ecos da Vigília:** apresentação, bestiário, áudio, floreios visualmente não sólidos e convite por URL HTTPS opcional; teste de estabilidade em grupo antes de expansão.
 - **0.6.2 — Correção da Vigília:** bloqueio de recompensa duplicada, estado de morte preservado, desvio de obstáculos e recuperação limitada; regressões de combate compartilhadas.
-- **0.7.0 — O poder da espada:** habilidades, maestria, aprimoramento/crafting, missões de Lúmina, party e dungeon/chefe com padrões próprios; expansão para o terceiro andar.
-- **1.0.0:** três andares completos, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
+- **0.7.0 Beta — Expedição dos Reinos:** quatro andares, 39 missões repetíveis, 26 tipos de criatura, 12 NPCs, mapa, diário, Solária e Vesper, conquistas, itens e nível 50. Teste em grupo e balanceamento pendentes.
+- **0.7.x Beta:** correções de playtest e desempenho; habilidades, maestria, aprimoramento/crafting, formação de grupos, dungeon e migração opcional para armazenamento em nuvem.
+- **1.0.0:** quatro andares estabilizados, economia e atividades paralelas, trocas/guildas para amigos, balanceamento e testes de estabilidade.
 
 ## Princípios
 - Entregar ciclos completos jogáveis antes de novos sistemas; evitar adicionar conteúdo sem utilidade.

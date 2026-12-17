@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.6.2 (Correção da Vigília), base 0.6.1.
+Versão proposta: 0.7.0 Beta (Expedição dos Reinos), base 0.6.2.
+
+Expansão: 4 andares completos no sentido de áreas de caça, missões, refúgios e chefe; 161 spawns em 26 tipos, 39 missões, 12 NPCs, 24 equipamentos, nível máximo 50. Sobre a arquitetura funcional anterior, adiciona Solária (cidade e palácio sólidos) e Vesper, ampliação de Lúmina, novas rotas, coleta/entrega consumível, exploração por checkpoints, repetição com prêmio reduzido, mapa e diário com rastreamento. Conquistas por mundo e recompensas validadas pelo servidor; nenhum banco remoto foi criado. Requer teste de equilíbrio, colisões específicas e sessão Windows com amigos.
 
 Hotfix de teste em grupo: morte imutável, recompensa uma vez por nascimento, retorno sem cura incremental, desvio de colisor e recuperação de monstros bloqueados. Regras compartilhadas, casos de regressão no solo e servidor. Saves mantidos sem correção retroativa de XP/ouro.
 
@@ -18,4 +20,4 @@ Avatares com braços e pernas contínuos e rig de dois ossos ponderados por memb
 
 Limitações: residências fechadas, interiores térreos, não há física volumétrica nem exploração de andares sobrepostos. Modelos ainda estilizados. Teste nativo Windows e balanceamento com amigos pendentes.
 
-Próximo: validar o balanceamento do Arauto, adicionar missões de Lúmina, habilidades, party, dungeon instanciada e terceiro andar.
+Próximo: playtest dos quatro andares, balanceamento e estabilização, habilidades, maestria, party formal, crafting, dungeon instanciada e armazenamento opcional em nuvem.
