@@ -1,11 +1,11 @@
 {
   "name": "aetherion-online",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "Aetherion Online \u2014 RPG de a\u00e7\u00e3o cooperativo",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/rpg.js tests/multiplayer.js tests/village.js tests/village-network.js tests/shutdown.js tests/city.js tests/city-network.js tests/weapons.js tests/floors.js tests/floors-network.js tests/online-polish.js tests/enemy-lifecycle.js tests/beta.js tests/beta-network.js tests/styles.js tests/styles-network.js tests/living-world.js tests/ui.js",
+    "test": "node --test tests/rpg.js tests/multiplayer.js tests/village.js tests/village-network.js tests/shutdown.js tests/city.js tests/city-network.js tests/weapons.js tests/floors.js tests/floors-network.js tests/online-polish.js tests/enemy-lifecycle.js tests/beta.js tests/beta-network.js tests/styles.js tests/styles-network.js tests/living-world.js tests/ui.js tests/performance.js",
     "desktop": "node desktop/launcher.js",
     "build:desktop": "node scripts/build-desktop.js"
   },

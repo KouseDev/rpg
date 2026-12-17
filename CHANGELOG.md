@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.4 Beta — Expedição Leve
+- Novo preset Muito leve, escala gráfica 50%, limite de FPS configurável, contador real e recomendação inicial por recursos disponíveis.
+- Terreno por tiles sem alterar alturas ou atributos, culling de instâncias, matrizes estáticas e modelos de inimigos criados sob demanda.
+- Lotes de arquitetura e objetos sólidos em todos os quatro andares no modo Muito leve; menos efeitos, geometria simplificada, assets cosméticos detalhados sob demanda.
+- Presets existentes também ajustados, HUD nítido independente da escala gráfica.
+- Mesmo conteúdo, protocolo de combate, colisões e saves; amigos podem usar níveis gráficos diferentes.
+
 ## 0.7.3 Beta — Interface da Vigília
 - Layout responsivo sem coordenadas fixas individuais para HUD, mapa, grupo, alvo, chat e atalhos.
 - Um único controlador de telas, incluindo morte, reconexão, foco e retorno à câmera.

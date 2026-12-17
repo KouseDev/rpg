@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Versão proposta: 0.7.3 Beta (Interface da Vigília), base 0.7.2.
+Versão proposta: 0.7.4 Beta (Expedição Leve), base 0.7.3.
+
+Modo Muito leve para hardware limitado, terrenos em tiles, inimigos sob demanda, agrupamento de cenário, culling, resolução e limite de FPS locais, animações cosméticas dispensáveis e assets detalhados carregados sob demanda. Nenhum conteúdo jogável removido; qualidade visual reduzida deliberadamente no preset Muito leve.
 
 HUD reorganizado em áreas responsivas sem sobreposições fixas. Controlador único de telas, foco e atalhos, abas de inventário, categorias de NPC, áreas roláveis para atlas e diário. Regras de combate, mundos e saves preservados.
 

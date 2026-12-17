@@ -161,6 +161,7 @@ const ASSETS={
   '/index.html':['index.html','public/index.html','text/html; charset=utf-8'],
   '/city.js':['city.js','public/city.js','application/javascript; charset=utf-8'],
  '/world.js':['world.js','public/world.js','application/javascript; charset=utf-8'],
+ '/performance.js':['performance.js','public/performance.js','application/javascript; charset=utf-8'],
  '/living-world.js':['living-world.js','public/living-world.js','application/javascript; charset=utf-8'],
  '/motion.json':['motion.json','public/assets/motion.json','application/json'],
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
