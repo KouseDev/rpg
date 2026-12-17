@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 Beta Renascimento
+- Reset único de progressão cloud com backup privado, preservando contas.
+- Quatro conjuntos de roupas reais articulados para corpos masculinos e femininos; seis penteados, olhos, acessórios, capuz e oito paletas; prévia giratória.
+- Duas lâminas fornecidas pelo usuário calibradas nos soquetes das mãos na edição privada.
+- 41 clipes no pacote completo, sincronização da fase dos ataques em rede, gestos dos NPCs e poses das criaturas.
+- HUD, menus, personalização, visão do grupo e indicadores de pulo revisados.
+- 78 testes automatizados aprovados.
+
 ## 0.7.8 Beta Mestre de Jogo
 - Escudo: a pose temporária de defesa é restaurada antes de cada animação; braço e soquete deixam de acumular rotações. A face fica vertical no repouso e virada à frente na guarda, inclusive para jogadores remotos.
 - Painel privado Mestre de jogo: adicionar ouro, definir nível de 1 a 50 e adquirir qualquer arma/armadura existente. Operações apenas no próprio personagem em zonas seguras e gravadas pelo servidor.

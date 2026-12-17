@@ -36,7 +36,7 @@ test('multiplayer: migração, recompensa de combate, itens, isolamento e persis
   const reward=await waitFor(()=>latest(c,'profile')?.reward&&latest(c,'profile'));assert.equal(reward.profile.level,2);assert.equal(reward.profile.gold,8);assert.equal(reward.profile.kills,1);assert.equal(reward.profile.inventory.meat,1);
   c.send({t:'equip',id:'iron'});await waitFor(()=>latest(c,'profile')?.profile.equipment.weapon==='iron');
   assert.equal(latest(other,'profile'),undefined);
-  const appearance={skin:3,hair:4,style:2,cloth:2};
+  const appearance={...RPG.appearance(),body:1,outfit:1,skin:3,hair:4,style:2,cloth:2,eyes:3,accessory:2};
   c.send({t:'appearance',appearance});await waitFor(()=>latest(c,'profile')?.profile.appearance.hair===4);
   const remote=await waitFor(()=>latest(friend,'s')?.p.find(p=>p[0]===w.id&&p[11]?.hair===4));
   assert.deepEqual(remote[11],appearance);assert.equal(remote[10],'cloth');

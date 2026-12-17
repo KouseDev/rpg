@@ -331,3 +331,10 @@ python scripts/prepare-beta-assets.py /pasta/HouseTexture.rar /pasta/aetherion-a
 ```
 
 Esses arquivos não são baixados automaticamente de serviços externos. Utilize somente os assets de origem e com licenças compatíveis.
+
+### 0.8.0 — Renascimento (beta)
+- O executável completo inclui quatro corpos/roupas articulados dos modelos Quaternius enviados, com cabeça e mãos integradas à estrutura de combate, seis penteados, olhos, tom de pele, oito paletas e acessórios. A aba Aparência tem prévia rotacionável, botão de sorteio e restauração.
+- Modelos de duas lâminas enviados pelo usuário, calibrados no centro do cabo, são opcionais e ficam no pacote privado. Se ausentes, o jogo usa as armas originais procedurais.
+- O cliente completo inclui 41 clipes de animação do avatar; transições, animação social, pulo duplo, golpes remotos sincronizados e movimento das criaturas revisados. Servidor continua autoritativo.
+- Primeira inicialização da versão no Render configurado para o projeto de produção: reset único de todos os personagens (nível 1, ouro/XP/missões/inventário/conquistas/posição e aparência iniciais). Credenciais e nomes preservados. A cópia privada do progresso anterior fica no marcador `#season/0.8.0-avatar-reset` no snapshot Supabase. A operação usa o mesmo controle de revisão do save e não se repete nos reinícios. Não se aplica a saves locais ou solo. Para outros hosts cloud, o operador deve optar explicitamente com `AETHERION_RESET_SEASON=0.8.0`. Defina `AETHERION_RESET_SEASON=off` para desativar a migração.
+- Todos os jogadores precisam do cliente 0.8.0. Modelos e clipes privados ficam no executável; no cliente web sem estes arquivos, a apresentação usa os modelos e as animações de fallback.

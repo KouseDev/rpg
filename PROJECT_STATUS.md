@@ -1,3 +1,7 @@
+# 0.8.0 Beta Renascimento
+
+Reset cloud idempotente com credenciais preservadas e backup do progresso. Modelos masculinos/femininos de traje real, personalização, duas lâminas privadas calibradas, 41 clipes, HUD remodelado e 78 testes automatizados aprovados. Validação Windows e playtest em grupo seguem pendentes.
+
 # Estado do projeto
 
 Versão proposta: 0.7.8 Beta Mestre de Jogo, base 0.7.7.

@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.7.9 Beta Evolução.
+/* Aetherion Online — servidor 0.8.0 Beta Renascimento.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -24,6 +24,7 @@ const ANIMS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'attack', 
 /* ---- persistência (arquivo JSON, escrita atômica; senhas com scrypt + salt) ---- */
 const {cloudStore,SaveConflict}=require('./cloud-store');
 const cloud=cloudStore();
+const {resetSeason,shouldReset}=require('./reset-season');
 let DB = {}, dirty = false, saveFlight=null, cloudUnavailable=false, cloudConflict=false;
 if(!cloud){try { DB = JSON.parse(fs.readFileSync(DATA, 'utf8')); if (!DB || typeof DB !== 'object' || Array.isArray(DB)) throw new Error('Formato inválido'); } catch (e) { if (e.code !== 'ENOENT') throw new Error('Não foi possível ler o save; arquivo preservado: ' + e.message); }}
 function save() {
@@ -136,7 +137,7 @@ function stepWorld(w, dt) { const t = now();
       if(elapsed>=d.w+d.a+d.r)p.atk=null;
     } }
   for (const e of w.ens) ai(w, e, dt, t); w.spaceClock=(w.spaceClock||0)+dt;if(w.spaceClock>=.10){RPG.separateEnemies(w.ens);w.spaceClock=0;} }
-function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0]);
+function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.atk?(p.atk.d.key==='hv'?'heavy':'attack'+(Number(p.atk.d.key?.[1])||0)):p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0,p.atk?clamp((now()-p.atk.t0)/(p.atk.d.w+p.atk.d.a+p.atk.d.r),0,1):null,p.jump?.count||0]);
   const es = w.ens.map(e => [r2(e.x), r2(e.z), r2(e.yaw), e.state, e.hp, e.mhp,e.type,e.pattern||'charge']);
   for (const p of w.players.values()) {send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(p.stm),RPG.stats(p.rpg).maxHp,r2(p.jump?.height||0),p.jump?.count||0,r2(p.jump?.vy||0),r2(p.jump?.air||0)] });if(p.ownerUnlocked&&now()-(p.lastRoster??-10)>1){p.lastRoster=now();ownerRoster(p);}} }
 
@@ -306,7 +307,7 @@ const ASSETS={
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
   '/weapons.js':['weapons.js','public/weapons.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
-  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
+  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits','avatar-outfits','twin-weapon-models'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
 };
 const srv=http.createServer((req,res)=>{
@@ -348,7 +349,7 @@ let tick = 0;
 setInterval(() => { if(shuttingDown||cloudConflict)return;tick++; for (const w of worlds.values()) { if (!w.players.size) continue; stepWorld(w, 1 / 30); if (tick % 2 === 0) snapshot(w); } }, 1000 / 30);
 setInterval(() => { if(shuttingDown)return;for (const w of worlds.values()) for (const p of w.players.values()) { persist(p); } save(); }, 20000);
 async function startServer(port=PORT,host='0.0.0.0'){
- if(cloud){DB=await cloud.load();console.log('Save cloud carregado.');}
+ if(cloud){DB=await cloud.load();if(shouldReset(process.env)){const reset=resetSeason(DB);if(reset.changed){await cloud.write(reset.payload);DB=reset.payload;console.log('Temporada 0.8.0: '+reset.characters+' personagens reiniciados; cópia de segurança preservada.');}}console.log('Save cloud carregado.');}
  return new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(port,host,()=>{srv.removeListener('error',reject);console.log('Aetherion Online em http://localhost:'+srv.address().port);resolve(srv.address().port)});});
 }
 let shuttingDown=false;async function stopServer(){if(shuttingDown)return;shuttingDown=true;for(const w of worlds.values()){for(const p of w.players.values())persist(p);bc(w,{t:'shutdown'});}let ok=await save();if(cloud&&!ok&&!cloudConflict)ok=await save();setTimeout(()=>process.exit(ok?0:1),250);}
