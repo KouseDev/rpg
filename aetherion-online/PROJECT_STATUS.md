@@ -1,6 +1,10 @@
 # Estado do projeto
 
-Versão proposta: 0.5.6 (Empunhaduras da Vigília), base 0.5.5.
+Versão proposta: 0.6.0 (Além da Vigília), base 0.5.6.
+
+Placas de edifícios agora são painéis físicos presos à fachada sob as telhas. Telhados com UVs próprias nas águas, empenas e vigas; sombras de maior resolução no modo Alta.
+
+Primeira conquista entre andares: Arauto de Âmbar Nv. 18, com fúria aos 50% de vida, libera o portal por código de mundo (persistido no servidor). Jardins de Lúmina têm terreno próprio, refúgio, 16 spawns em três espécies, dois equipamentos adicionais, minimapa e retorno. Solo e multiplayer mantêm progresso separado. O primeiro mapa e seus 44 spawns são preservados. A validação de movimento proíbe atravessar a separação dos andares sem portal. A nova arma usa o mesmo modelo calibrado de longsword com acabamento azulado.
 
 Correção visual: cinco modelos de espadas com pivôs próprios, pontas Orc corrigidas, cabo encaixado na mão direita com dedos curvados. A troca funciona em jogadores locais e remotos, inclusive carregamento tardio e fallback. Combate e saves inalterados; a claymore ainda usa as animações de uma mão.
 
@@ -10,4 +14,4 @@ Avatares com braços e pernas contínuos e rig de dois ossos ponderados por memb
 
 Limitações: residências fechadas, interiores térreos, não há física volumétrica nem exploração de andares sobrepostos. Modelos ainda estilizados. Teste nativo Windows e balanceamento com amigos pendentes.
 
-Próximo: validar execução e física com amigos; habilidades, party e progressão cooperativa.
+Próximo: validar o balanceamento do Arauto, adicionar missões de Lúmina, habilidades, party, dungeon instanciada e terceiro andar.

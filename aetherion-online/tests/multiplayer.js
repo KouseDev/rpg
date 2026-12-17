@@ -18,7 +18,7 @@ test('multiplayer: migração, recompensa de combate, itens, isolamento e persis
  try{
   await start();const {c,w}=await join('Heroi');const {c:friend,w:fw}=await join('Legado');const {c:other}=await join('Outro','isolado');
   assert.equal(fw.profile.inventory.potion,3);assert.equal(fw.profile.level,1);
-  const snap=await waitFor(()=>latest(c,'s'));assert.equal(snap.e.length,44);assert.equal(new Set(snap.e.map(e=>e[6])).size,6);assert.equal(snap.p.length,2);assert.equal((await waitFor(()=>latest(other,'s'))).p.length,1);
+  const snap=await waitFor(()=>latest(c,'s'));assert.equal(snap.e.length,RPG.ALL_SPAWNS.length);assert.equal(new Set(snap.e.map(e=>e[6])).size,10);assert.equal(snap.p.length,2);assert.equal((await waitFor(()=>latest(other,'s'))).p.length,1);
   c.send({t:'equip',id:'iron'});c.send({t:'profile',profile:{level:30,gold:90000}});await sleep(200);assert.equal(latest(c,'profile'),undefined);
   async function go(tx,tz){for(let i=0;i<100;i++){const me=latest(c,'s').p.find(a=>a[0]===w.id),dx=tx-me[1],dz=tz-me[3],d=Math.hypot(dx,dz);if(d<.12)return;const step=Math.min(.85,d);c.send({t:'mv',x:me[1]+dx/d*step,z:me[3]+dz/d*step,y:0,yaw:Math.atan2(dx,dz),sp:6,a:'run'});await sleep(100)}throw Error('Caminho bloqueado: '+tx+','+tz)}
   await go(-1,8);await go(1,10);await go(0,26);
