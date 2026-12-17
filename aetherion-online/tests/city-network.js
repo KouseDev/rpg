@@ -4,7 +4,7 @@ const {spawn}=require('node:child_process'),WS=require('ws'),R=require('../publi
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=5000){const deadline=Date.now()+ms;while(Date.now()<deadline){const v=fn();if(v)return v;await sleep(20)}throw Error('Tempo esgotado')}
 async function port(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p}
-test('Rede: amigos observam o mesmo piso, sobem e descem, não atravessam o pedestal e restauram a posição elevada',{timeout:25000},async()=>{
+test('Rede: amigos observam o mesmo piso, sobem e descem, não atravessam o pedestal, restauram a posição elevada e entram no salão',{timeout:35000},async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aeth-stairs-')),file=path.join(dir,'chars.json'),p=await port();
  const child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:String(p),DATA_FILE:file},stdio:['ignore','pipe','pipe']});let output='';child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>output+=b);
  const clients=[];
@@ -27,5 +27,13 @@ test('Rede: amigos observam o mesmo piso, sobem e descem, não atravessam o pede
   const descent=await (async()=>{await sleep(150);return join('Heroi')})();const did=descent.welcome.id;
   for(let z=-4.25;z<=0;z+=.25){descent.ws.send(JSON.stringify({t:'mv',x:0,y:W.walkHeight(0,z),z,yaw:0,sp:3,a:'walk'}));await until(()=>{const v=friend.rx.findLast(m=>m.t==='s')?.p.find(row=>row[0]===did);return v&&Math.abs(v[3]-z)<.015})}
   assert.ok(Math.abs(friend.rx.findLast(m=>m.t==='s').p.find(row=>row[0]===did)[2]-W.H(0,0))<.015);
+  // Enter the guild through the same opening used by the renderer.
+  let x=0,z=0;
+  async function walk(tx,tz){const ax=x,az=z,n=Math.ceil(Math.hypot(tx-x,tz-z)/.65);for(let i=1;i<=n;i++){x=ax+(tx-ax)*i/n;z=az+(tz-az)*i/n;descent.ws.send(JSON.stringify({t:'mv',x,y:W.walkHeight(x,z),z,yaw:0,sp:5,a:'walk'}));await until(()=>{const v=friend.rx.findLast(m=>m.t==='s')?.p.find(row=>row[0]===did);return v&&Math.hypot(v[1]-x,v[3]-z)<.015})}}
+  for(const [x,z] of [[8,-2],[8,-17],[0,-24.8],[0,-29.5],[5.2,-29.5]])await walk(x,z);
+  descent.ws.send(JSON.stringify({t:'mv',x:6.7,z:-29.5,y:W.walkHeight(x,z),yaw:0,sp:5,a:'walk'}));
+  await until(()=>descent.rx.find(m=>m.t==='tp'));assert.ok(friend.rx.findLast(m=>m.t==='s').p.find(row=>row[0]===did)[1]<5.5);
+  for(const [x,z] of [[0,-29.5],[0,-24.8],[8,-17]])await walk(x,z);
+
  }finally{for(const ws of clients)if(ws.readyState===WS.OPEN)ws.close();if(child.exitCode===null){child.kill('SIGTERM');await new Promise(r=>child.once('exit',r))}fs.rmSync(dir,{recursive:true,force:true})}
 });

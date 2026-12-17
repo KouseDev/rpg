@@ -7,6 +7,8 @@ import base64, collections, json, math, pathlib, re, sys
 import numpy as np
 from PIL import Image, ImageDraw
 
+target=pathlib.Path(__file__).resolve().parent.parent/'public/city.js'
+if 'const N=' not in target.read_text():raise SystemExit("Ferramenta do diorama legado. Use na versão 0.5.4; a nova cidade usa import-houses.py.")
 out=pathlib.Path(sys.argv[1])
 old=json.loads((out/'city-grid.json').read_text())
 X,Z,STEP,W,H=old['x'],old['z'],old['step']/2,old['w']*2,old['h']*2
@@ -118,7 +120,6 @@ while i<len(flat):
     while j<len(flat) and flat[j]==val and j-i<65535:j+=1
     packed.extend((val,(j-i)&255,(j-i)>>8));i=j
 data={'x':X,'z':Z,'step':STEP,'w':W,'h':H,'rle':base64.b64encode(packed).decode()}
-target=pathlib.Path(__file__).resolve().parent.parent/'public/city.js'
 s=target.read_text()
 s,count=re.subn(r'const N=\{[^\n]*\};',lambda _: 'const N='+json.dumps(data,separators=(',',':'))+';',s,count=1)
 if count!=1:raise RuntimeError('Missing navigation slot')

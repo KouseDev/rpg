@@ -1,13 +1,11 @@
 # Estado do projeto
 
-Versão proposta: 0.5.4 (Escadas da Cidadela), base 0.5.3.
+Versão proposta: 0.5.5 (Reino de Aetheria), base 0.5.4.
 
-Correção: piso navegável derivado da malha com altura, acesso e espaço livre, compartilhado no solo/online. Caminhos sobre quatro escadas do cristal, patamares e varanda testados; dois bonecos estáticos retirados e poste reposicionado. Regras, mapa, assets e progresso da 0.5.3 preservados.
+Cidadela modular original substitui o diorama: nove casas do arquivo fornecido com materiais gerados, três interiores transitáveis, praça circular em quatro níveis, muralhas e torres, três portões. Dimensões das paredes, portas, móveis e degraus compartilhadas com servidor. Mantém física do terreno, raio 300, 44 spawns, seis espécies, seis missões e todas as regras, saves e controles.
 
-Implementados: física de terreno e colisores comuns cliente/servidor; movimento varrido, correção de empurrões e recuperação de saves; raio 300 e 44 spawns. Praça limpa, vias aderentes ao terreno, três portões com sinalização, banca, torres e postos; armas encaixadas; clipes UAL1/2 retargetados para avatar e Lyra, trecho MCO de ataque pesado. Mantidos seis tipos de inimigo, seis missões, níveis, inventário, aparência, comércio e encerramento.
+Avatares com braços e pernas contínuos e rig de dois ossos ponderados por membro; novos cabelos, tecido, acessórios, botas e detalhes para Orin e Kael. Mantém animações retargetadas UAL1/2, trecho MCO e modelo de Lyra. As malhas externas e dados de animação estão no build privado, não no Git. Materiais originais embutidos no GLB da casa; STL não utilizados. Verifique as licenças dos assets antes de redistribuir.
 
-Modelos e dados de animação opcionais estão no pacote privado, não no Git. UAL possui licença CC0; demais licenças não foram confirmadas. Catálogo .blend 5.3 não abre no Blender 4.3; usados os FBX do Part 2, manifesto e texturas bônus. Interiores fechados, múltiplos pisos sobrepostos e escalada livre de estruturas ainda não são jogáveis.
+Limitações: residências fechadas, interiores térreos, não há física volumétrica nem exploração de andares sobrepostos. Modelos ainda estilizados. Teste nativo Windows e balanceamento com amigos pendentes.
 
-Validação: testes de regras, trajetórias/colisão, multiplayer, persistência, comércio e encerramento. Cliente Chromium com assets. Execução nativa Windows ainda precisa do usuário.
-
-Próximo objetivo: feedback sobre física, animações, balanceamento e iniciar habilidades/party.
+Próximo: validar execução e física com amigos; habilidades, party e progressão cooperativa.

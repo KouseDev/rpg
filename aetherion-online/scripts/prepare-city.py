@@ -3,6 +3,8 @@ python scripts/prepare-city.py /caminho/skycastle.zip /tmp/aetherion-city
 """
 import base64, collections, io, json, math, pathlib, re, subprocess, sys, zipfile
 from PIL import Image, ImageDraw
+target=pathlib.Path(__file__).resolve().parent.parent/'public/city.js'
+if 'const D=' not in target.read_text():raise SystemExit("Ferramenta do diorama legado. Use na versão 0.5.4; a nova cidade usa import-houses.py.")
 src=pathlib.Path(sys.argv[1]); out=pathlib.Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(src) as zz,zipfile.ZipFile(io.BytesIO(zz.read('source/model.zip'))) as z:
     raw=z.read('model/SFMC_main.obj').decode()
@@ -99,7 +101,6 @@ b=base64.b64encode(im.tobytes()).decode()
 data={'x':X,'z':Z,'step':STEP,'w':W,'h':H,'bits':b}
 (out/'city-grid.json').write_text(json.dumps(data,separators=(',',':')))
 # Mantenha a grade compartilhada sincronizada com o cenário exportado.
-target=pathlib.Path(__file__).resolve().parent.parent/'public/city.js'
 source=target.read_text()
 source,count=re.subn(r'const D=\{[^\n]+?\},bytes=',lambda _:'const D='+json.dumps(data,separators=(',',':'))+',bytes=',source,count=1)
 if count!=1:raise RuntimeError('Não foi possível sincronizar a grade de colisão')
