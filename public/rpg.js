@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.6.2', MAX_LEVEL=30, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.7.0', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -21,6 +21,27 @@
   gel:{name:'Essência viscosa',rarity:'comum'},
   shard:{name:'Fragmento rúnico',rarity:'incomum'}
  };
+ Object.assign(ITEMS,{
+  bronze:{name:'Sabre do explorador',rarity:'incomum',slot:'weapon',power:8,level:3},
+  rangerArmor:{name:'Manto da Vigília',rarity:'raro',slot:'armor',armor:10,level:6},
+  frostBlade:{name:'Espada de Nivara',rarity:'épico',slot:'weapon',power:29,level:12},
+  amberArmor:{name:'Armadura de Âmbar',rarity:'épico',slot:'armor',armor:17,level:15},
+  moonBlade:{name:'Espada Lunar',rarity:'épico',slot:'weapon',power:48,level:23},
+  moonArmor:{name:'Armadura da Lua',rarity:'épico',slot:'armor',armor:29,level:24},
+  solarBlade:{name:'Lâmina Solar',rarity:'épico',slot:'weapon',power:61,level:27},
+  solarArmor:{name:'Placas de Solária',rarity:'épico',slot:'armor',armor:37,level:28},
+  royalBlade:{name:'Juramento do Rei',rarity:'lendário',slot:'weapon',power:78,level:32},
+  royalArmor:{name:'Armadura do Regente',rarity:'lendário',slot:'armor',armor:47,level:33},
+  emberBlade:{name:'Fim da Brasa',rarity:'lendário',slot:'weapon',power:96,level:37},
+  emberArmor:{name:'Couraça de Obsidiana',rarity:'lendário',slot:'armor',armor:59,level:38},
+  vesperBlade:{name:'Herança de Vesper',rarity:'lendário',slot:'weapon',power:124,level:44},
+  vesperArmor:{name:'Placas do Crepúsculo',rarity:'lendário',slot:'armor',armor:75,level:45},
+  crystal:{name:'Cristal de Lúmina',rarity:'incomum'},
+  sunstone:{name:'Pedra solar',rarity:'raro'},
+  ember:{name:'Brasa eterna',rarity:'raro'},
+  royalSeal:{name:'Selo de Solária',rarity:'épico'},
+  vesperSeal:{name:'Selo de Vesper',rarity:'épico'}
+ });
  const APPEARANCE={skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta'],style:['Curto','Lateral','Comprido']};
  function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
  const MONSTERS={
@@ -35,7 +56,31 @@
  MONSTERS.lumina={...MONSTERS.slime,name:'Esporo de Lúmina',level:18,hp:350,damage:41,posture:75,speed:3.2,xp:320,gold:85,loot:[['gel',1],['potion',.6],['luminaBlade',.07]]};
  MONSTERS.luminaWolf={...MONSTERS.wolf,name:'Fera de Safira',level:20,hp:510,damage:55,posture:120,speed:6.5,xp:455,gold:120,loot:[['pelt',1],['potion',.6],['luminaBlade',.19]]};
  MONSTERS.luminaSentinel={...MONSTERS.golem,name:'Colosso de Ametista',level:22,hp:850,damage:70,posture:190,xp:680,gold:185,loot:[['shard',1],['potion',.65],['luminaArmor',.24],['luminaBlade',.20]]};
- function tempo(type,hp){const d=MONSTERS[type];return type==='warden'&&hp<=d.hp*.5?{...d,charge:10.4,windup:.74,damage:d.damage+10,recover:1.1}:d;}
+ // Visual families retain calibrated assets; variants have distinct palettes and stats.
+ for(const [id,base,name,level,hp,damage,xp,gold,extra] of [
+  ['mossBoar','boar','Javali espinhoso',3,105,24,58,16,{loot:[['meat',1],['bronze',.18],['potion',.35]]}],
+  ['woodStalker','wolf','Rastreador de Eldryn',6,205,34,125,35,{speed:7.2,loot:[['pelt',1],['rangerArmor',.17],['potion',.45]]}],
+  ['runeGolem','golem','Guardião rúnico',10,390,49,240,68,{loot:[['shard',1],['frostBlade',.12],['rangerArmor',.12]]}],
+  ['amberBeast','guardian','Fera de Âmbar',17,700,65,540,145,{loot:[['shard',1],['amberArmor',.19],['potion',.62]]}],
+  ['moonStalker','luminaWolf','Espectro lunar',23,690,64,700,165,{speed:7.4,loot:[['crystal',1],['moonBlade',.15],['potion',.65]]}],
+  ['crystalKnight','luminaSentinel','Cavaleiro cristalino',25,1050,78,920,260,{loot:[['crystal',1],['moonArmor',.25],['moonBlade',.18],['potion',.7]]}],
+  ['luminaBoss','warden','Regente de Cristal',26,2300,92,2200,750,{boss:true,r:1.8,loot:[['crystal',1],['moonBlade',.65],['moonArmor',.65],['potion',1]]}],
+  ['sunBoar','mossBoar','Javali solar',26,860,73,850,230,{loot:[['sunstone',1],['solarBlade',.12],['potion',.7]]}],
+  ['redWolf','moonStalker','Lobo rubro',28,1120,87,1100,300,{loot:[['sunstone',1],['solarArmor',.20],['solarBlade',.15],['potion',.7]]}],
+  ['solarKnight','crystalKnight','Sentinela do Sol',30,1560,102,1450,410,{loot:[['sunstone',1],['royalBlade',.15],['solarArmor',.25],['potion',.8]]}],
+  ['royalGuard','solarKnight','Guardião da Coroa',32,1930,116,1850,490,{loot:[['sunstone',1],['royalArmor',.22],['royalBlade',.18],['potion',.8]]}],
+  ['solarBoss','luminaBoss','Leão da Aurora',34,3900,135,4200,1250,{boss:true,loot:[['royalSeal',1],['royalBlade',.75],['royalArmor',.75],['potion',1]]}],
+  ['ashHound','redWolf','Cão de cinzas',34,1700,121,1800,470,{loot:[['ember',1],['emberBlade',.14],['potion',.8]]}],
+  ['obsidianGolem','royalGuard','Colosso de Obsidiana',37,2400,148,2450,640,{loot:[['ember',1],['emberArmor',.23],['emberBlade',.2],['potion',.8]]}],
+  ['emberWraith','obsidianGolem','Carrasco das Brasas',40,3000,166,3100,830,{loot:[['ember',1],['vesperBlade',.17],['vesperArmor',.14],['potion',.9]]}],
+  ['vesperBoss','solarBoss','Soberano do Crepúsculo',45,6800,205,8800,2500,{boss:true,r:2.05,loot:[['vesperSeal',1],['vesperBlade',.85],['vesperArmor',.85],['potion',1]]}]
+ ]){const b=MONSTERS[base];MONSTERS[id]={...b,name,level,hp,damage,xp,gold,posture:Math.round(40+level*6),family:b.family||base,boss:false,...extra}}
+ MONSTERS.warden.boss=true;
+ for(const id of ['luminaBoss','solarBoss','vesperBoss'])MONSTERS[id].pulse=true;
+ MONSTERS.lumina.loot.push(['crystal',.4]);MONSTERS.luminaWolf.loot.push(['crystal',.7]);MONSTERS.luminaSentinel.loot.push(['crystal',1]);
+ const BOSS_UNLOCK={warden:2,luminaBoss:3,solarBoss:4};
+ const unlockValue=v=>Number.isInteger(v)?Math.max(1,Math.min(4,v)):1;
+ function tempo(type,hp){const d=MONSTERS[type];return d.boss&&hp<=d.hp*.5?{...d,charge:d.charge*1.33,windup:d.windup*.66,damage:d.damage+Math.round(d.damage*.17),recover:d.recover*.71}:d;}
  // Grupos em regiões diferentes do mesmo cenário. Índices de spawn são estáveis.
  const SPAWNS=[
   ['boar',0,33],['boar',-24,38],['boar',-16,29],['boar',-39,38],['boar',-69,-19],
@@ -53,18 +98,41 @@
  ...[[-42,2],[-31,-20],[42,0],[36,-23],[0,-23]].map(([x,z])=>['luminaWolf',WORLD.F2.x+x,z]),
  ...[[-25,-48],[25,-46],[0,-59],[55,-16],[-55,-12]].map(([x,z])=>['luminaSentinel',WORLD.F2.x+x,z])
  ];
- const ALL_SPAWNS=[...SPAWNS,...FLOOR_SPAWNS];
- function portalAt(x,z){const a=WORLD.PORTAL,b=WORLD.F2.portal;if(Math.hypot(x-a[0],z-a[1])<=3.4)return 1;if(Math.hypot(x-b[0],z-b[1])<=3.4)return 2;return 0;}
- function travel(x,z,unlocked){const from=portalAt(x,z);if(!from)return {ok:false,message:'Aproxime-se de um portal.'};
- if(from===1&&unlocked!==2)return {ok:false,message:'O Arauto de Âmbar precisa ser derrotado neste mundo.'};
- return {ok:true,from,to:from===1?2:1,position:from===1?WORLD.F2.landing.slice():[WORLD.PORTAL[0],WORLD.PORTAL[1]+3]};}
- function restorePosition(x,z,unlocked){if(WORLD.floor(x,z)===2&&unlocked!==2)return [0,0];return WORLD.recover(x,z);}
+ // Keep all legacy indices intact; additions are appended.
+ const EXPANSION_SPAWNS=[
+ ...[['mossBoar',[[15,49],[-36,62],[30,77],[-45,95],[49,15]]],['woodStalker',[[-89,-58],[-93,-98],[-41,-118],[-139,-31],[-134,56],[-190,-70]]],['runeGolem',[[88,83],[118,59],[70,122],[27,143],[169,154]]],['amberBeast',[[172,118],[216,90],[219,160],[125,196],[257,63]]],['boar',[[-12,65],[18,45],[-52,56]]],['slime',[[25,-37],[62,-37],[35,-64]]],['wolf',[[-98,-14],[-106,12]]],['direwolf',[[-161,-178],[-187,-95],[-64,-164]]],['guardian',[[188,65],[210,48],[112,191]]]].flatMap(([t,ps])=>ps.map(([x,z])=>[t,x,z])),
+ ...[['lumina',[[30,52],[-32,45],[9,15],[-48,28]]],['luminaWolf',[[-64,14],[65,11],[-45,-44],[48,-36]]],['luminaSentinel',[[65,-43],[-56,-56],[28,-73]]],['moonStalker',[[-66,-60],[-79,-26],[72,-33],[43,-61],[-36,-78]]],['crystalKnight',[[20,-87],[-25,-86],[56,-64],[-58,-74]]]].flatMap(([t,ps])=>ps.map(([x,z])=>[t,WORLD.F2.x+x,z])),
+ ['luminaBoss',...WORLD.F2.boss],
+ ...[['sunBoar',[[-33,15],[-43,33],[-53,18],[-66,47],[34,19],[51,37],[67,28]]],['redWolf',[[47,-13],[58,-24],[78,-12],[52,-49],[-24,-25],[-37,-13]]],['solarKnight',[[-54,-52],[-70,-46],[-46,-65],[30,-55],[72,-51],[-82,-8]]],['royalGuard',[[-32,-85],[29,-80],[50,-85],[-53,-87],[-11,-70]]]].flatMap(([t,ps])=>ps.map(([x,z])=>[t,WORLD.F3.x+x,z])),
+ ['solarBoss',...WORLD.F3.boss],
+ ...[['ashHound',[[-35,27],[-53,34],[-64,18],[41,45],[32,24],[62,31]]],['obsidianGolem',[[46,-12],[67,-17],[66,-41],[-34,-21],[-68,-20],[-44,-38]]],['emberWraith',[[-45,-46],[-67,-63],[-23,-74],[30,-65],[48,-78],[16,-79]]]].flatMap(([t,ps])=>ps.map(([x,z])=>[t,WORLD.F4.x+x,z])),
+ ['vesperBoss',...WORLD.F4.boss]
+ ];
+ const ALL_SPAWNS=[...SPAWNS,...FLOOR_SPAWNS,...EXPANSION_SPAWNS];
+ function portalInfo(x,z){return WORLD.PORTALS.find(p=>Math.hypot(x-p.point[0],z-p.point[1])<=3.4)||null}
+ function portalAt(x,z){return portalInfo(x,z)?.from||0;}
+ function travel(x,z,unlocked){const p=portalInfo(x,z);if(!p)return {ok:false,message:'Aproxime-se de um portal.'};
+ if(p.to>unlockValue(unlocked))return {ok:false,message:MONSTERS[Object.keys(BOSS_UNLOCK).find(k=>BOSS_UNLOCK[k]===p.to)].name+' precisa ser derrotado neste mundo.'};
+ const position=p.to>p.from?WORLD.FLOORS[p.to].landing.slice():p.to===1?[WORLD.PORTAL[0],WORLD.PORTAL[1]+3]:WORLD.FLOORS[p.to].landing.slice();
+ return {ok:true,from:p.from,to:p.to,position};}
+ function restorePosition(x,z,unlocked){if(WORLD.floor(x,z)>unlockValue(unlocked))return [0,0];return WORLD.recover(x,z);}
  // Vila e pontos de interação compartilhados por cliente e servidor.
  const NPCS={
   captain:{name:'Lyra',role:'Capitã da Vigília',x:-4,z:0,dialog:'Bem-vindo a Aetheria. Os caminhos além dos muros precisam de aventureiros. Posso confiar uma missão a você?'},
   merchant:{name:'Orin',role:'Mercador',x:-21,z:-8,dialog:'Ouro por provisões, e materiais de caça por ouro. Fazemos bons negócios!'},
   smith:{name:'Kael',role:'Ferreiro',x:11,z:5,dialog:'Uma lâmina confiável faz toda a diferença. Escolha uma arma ou armadura para sua próxima jornada.'}
  };
+ Object.assign(NPCS,{
+  scout:{name:'Noah',role:'Explorador da Vigília',x:7,z:1,dialog:'Cartografe os campos e traga notícias dos postos. Também tenho contratos de caça.'},
+  herbalist:{name:'Mira',role:'Boticária',x:-10,z:5,dialog:'Preciso dos materiais que encontrar fora dos muros. Podemos negociar provisões.'},
+  luminaKeeper:{name:'Selene',role:'Guardiã de Lúmina',x:1075,z:49,dialog:'Os cristais perderam seu brilho. Investigue os santuários e liberte os Jardins.'},
+  luminaTrader:{name:'Aren',role:'Armeiro lunar',x:1085,z:46,dialog:'Equipamentos encantados para enfrentar as feras de cristal.'},
+  solarCaptain:{name:'Darian',role:'Comandante de Solária',x:2154,z:50,dialog:'Bem-vindo às muralhas solares! As patrulhas precisam de reforços. O Leão aguarda no norte.'},
+  solarSmith:{name:'Helia',role:'Mestra da forja solar',x:2167,z:49,dialog:'A forja de Solária usa pedra solar. Meu melhor aço vem das ruínas do norte.'},
+  solarTrader:{name:'Ravi',role:'Intendente real',x:2154,z:63,dialog:'Comerciamos provisões e pedra solar. Ajude a abastecer o reino.'},
+  vesperKeeper:{name:'Nyra',role:'Vigia do Crepúsculo',x:3235,z:68,dialog:'Vesper nunca dorme. Devemos extinguir o soberano e restaurar a passagem.'},
+  vesperSmith:{name:'Bram',role:'Ferreiro de obsidiana',x:3245,z:68,dialog:'As melhores lâminas resistem às brasas. Escolha suas armas com cuidado.'}
+ });
  const LANDMARKS=WORLD.landmarks;
  const VILLAGE_BOXES=[];
  const QUESTS={
@@ -75,7 +143,52 @@
   frost:{name:'O inverno que uiva',desc:'Derrote 5 wendigos da geada nas Terras de Nivara.',type:'direwolf',target:5,level:12,prereq:'ruins',xp:780,gold:450,potions:5},
   ancient:{name:'A vigília ancestral',desc:'Derrote 4 devoradores nas Terras de Âmbar.',type:'guardian',target:4,level:16,prereq:'frost',xp:1250,gold:750,potions:6}
  };
- const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,fang:160,hide:140,eclipse:450,stone:390,luminaBlade:1450,luminaArmor:1600},sell:{}}};
+ const poi=id=>WORLD.pointsOfInterest.find(p=>p.id===id);
+ const hunt=(name,type,target,level,xp,gold,giver,where,prereq)=>({name,type,target,level,xp,gold,potions:Math.max(2,Math.floor(level/5)),giver,where,prereq,kind:'hunt',desc:'Derrote '+target+' × '+MONSTERS[type].name+' em '+poi(where).name+'.'});
+ const gather=(name,item,target,level,xp,gold,giver,where,prereq)=>({name,item,target,level,xp,gold,potions:2,giver,where,prereq,kind:'gather',desc:'Entregue '+target+' × '+ITEMS[item].name+'. Os materiais serão consumidos.'});
+ const explore=(name,points,level,xp,gold,giver,prereq)=>({name,points,target:points.length,level,xp,gold,potions:2,giver,where:points[0],prereq,kind:'explore',desc:'Visite, em ordem: '+points.map(id=>poi(id).name).join(' → ')+'.'});
+ Object.assign(QUESTS,{
+  valen_route:explore('Uma trilha segura',['valen','lumen'],1,125,75,'scout'),
+  forest_route:explore('Cartografia de Eldryn',['eldryn','observatory'],6,420,250,'scout','valen_route'),
+  amber_route:explore('Mensageiro da fronteira',['eclipse','watch','amber'],12,1000,520,'scout','forest_route'),
+  supplies:gather('Provisões da cidadela','meat',5,1,100,72,'herbalist','valen'),
+  moss_hunt:hunt('Espinhos nos campos','mossBoar',4,3,210,135,'scout','valen'),
+  gel_supply:gather('O remédio de Mira','gel',6,2,160,100,'herbalist','lumen'),
+  pelt_supply:gather('Couro para o inverno','pelt',6,5,320,235,'herbalist','eldryn'),
+  stalker_hunt:hunt('Predadores da mata','woodStalker',5,6,420,270,'scout','eldryn'),
+  rune_hunt:hunt('Pedras despertas','runeGolem',4,10,810,460,'scout','eclipse'),
+  shard_supply:gather('Runas da Vigília','shard',5,10,600,420,'herbalist','eclipse'),
+  amber_hunt:hunt('Feras da fronteira','amberBeast',4,17,1550,850,'scout','amber'),
+  warden_hunt:hunt('Conquista: Arauto de Âmbar','warden',1,16,1900,1050,'captain','amber','ancient'),
+  lumina_intro:hunt('O brilho perdido','lumina',6,18,1350,750,'luminaKeeper','glade'),
+  sapphire_hunt:hunt('Os dentes de safira','luminaWolf',5,20,1800,950,'luminaKeeper','sapphire','lumina_intro'),
+  crystal_supply:gather('Cristais para o refúgio','crystal',8,19,1450,850,'luminaTrader','glade'),
+  lumina_route:explore('Caminho dos santuários',['glade','sapphire','amethyst','moon'],18,1950,1100,'luminaKeeper'),
+  sentinel_hunt:hunt('Pilares de ametista','luminaSentinel',4,22,2150,1200,'luminaKeeper','amethyst','sapphire_hunt'),
+  moon_hunt:hunt('Caçada sob a lua','moonStalker',5,23,2450,1350,'luminaKeeper','moon'),
+  crystal_guard:hunt('A ordem de cristal','crystalKnight',4,24,2850,1550,'luminaKeeper','crown','sentinel_hunt'),
+  lumina_conquest:hunt('O Regente de Cristal','luminaBoss',1,24,3900,2000,'luminaKeeper','crown','crystal_guard'),
+  solar_intro:hunt('Colheita de Solária','sunBoar',6,26,2700,1600,'solarCaptain','solar'),
+  solar_route:explore('Rotas do reino',['solar','redwood','citadelruins','solarspike'],26,3200,1850,'solarCaptain'),
+  solar_supplies:gather('A forja solar','sunstone',10,26,2500,1400,'solarTrader','solar'),
+  red_hunt:hunt('Uivos rubros','redWolf',6,28,3500,2050,'solarCaptain','redwood','solar_intro'),
+  solar_ruins:hunt('Estandartes perdidos','solarKnight',5,30,4300,2500,'solarCaptain','citadelruins','red_hunt'),
+  royal_hunt:hunt('O círculo da coroa','royalGuard',4,32,5100,2900,'solarCaptain','solarspike','solar_ruins'),
+  solar_conquest:hunt('O Leão da Aurora','solarBoss',1,32,6500,3600,'solarCaptain','solarspike','royal_hunt'),
+  ashes_hunt:hunt('Nos campos de cinza','ashHound',6,34,5200,3000,'vesperKeeper','ashes'),
+  vesper_route:explore('A trilha do crepúsculo',['ashes','obsidian','ember','spire'],34,5600,3250,'vesperKeeper'),
+  ember_supply:gather('A forja que não apaga','ember',12,35,4600,2800,'vesperSmith','ashes'),
+  obsidian_hunt:hunt('O peso da obsidiana','obsidianGolem',5,37,6500,3900,'vesperKeeper','obsidian','ashes_hunt'),
+  wraith_hunt:hunt('Carrascos de Vesper','emberWraith',5,40,8500,5000,'vesperKeeper','ember','obsidian_hunt'),
+  vesper_conquest:hunt('O último soberano','vesperBoss',1,43,12000,6800,'vesperKeeper','spire','wraith_hunt')
+ });
+ for(const [id,q] of Object.entries(QUESTS)){q.giver=q.giver||'captain';q.kind=q.kind||'hunt';q.where=q.where||({first_hunt:'valen',marsh:'lumen',wolf_pack:'eldryn',ruins:'eclipse',frost:'nivara',ancient:'amber'}[id]);q.floor=WORLD.floor(NPCS[q.giver].x,NPCS[q.giver].z);q.repeatable=true;}
+ const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,bronze:120,fang:160,hide:140,rangerArmor:300,eclipse:450,stone:390,frostBlade:850,amberArmor:1100,luminaBlade:1450,luminaArmor:1600},sell:{}},
+ herbalist:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},
+ luminaTrader:{buy:{potion:12,luminaBlade:1450,luminaArmor:1600,moonBlade:2600,moonArmor:2750},sell:{crystal:50,shard:25}},
+ solarSmith:{buy:{potion:12,solarBlade:3550,solarArmor:3900,royalBlade:5400,royalArmor:5700},sell:{sunstone:85}},
+ solarTrader:{buy:{potion:12},sell:{sunstone:85,crystal:50}},
+ vesperSmith:{buy:{potion:12,emberBlade:7200,emberArmor:7900,vesperBlade:11200,vesperArmor:12000},sell:{ember:125,sunstone:85}}};
  const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const int=(v,min,max,def)=>Number.isSafeInteger(v)?Math.min(max,Math.max(min,v)):def;
@@ -90,12 +203,13 @@
   const equipment={weapon:'training',armor:'cloth'};
   for(const slot of Object.keys(equipment)){const id=eq[slot];if(typeof id==='string'&&own(ITEMS,id)&&ITEMS[id].slot===slot&&inv[id]&&ITEMS[id].level<=level)equipment[slot]=id;}
   const quests={};
-  if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active'};}}
-  return {level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};
+  if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active',completed:int(saved.completed,0,999999,saved.state==='claimed'?1:0)};}}
+  const result={level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
  }
  function stats(p){return {maxHp:100+12*(p.level-1),power:(p.level-1)*2+ITEMS[p.equipment.weapon].power,armor:(p.level-1)+ITEMS[p.equipment.armor].armor};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
- function consume(p,id,hp){if(id!=='potion'||!p.inventory.potion||hp<=0||hp>=stats(p).maxHp)return null;p.inventory.potion--;return Math.min(stats(p).maxHp,hp+ITEMS.potion.heal);}
+ const potionHeal=p=>Math.max(ITEMS.potion.heal,Math.round(stats(p).maxHp*.25));
+ function consume(p,id,hp){if(id!=='potion'||!p.inventory.potion||hp<=0||hp>=stats(p).maxHp)return null;p.inventory.potion--;return Math.min(stats(p).maxHp,hp+potionHeal(p));}
  function gain(p,xp,gold){
   const before=p.level;p.gold=Math.min(99999999,p.gold+gold);
   if(p.level<MAX_LEVEL){p.xp+=xp;while(p.level<MAX_LEVEL&&p.xp>=required(p.level)){p.xp-=required(p.level);p.level++;}if(p.level===MAX_LEVEL)p.xp=0;}
@@ -104,18 +218,28 @@
  function questStatus(p,id){
   if(!own(QUESTS,id))return 'locked';const d=QUESTS[id],q=p.quests[id];
   if(q)return q.state;
-  return p.level>=d.level&&(!d.prereq||p.quests[d.prereq]?.state==='claimed')?'available':'locked';
+  return p.level>=d.level&&(!d.prereq||(p.quests[d.prereq]?.completed>0||p.quests[d.prereq]?.state==='claimed'))?'available':'locked';
  }
+ function refreshQuestItems(p){let changed=false;for(const [id,q] of Object.entries(p.quests)){const d=QUESTS[id];if(d.kind!=='gather'||q.state==='claimed')continue;const n=Math.min(d.target,p.inventory[d.item]||0),st=n>=d.target?'ready':'active';if(n!==q.count||st!==q.state){q.count=n;q.state=st;changed=true;}}return changed}
+ function visitQuests(p,x,z){const ready=[];let changed=false;for(const [id,q] of Object.entries(p.quests)){const d=QUESTS[id];if(d.kind!=='explore'||q.state!=='active')continue;const t=poi(d.points[q.count]);if(!t||WORLD.floor(x,z)!==t.floor||Math.hypot(x-t.x,z-t.z)>7)continue;q.count++;changed=true;if(q.count>=d.target){q.state='ready';ready.push(d.name);}}return {changed,ready}}
+ function questTarget(p,id,x,z){const d=QUESTS[id],q=p.quests[id];if(!d||!q||!['active','ready'].includes(q.state))return null;const n=NPCS[d.giver];if(q.state==='ready')return {x:n.x,z:n.z,floor:d.floor,name:n.name,kind:'return'};if(d.kind==='explore'){const a=poi(d.points[q.count]);return {...a,kind:'explore'}}
+  if(d.kind==='hunt'){const matches=ALL_SPAWNS.filter(a=>a[0]===d.type);const t=poi(d.where);if(matches.length){const src=matches.slice().sort((a,b)=>Math.hypot(a[1]-(WORLD.floor(x,z)===d.floor?x:t.x),a[2]-(WORLD.floor(x,z)===d.floor?z:t.z))-Math.hypot(b[1]-(WORLD.floor(x,z)===d.floor?x:t.x),b[2]-(WORLD.floor(x,z)===d.floor?z:t.z)))[0];return {x:src[1],z:src[2],floor:d.floor,name:MONSTERS[d.type].name,kind:'hunt'}}}
+  return {...poi(d.where),kind:d.kind};
+ }
+ function questReward(p,id){const d=QUESTS[id],repeat=!!p.quests[id]?.completed,k=repeat?.65:1;return {xp:Math.round(d.xp*k),gold:Math.round(d.gold*k),potions:repeat?Math.max(1,Math.floor(d.potions/2)):d.potions};}
  function questAction(p,id,action){
   if(typeof id!=='string'||!own(QUESTS,id))return {ok:false,message:'Missão desconhecida.'};
-  const q=QUESTS[id],state=questStatus(p,id);
-  if(action==='accept'&&state==='available'){p.quests[id]={count:0,state:'active'};return {ok:true,message:'Missão aceita: '+q.name};}
+  refreshQuestItems(p);const q=QUESTS[id],state=questStatus(p,id);
+  if((action==='accept'&&state==='available')||(action==='repeat'&&state==='claimed'&&q.repeatable)){
+   p.quests[id]={count:0,state:'active',completed:p.quests[id]?.completed||0};refreshQuestItems(p);return {ok:true,message:'Missão aceita: '+q.name};}
   if(action==='claim'&&state==='ready'){
-   p.quests[id].state='claimed';const levels=gain(p,q.xp,q.gold);p.inventory.potion=Math.min(999,(p.inventory.potion||0)+q.potions);
-   return {ok:true,message:'Missão concluída: '+q.name,reward:{monster:q.name,xp:q.xp,gold:q.gold,drops:[],levels}};
+   const r=questReward(p,id);if(q.kind==='gather'){if((p.inventory[q.item]||0)<q.target)return {ok:false,message:'Materiais insuficientes.'};p.inventory[q.item]-=q.target;}
+   p.quests[id].state='claimed';p.quests[id].completed=Math.min(999999,(p.quests[id].completed||0)+1);const levels=gain(p,r.xp,r.gold);p.inventory.potion=Math.min(999,(p.inventory.potion||0)+r.potions);refreshQuestItems(p);
+   return {ok:true,message:'Missão concluída: '+q.name,reward:{monster:q.name,xp:r.xp,gold:r.gold,drops:[],levels}};
   }
   return {ok:false,message:'A missão ainda não pode ser realizada.'};
  }
+ function interact(p,npc,id,action){if(['accept','repeat','claim'].includes(action)){if(typeof id!=='string'||!own(QUESTS,id)||QUESTS[id].giver!==npc)return {ok:false,message:'Procure o responsável por esta missão.'};return questAction(p,id,action);}return trade(p,npc,id,action)}
  function trade(p,npc,id,action){
   if(typeof npc!=='string'||!own(SHOP,npc)||typeof id!=='string'||!own(ITEMS,id)||!['buy','sell'].includes(action))return {ok:false,message:'Negociação inválida.'};
   const catalog=SHOP[npc][action];if(!own(catalog,id))return {ok:false,message:'Item indisponível.'};
@@ -124,22 +248,22 @@
    if(p.gold<price)return {ok:false,message:'Ouro insuficiente.'};
    if(item.slot&&(count||p.level<item.level))return {ok:false,message:count?'Você já tem esse equipamento.':'Nível insuficiente.'};
    if(count>=999)return {ok:false,message:'Limite de itens atingido.'};
-   p.gold-=price;p.inventory[id]=count+1;return {ok:true,message:item.name+' comprado por '+price+' ouro.'};
+   p.gold-=price;p.inventory[id]=count+1;refreshQuestItems(p);return {ok:true,message:item.name+' comprado por '+price+' ouro.'};
   }
   if(count<1)return {ok:false,message:'Você não tem esse material.'};
   if(p.gold>99999999-price)return {ok:false,message:'Limite de ouro atingido.'};
-  p.inventory[id]=count-1;p.gold+=price;return {ok:true,message:item.name+' vendido por '+price+' ouro.'};
+  p.inventory[id]=count-1;p.gold+=price;refreshQuestItems(p);return {ok:true,message:item.name+' vendido por '+price+' ouro.'};
  }
  function reward(p,type,random=Math.random){
   if(!own(MONSTERS,type))return null;
   const m=MONSTERS[type], xp=m.xp, gold=m.gold, drops=[],levels=gain(p,xp,gold),completed=[];
   p.kills=Math.min(99999999,p.kills+1);
-  for(const id of Object.keys(QUESTS)){const q=p.quests[id],def=QUESTS[id];if(q?.state==='active'&&def.type===type){q.count=Math.min(def.target,q.count+1);if(q.count===def.target){q.state='ready';completed.push(def.name);}}}
+  for(const id of Object.keys(QUESTS)){const q=p.quests[id],def=QUESTS[id];if(q?.state==='active'&&def.kind==='hunt'&&def.type===type){q.count=Math.min(def.target,q.count+1);if(q.count===def.target){q.state='ready';completed.push(def.name);}}}
   for(const [id,chance] of m.loot) if(random()<chance){if(ITEMS[id].slot&&p.inventory[id])continue;if((p.inventory[id]||0)>=999)continue;p.inventory[id]=(p.inventory[id]||0)+1;drops.push(id);}
-  return {xp,gold,drops,levels,monster:m.name,completed};
+  refreshQuestItems(p);return {xp,gold,drops,levels,monster:m.name,completed};
  }
  function spawnPoint(x,z,r,cir,box){
-  const f=WORLD.floor(x,z);const clear=(a,b)=>f===2?WORLD.floor(a,b)===2&&!WORLD.safe(a,b)&&WORLD.free(a,b,r+.15):Math.hypot(a,b)<WORLD_RADIUS-5&&!CITY.safe(a,b)&&!CITY.blocked(a,b,r)&&!cir.some(c=>Math.hypot(a-c[0],b-c[1])<c[2]+r+.4)&&!box.some(c=>a>c[0]-r&&a<c[2]+r&&b>c[1]-r&&b<c[3]+r);
+  const f=WORLD.floor(x,z);const clear=(a,b)=>WORLD.floor(a,b)===f&&!WORLD.safe(a,b)&&WORLD.free(a,b,r+.15);
   if(clear(x,z))return [x,z];
   for(let d=2;d<=18;d+=2)for(let j=0;j<16;j++){let a=x+Math.cos(j*Math.PI/8)*d,b=z+Math.sin(j*Math.PI/8)*d;if(clear(a,b))return [a,b];}
   return [x,z];
@@ -162,8 +286,22 @@
  }
  function enemyReset(e){
   e.x=e.hx;e.z=e.hz;e.hp=e.mhp;e.pst=e.def.posture;e.state='idle';e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;
-  e.contributors?.clear();e.hs?.clear();e.did=false;e.defeated=false;e.rewarded=false;
+  e.contributors?.clear();e.hs?.clear();e.did=false;e.pattern=null;e.turns=0;e.defeated=false;e.rewarded=false;
  }
+ // Patrolling uses a reproducible home-relative route and never crosses the
+ // safe-zone boundary. Idle mobs outside a player's vicinity do no path work.
+ function enemyWindup(e){e.turns=(e.turns||0)+1;e.pattern=e.def.pulse&&(e.turns%3===0||(e.hp<e.mhp*.5&&e.turns%2===0))?'pulse':'charge';e.state='windup';e.t=0;}
+ function pulseRadius(e){return e.def.pulse?Math.min(6.5,4.6+e.def.r*.7):0;}
+ function enemyPatrol(e,dt,dist){
+  if(e.def.boss||dist>45||e.state!=='idle')return 0;
+  const cycle=12+Math.abs(Math.sin(e.hx*.29+e.hz*.13))*5,phase=e.t%cycle;
+  if(phase<3||phase>cycle-2)return 0;
+  const ang=Math.floor(e.t/cycle)*2.399963+e.hx*.183+e.hz*.227,r=2.5+Math.abs(Math.sin(e.hz*.23))*2.5,tx=e.hx+Math.sin(ang)*r,tz=e.hz+Math.cos(ang)*r,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
+  if(d<.2)return 0;const speed=e.def.speed*.36,step=Math.min(d,dt*speed),ax=e.x,az=e.z;
+  if(enemyDetour(e,ax,az,dx/d*step,dz/d*step)){e.yaw=Math.atan2(e.x-ax,e.z-az);return speed;}
+  return 0;
+ }
+ function canAggro(e,x,z){return WORLD.floor(x,z)===WORLD.floor(e.x,e.z)&&!WORLD.safe(x,z)&&WORLD.clearSegment(e.x,e.z,x,z,.12);}
  function enemyReturn(e){
   if(e.hp<=0||e.state==='dead'||e.defeated||e.state==='return')return;
   e.state='return';e.t=0;e.kx=e.kz=0;e.stuck=0;e.returnStuck=0;e.contributors?.clear();
@@ -215,6 +353,6 @@
    if(e.stuck>=2.5)enemyReturn(e);
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
- function region(x,z){if(WORLD.floor(x,z)===2)return WORLD.safe(x,z)?'Refúgio de Lúmina':'Jardins de Lúmina';return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,ALL_SPAWNS,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,reward,questStatus,questAction,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,region};
+ function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
+ return {VERSION,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,region};
 });

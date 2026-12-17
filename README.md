@@ -1,13 +1,13 @@
-# Aetherion Online — 0.6.2 | Correção da Vigília
+# Aetherion Online — 0.7.0 Beta | Expedição dos Reinos
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
 ## Executável de testes (Windows x64)
 
-A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.6.2-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
+A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo. Extraia o ZIP, execute `Aetherion-Online-0.7.0-win-x64.exe` e aguarde a abertura da janela do jogo no Edge/Chrome (modo aplicativo) ou navegador padrão. Mantenha a janela de console aberta. Use Esc e Salvar e sair para salvar e encerrar o servidor local. Enter ou Ctrl+C também encerram; o launcher tenta fechar a janela dedicada. Se fechar o console à força, a página detecta a perda do servidor e pede para fechar a janela.
 
-- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.6.2-win-x64.exe --port 3001` no terminal.
-- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.6.2.
+- O servidor abre por padrão a porta 3000. Se ocupada, use `Aetherion-Online-0.7.0-win-x64.exe --port 3001` no terminal.
+- Cada amigo usa o executável ou abre a URL compartilhada no navegador. Somente um jogador precisa hospedar; quem usar o executável pode colocar o endereço do anfitrião no campo Servidor de um amigo. Use o código de mundo combinado. Todos devem usar a 0.7.0 Beta.
 - Modo internet opcional: execute o launcher com `--internet` (ou MODO INTERNET.bat do ZIP) após instalar o cloudflared oficial. O console e o menu exibem o endereço temporário HTTPS. Gere um código aleatório, copie o convite e envie à galera. Amigos abrem o link no navegador, sem instalar o executável. Consulte a seção abaixo. LAN/VPN continuam funcionais. Não exponha HTTP não criptografado à internet pública.
 - O save do anfitrião fica em `%LOCALAPPDATA%\AetherionOnline\data\chars.json`. Para importar um save 0.4.0, feche o jogo, copie o arquivo de backup para esse caminho e reinicie. Não sobrescreva saves existentes sem fazer backup.
 - O executável de teste não tem assinatura digital própria; pode receber avisos do Windows. Não exige instalar Node.js, mas usa Edge/Chrome ou o navegador padrão.
@@ -22,12 +22,33 @@ A distribuição portátil inclui Node.js, Three.js, servidor e código do jogo.
 
 O ping aparece no HUD, e a lista de colegas informa distância/andar. Reconexão automática tem 12 tentativas progressivas. O servidor detecta conexões mortas, limita abertura de sessões/autenticações e descarta snapshots obsoletos quando a conexão está congestionada. Não há garantia de jogo sem lag; velocidade e latência dependem do anfitrião e da rede.
 
+## 0.7.0 Beta — Expedição dos Reinos
+
+Primeira beta privada. Quatro andares independentes e progressão persistente por mundo. O código de mundo, nome, senha, personagens, XP, ouro, equipamento, missões anteriores e posição válida continuam compatíveis com 0.6.2. O nível máximo passa de 30 para 50.
+
+| Andar | Região | Missões | Pontos de spawn | Tipos | Chefe |
+|---|---|---:|---:|---:|---|
+| 1 | Aetheria | 18 | 80 | 11 | Arauto de Âmbar (18) |
+| 2 | Jardins de Lúmina | 8 | 37 | 6 | Regente de Cristal (26) |
+| 3 | Reino de Solária | 7 | 25 | 5 | Leão da Aurora (34) |
+| 4 | Caldeira de Vesper | 6 | 19 | 4 | Soberano do Crepúsculo (45) |
+
+- 39 contratos com caça, entrega de materiais (consumidos no resgate) e exploração por pontos em ordem. Todos podem ser repetidos após conclusão com XP/ouro a 65% da primeira recompensa e nova execução do objetivo. Pré-requisitos permanecem concluídos quando uma missão é repetida. O servidor exige o NPC correto e proximidade; visita só conta em coordenada válida e entrega é atômica.
+- [M] Atlas completo com quatro andares, limites de conquista, níveis das regiões, refúgios ampliáveis, NPCs, portais, aliados e objetivo rastreado. [U] Diário com em andamento/disponíveis/concluídas, rastreamento selecionável e rota discreta. Os mapas não teletransportam. O marcador 3D usa teste de profundidade e aparece somente perto do objetivo selecionado. Indicadores !/? nos NPCs.
+- HUD e menus novos, contador de poções e recarga, elementos de missão, inventário com equipamento lendário, personagens de NPC com vestimentas e acessórios, gestos e caminhada curta perto da posição de interação. Novos 14 equipamentos (24 ao todo), materiais de três regiões e cinco novos materiais/selos no total. Poções curam no mínimo 45 PV ou 25% da vida máxima.
+- Lúmina ampliada de raio 88 para 112, com refúgio, cristais, contratos e portal seguinte. Solária tem cidade modular com castelo, muralhas, torres, praça, fonte, casas texturizadas, três NPCs, floresta outonal e chefes. Vesper é uma caldeira de obsidiana com bastião e dois comerciantes/vigias. Os modelos de criaturas e equipamentos reutilizam famílias e malhas calibradas, com variantes de aparência — não são 26 malhas autorais distintas. Novos edifícios são sólidos (não têm interiores navegáveis).
+- Regente, Leão e Soberano alternam investida e onda de choque com aviso no chão; fúria a meia vida. Conquista sequencial gravada no servidor e save solo; derrota de Vesper marca a campanha concluída sem apagar atividades repetíveis.
+- IA: patrulha próxima de jogador, linha de visão para iniciar perseguição, preparação de ataque que para de rastrear nos últimos instantes, cancelamento quando alvo está longe, respeito à zona segura e retorno limitado preservado. Consultas de colisão usam grade espacial compartilhada. Renderização oculta cenário de outros andares e evita redesenhar durante painéis grandes.
+- O backend continua local/host autoritativo por código de mundo. O Supabase foi conectado, mas não houve migração do banco nem criação de projeto remoto; não exige conta paga ou serviço novo. Usar MODO INTERNET para amigos (Quick Tunnel opcional, temporário). O mapa não revela personagens de outros mundos.
+
+**Teste:** executar toda a suíte; validar as rotas entre NPCs, portais e regiões; testar resgates, repetição, segurança, migração e chefes em grupo. A beta ainda requer balanceamento com jogadores reais e validação nativa Windows. Sem promessa de ausência total de bugs. 
+
 ## Correção de combate 0.6.2
 
 - Corrige a colisão que podia trocar o estado de morte por retorno, deixando o monstro recuperar vida e repetindo XP, ouro, itens e progresso de missão.
 - Cliente solo e servidor usam o mesmo ciclo de vida: dano letal interrompe o deslocamento, concede recompensa uma vez por nascimento e mantém o cadáver até o tempo normal de reaparecimento.
 - Monstros tentam desviar de obstáculos. Uma investida bloqueada entra em recuperação; se a perseguição ou retorno ficar preso, volta ao ponto de origem após um limite. Durante o retorno, não há cura incremental ou dano/recompensa; HUD sinaliza invulnerabilidade. O mapa ainda não usa navegação avançada.
-- Saves preservados. Valores já ganhos no bug não são apagados automaticamente; faça backup antes de atualizar. Feche o servidor antigo e use a versão 0.6.2 em todos os clientes.
+- Saves preservados. Valores já ganhos no bug não são apagados automaticamente; faça backup antes de atualizar. No lançamento 0.6.2, todos os clientes precisavam atualizar; o mesmo vale para 0.7.0.
 
 ## Mídia e apresentação 0.6.1
 
@@ -65,6 +86,8 @@ Para amigos de fora da sua rede, use uma instância compartilhada com HTTPS e We
 | Clique direito ou L | Bloqueio e parry |
 | Q | Esquiva |
 | B | Bestiário / arquivo de criaturas |
+| M | Atlas do mundo / mapa por andar |
+| U | Diário de aventura e rastrear missão |
 | I | Inventário e equipamentos |
 | E | Falar com NPC próximo; negociar, realizar missões ou atravessar um portal |
 | H | Poção de cura (8 s de recarga) |

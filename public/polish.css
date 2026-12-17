@@ -50,3 +50,49 @@
 .atlasCard{overflow:hidden;border:1px solid #a98f605e;border-radius:9px;background:#122430}.atlasPic{height:130px;background:radial-gradient(ellipse,#395063,#131f2b);background-size:cover;background-position:center;display:grid;place-items:center;position:relative}.atlasPic img{width:100%;height:130px;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)}.atlasPic span{font:44px Georgia,serif;color:#d2ba89}.atlasCard>div:last-child{padding:9px 11px}.atlasCard strong{font:16px Georgia,serif;color:#e7cf9d}.atlasCard small{font-size:11px;margin:3px 0 0;color:#ced6d7}.concept .atlasPic,.concept .atlasPic img{height:164px}
 @media(max-width:820px){#menu .intro{display:none}#menu .menu-layout{grid-template-columns:1fr;max-width:450px}#menu .card{max-height:calc(100vh - 24px);padding:17px}#party{top:160px;width:117px}#party .ally{font-size:10px}#notice{right:12px;top:300px;width:160px}#controlsHint{display:none}#actionRow span{font-size:0}#actionRow kbd{margin:0;font-size:11px}}
 @media(max-height:650px){#menu .card{padding:15px}#menu .card h2{font-size:22px}#menu .intro h1{font-size:52px}}
+
+/* 0.7 Beta: an expedition interface with compact game HUD and full-screen atlas. */
+:root{--panel:rgba(13,24,30,.93);--accent:#d4b57d;--fg:#eef0e8;--gold:#e9cf99;--muted:#a5b7ba}
+#hud{min-width:218px;max-width:240px;border-radius:7px;padding:11px 12px;background:linear-gradient(135deg,#14242be8,#0b1b24e8);border:1px solid #b6a27a65}
+.hud-head{display:flex;align-items:center;gap:10px;padding-bottom:9px;margin-bottom:6px;border-bottom:1px solid #bca27238}.crest{width:36px;height:36px;display:grid;place-items:center;background:linear-gradient(140deg,#586f71,#253945);border:1px solid #c9ac7288;color:#ffdf9b;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);font-size:20px;flex-shrink:0}
+#hud .hud-head b{font:23px Georgia,serif;color:#f4dfb1;line-height:1;display:block}.hud-version{font:600 9px system-ui;letter-spacing:1.6px;color:#8eaaa9;display:block;margin-top:4px}
+#hud #region{color:#f2e4c4;font-size:12px}#hud #route{color:#97d7ac;font-size:10px;min-height:0;margin:2px 0}
+#hud #floorGoal{color:#91bfb1!important;border-top:1px solid #b7a17b32;padding-top:8px}
+#hud button{font-size:10px;padding:6px 7px!important;margin:5px 3px 0 0!important;width:auto;border:1px solid #b69b6150;background:#192d38;color:#dfc89d;border-radius:4px}
+#hud .metertext{font-size:11px}#hud .bar{height:5px}
+#questHud{display:none;top:258px;left:12px;width:218px;padding:10px 12px;border-radius:6px;background:linear-gradient(100deg,#16272be9,#13212bde);border-color:#d2b07762;pointer-events:none}
+.questHudLabel{font-size:9px;font-weight:700;letter-spacing:1.4px;color:#daba82}
+#questHud #questTrack{font:15px Georgia,serif;color:#f1deb5;border:0;margin:5px 0;padding:0;line-height:1.25}
+.quest-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aabfc5;font-size:10px;margin:6px 0}.quest-nav span:last-child{color:#f0ca85;white-space:nowrap}
+#questHud .bar{height:3px;background:#283c42}#questProgress{width:0;background:#dec58b}
+#mapFrame{pointer-events:auto;padding:7px;border-radius:8px;background:#10212be9;border-color:#baac8066}#mapFrame #mapButton{font-size:10px;margin:6px 0 0;padding:6px 5px;border:1px solid #baa36f55;background:#233642;color:#f1dcb4;width:100%}
+#party{top:246px;right:12px;border-radius:6px;padding:8px;}
+#bars{border-radius:8px;padding:9px 12px;border-color:#baac8066;width:min(375px,44vw);background:linear-gradient(90deg,#0f1d26f4,#132a35f0)}
+#bars .bar{height:7px}#bars .metertext{font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+#actionRow{margin-bottom:9px;gap:6px}#actionRow span{font-size:10px;border:1px solid #b19b6860;border-radius:4px;box-shadow:0 2px 6px #0003;text-align:center;flex:1;padding:4px 3px}#actionRow kbd{font-size:11px;color:#f5d4a0}#potKey.cooling{opacity:.5}#potCount{font:10px system-ui;color:#efdcaf}
+#notice{top:220px;right:202px}.notice{border-radius:5px;background:#13242ae8;border-color:#e4ba72}
+#npcpanel .card,#rpgpanel .card{border-radius:9px;background:linear-gradient(140deg,#1b3037,#0e1c27);border-color:#bda06b7a;box-shadow:0 24px 70px #0009}
+#npcpanel .card{max-width:740px}#npcpanel h2{font-size:31px}#npcDialogue{line-height:1.6;font-size:13px}#npcpanel .item{border-radius:5px;background:#1b303d;padding:11px}#npcpanel .item strong{font-size:14px;color:#f1dbad}#npcpanel .item small{font-size:11px;line-height:1.55;margin-top:3px}
+.item[data-rarity="lendário"] strong{color:#f0c16b}.item[data-rarity="incomum"] strong{color:#8fd6a2}.item[data-rarity="épico"] strong{color:#d1a5ff}
+#npcPrompt{bottom:104px;border-radius:5px;background:#15252ddd}
+#expeditionPanel{position:fixed;inset:0;z-index:8;display:none;justify-content:center;align-items:center;background:#061119d9;backdrop-filter:blur(7px);padding:18px;box-sizing:border-box}
+.expedition-card{width:min(1130px,100%);max-height:94vh;overflow:auto;border:1px solid #b9a07591;background:radial-gradient(ellipse at 15% 5%,#253d44,#13242f 54%,#0e1a24);border-radius:10px;padding:20px 24px;box-sizing:border-box;box-shadow:0 28px 100px #0009}
+.expedition-header{display:flex;align-items:center;justify-content:space-between;gap:20px}.expedition-header small{font-size:10px;font-weight:700;letter-spacing:2px;color:#a0b7b6;opacity:1;margin:0}.expedition-header h2{font:34px Georgia,serif;color:#f0d6a3;margin:5px 0}
+.expedition-card button{width:auto;margin:0;font-size:12px;padding:8px 12px;border-radius:4px;background:#243b47;border:1px solid #b2a17a4d;color:#d7d9cf}
+.expedition-card button.selected{color:#14252f;background:#ddbd83;border-color:#ead8a6}.expedition-card button:disabled{opacity:.6;cursor:default}
+#expeditionTabs{display:flex;gap:7px;margin:12px 0;border-bottom:1px solid #b9a17b45;padding-bottom:10px}
+#floorTabs,#journalFilters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,245px);gap:18px;align-items:start}.mapCanvasWrap{background:#0d1c25;border:1px solid #bca47650;border-radius:6px;padding:7px;min-width:0;display:flex;justify-content:center}
+#worldMap{position:static;inset:auto;width:min(100%,calc(54vh * 760 / 660));height:auto;aspect-ratio:760/660;border-radius:5px}
+#mapDetails{min-width:0;border:1px solid #bbab7c42;background:#0e202bdd;padding:13px;max-height:54vh;overflow:auto;border-radius:6px}#mapDetails h3{font:22px Georgia,serif;color:#eed4a2;margin:0 0 6px}#mapDetails p{font-size:12px;color:#aabdc1;line-height:1.4}
+.map-point{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #acb8b127}.map-point strong{font-size:12px;font-weight:550;color:#e7e3d4}.map-point small{font-size:10px;white-space:nowrap;color:#c4aa75;margin:0;opacity:1}.map-tracked{margin:12px 0 0;padding:9px;border:1px solid #dabb7259;color:#f1cc87;font-size:12px;border-radius:4px}
+.mapLegend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#c9d0c6;margin-top:10px}.mapLegend span:nth-child(2){color:#ffda91}.expedition-foot{font-size:10px;margin-top:12px;color:#acc0c3}
+#journalSummary{font:14px system-ui;color:#c6d5cf;margin-bottom:12px}
+#journalList{display:grid;gap:8px;overflow:auto;max-height:55vh;padding:2px}
+.journal-card{padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#142a35;border:1px solid #b5ad8135;border-radius:6px}
+.journal-card.tracked{border-color:#dfbb75;box-shadow:inset 3px 0 #dfbb75}.journal-card h3{font:19px Georgia,serif;color:#f0d7a7;margin:4px 0 5px}.journal-card p{font-size:12px;color:#c9d3d0;margin:0 0 6px}.journal-card small{color:#a6bcb9;margin:0;font-size:10px;opacity:1}.journal-card button{flex-shrink:0;white-space:nowrap}
+.journal-meter{width:min(260px,100%);height:4px;background:#0c1923;margin:8px 0 3px;border-radius:3px;overflow:hidden}.journal-meter i{display:block;height:100%;background:#dec48a}
+.empty-journal{padding:28px;color:#a8bdbb;background:#172a32;border-radius:4px}
+@media(max-width:900px){#hud{min-width:175px;width:180px;padding:9px}#hud button{font-size:9px}#questHud{width:180px;top:256px;padding:8px 9px}#mapFrame{width:128px}#party{top:205px;width:112px}#notice{right:152px;top:200px;width:180px}#bars{width:260px}#actionRow span{font-size:0}#actionRow kbd,#potCount{font-size:11px}.expedition-card{padding:16px}.map-layout{grid-template-columns:minmax(0,1fr) 175px;gap:10px}.mapLegend{gap:8px}}
+@media(max-height:620px){#questHud{top:220px}#hud .hud-head{padding-bottom:5px;margin-bottom:4px}#hud .crest{width:28px;height:28px}#hud .hud-head b{font-size:19px}#hud #floorGoal{font-size:10px!important}#chat{bottom:14px;max-width:24vw}#bars{bottom:8px}#notice{top:175px}.expedition-header h2{font-size:25px}.expedition-card{padding:12px 16px}#worldMap{width:min(100%,calc(48vh * 760 / 660))}#mapDetails{max-height:48vh}#expeditionTabs{margin:6px 0;padding-bottom:5px}}
+@media(max-width:620px){.map-layout{grid-template-columns:1fr}#mapDetails{max-height:150px}#worldMap{width:100%;max-height:43vh;object-fit:contain}.journal-card{align-items:flex-start;flex-direction:column;gap:8px}.expedition-header h2{font-size:24px}}

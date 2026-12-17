@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 Beta — Expedição dos Reinos
+- Primeiro release beta privado: quatro andares, 161 spawns, 26 tipos de criatura, 39 missões e 12 NPCs.
+- Nova progressão até Nv. 50, 14 equipamentos adicionais, materiais de Lúmina/Solária/Vesper e 4 chefes. Recompensas e conquistas autoritativas; saves antigos preservados.
+- Missões repetíveis com recompensa reduzida após primeira conclusão; caça, entrega consumível, visita de pontos, histórico e pré-requisitos persistentes; NPC responsável validado.
+- Atlas [M] por andar com ampliação do refúgio; diário [U], rastreamento, marcador discreto, ícones de contratos e HUD reorganizado.
+- Refúgios de Lúmina e Vesper e reino de Solária com palácio, muralhas, torre, fonte e imóveis sólidos. Texturas e casas existentes preservadas; cenários e criaturas variantes originais.
+- IA de patrulha e linha de visão, preparação de ataque com direção travada, ondas de choque de chefes, cura proporcional das poções, grid espacial, recuperação de combate 0.6.2 mantida.
+- Novos testes de rotas, missões, repetição, consumíveis, conquistas e WebSocket. Sem migração para Supabase; modo internet optional permanece do host.
+
+
 ## 0.6.2 — Correção da Vigília
 - Corrige morte sobrescrita por colisão e ciclo de cura/recompensa infinita. Regra compartilhada de morte e prêmio único por nascimento, sem knockback no cadáver.
 - Desvio curto de obstáculos, recuperação de investida bloqueada, retorno invulnerável e limitado com cura apenas no spawn. Sincronização de reaparecimento em rede.
