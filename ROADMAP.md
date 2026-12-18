@@ -4,6 +4,7 @@
 Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
+- **0.8.5 — Ofícios e Empunhaduras:** postos de trabalho fixos, golpe de martelo na bigorna, serviços em localizações sincronizadas e correção das mãos/armas. Próximo: validar cidade, ofícios e combate com o grupo online.
 - **0.8.4 — Forjas e Horizontes:** forja de equipamentos, 12 contratos adicionais, ciclo atmosférico, identidade das criaturas e descarregamento de modelos distantes. Próximo: sessões com amigos, medições de desempenho em hardware real e avaliação de economia.
 - **0.8.3 — Guarda em Movimento:** marcha direcional de defesa com escudo levantado, local e remota; playtest visual pendente.
 - **0.8.2 — Movimento e Vigor:** adereços pequenos atravessáveis, cobertura da pele articulada nos trajes, marcha suavizada e stamina progressiva. Validar poses e travessias com amigos em hardware real.

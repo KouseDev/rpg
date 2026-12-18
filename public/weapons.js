@@ -46,7 +46,7 @@
   const p=new T.Group(),mesh=source.clone(true);p.name=source.name;
   mesh.position.copy(f.position);mesh.quaternion.copy(f.rotation);mesh.scale.setScalar(f.scale);
   mesh.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  p.add(mesh);return p;
+  p.add(mesh);p.name=source.name;return p;
  }
  function equip(holder,id,templates){
   const weapon=Object.prototype.hasOwnProperty.call(LOADOUT,id)?id:'training';
@@ -137,5 +137,26 @@
   }
   return true;
  }
- return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon,gripIK,capturePose,restorePose};
+ // Transform the actual closed hand, not its child socket. This keeps grip,
+ // thumb, blade and shield handles in the same coordinate frame in every pose.
+ function orientGrip(socket,direction,rollReference){
+  const hand=socket?.parent;if(!hand?.parent)return false;
+  const axis=direction.clone().normalize(),edge=rollReference.clone().addScaledVector(axis,-rollReference.dot(axis));
+  if(edge.lengthSq()<.0001){const u=Math.abs(axis.z)<.85?new T.Vector3(0,0,1):new T.Vector3(0,1,0);edge.copy(u).addScaledVector(axis,-u.dot(axis));}
+  edge.normalize();const face=edge.clone().cross(axis).normalize();
+  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(edge,axis,face));
+  return orientGripQuaternion(socket,q);
+ }
+ function orientGripQuaternion(socket,q){
+  const hand=socket?.parent;if(!hand?.parent)return false;
+  hand.quaternion.copy(hand.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q).multiply(socket.quaternion.clone().invert()));
+  hand.updateWorldMatrix(true,true);return true;
+ }
+ function solveGrip(sh,el,socket,target,pole,direction,rollReference){
+  // Recompute after orienting the wrist: the fist is offset from its pivot.
+  for(let i=0;i<3;i++){orientGrip(socket,direction,rollReference);gripIK(sh,el,socket,target,pole);}
+  orientGrip(socket,direction,rollReference);
+  return socket.getWorldPosition(new T.Vector3()).distanceTo(target);
+ }
+ return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon,gripIK,orientGrip,orientGripQuaternion,solveGrip,capturePose,restorePose};
 });

@@ -31,6 +31,36 @@ const halls=[
  {id:'forge',name:'Forja de Kael',role:'Armas e armaduras',x:19,z:5,w:8,d:7,h:3.6,door:3.2,turn:-Math.PI/2,color:0x4b545d,
   furniture:[{x:-2.5,z:-1.8,w:1.4,d:1.15,h:.9,kind:'anvil'},{x:2.5,z:-1.8,w:1.4,d:.8,h:1,kind:'workbench'}]}
 ];
+// Fixed service posts: a single source of truth for rendering, quest markers and
+// proximity checks. Existing halls keep their actual furniture and doorway.
+function indoor(id,hall,lx,lz,kind,label,turn=Math.PI){
+ const d=halls.find(h=>h.id===hall),[x,z]=worldPoint(d,lx,lz);
+ return {id,floor:1,x,z,turn:d.turn+turn,kind,label,hall};
+}
+function stall(id,floor,x,z,turn,kind,label){return {id,floor,x,z,turn,kind,label,
+ furniture:{x:0,z:1.15,w:kind==='forge'?1.40:1.7,d:kind==='forge'?.98:.82,h:kind==='forge'?.90:.94},
+ posts:[[-1.52,-.72],[1.52,-.72],[-1.52,2.05],[1.52,2.05]]};}
+const stations=Object.freeze({
+ captain:indoor('captain','guild',-3.5,-.58,'desk','Mesa de comando'),
+ scout:indoor('scout','guild',3.5,-.58,'desk','Cartografia da Vigília'),
+ merchant:indoor('merchant','tavern',0,-1.93,'trade','Balcão de provisões'),
+ smith:indoor('smith','forge',-2.5,-.55,'forge','Bigorna de Kael'),
+ herbalist:stall('herbalist',1,-10,5.8,0,'herbs','Boticária de Mira'),
+ luminaKeeper:stall('luminaKeeper',2,1075,49,Math.PI,'desk','Santuário de Selene'),
+ luminaTrader:stall('luminaTrader',2,1085,46,Math.PI,'forge','Forja lunar'),
+ solarCaptain:stall('solarCaptain',3,2154,50,Math.PI,'desk','Posto da guarda solar'),
+ solarSmith:stall('solarSmith',3,2167,49,Math.PI,'forge','Forja solar'),
+ solarTrader:stall('solarTrader',3,2154,63,0,'trade','Mercado real'),
+ vesperKeeper:stall('vesperKeeper',4,3235,68,Math.PI,'desk','Posto do Crepúsculo'),
+ vesperSmith:stall('vesperSmith',4,3245,68,Math.PI,'forge','Forja de obsidiana')
+});
+function stationSolids(d){
+ if(d.hall)return [];
+ const f=d.furniture;
+ return [{x:f.x,z:f.z,w:f.w,d:f.d,h:f.h},...d.posts.map(([x,z])=>({x,z,w:.16,d:.16,h:2.52}))].map(f=>{
+ const [x,z]=worldPoint(d,f.x,f.z);return {...f,x,z,turn:d.turn};
+ });
+}
 const plaza={x:0,z:-9,pedestal:1.38,tiers:[{r:6.4,h:.18},{r:5.92,h:.36},{r:5.44,h:.54},{r:4.96,h:.72}]};
 const roads=[
  [[0,0],[0,10],[0,22.5],[0,24.4]],
@@ -75,5 +105,5 @@ const safe=(x,z)=>x>=bounds.x0+1.5&&x<=bounds.x1-1.5&&z>=bounds.z0+1.5&&z<=bound
 // Flat ground under every modular building and gate. The world beyond is unchanged.
 const terrainDistance=(x,z)=>Math.max(bounds.x0-2-x,x-bounds.x1-2,bounds.z0-2-z,z-bounds.z1-2);
 function channel(x,z){const a=Math.max(0,1-Math.abs(z-27.5)/3),b=Math.max(0,Math.min(1,(15-Math.abs(x))/2)),c=Math.max(0,Math.min(1,(Math.abs(x)-2.65)/.7));return -.82*a*b*c;}
-return {bounds,houses,halls,plaza,roads,walls,towers,blocks,cameraBounds,worldPoint,safe,terrainDistance,channel,blocked,clearSegment,exits,cell,rawHeight,floorHeight};
+return {bounds,houses,halls,stations,stationSolids,plaza,roads,walls,towers,blocks,cameraBounds,worldPoint,safe,terrainDistance,channel,blocked,clearSegment,exits,cell,rawHeight,floorHeight};
 });

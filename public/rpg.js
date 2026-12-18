@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.8.4', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.8.5', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -263,9 +263,10 @@
   vesperKeeper:{name:'Nyra',role:'Vigia do Crepúsculo',x:3235,z:68,dialog:'Vesper nunca dorme. Devemos extinguir o soberano e restaurar a passagem.'},
   vesperSmith:{name:'Bram',role:'Ferreiro de obsidiana',x:3245,z:68,dialog:'As melhores lâminas resistem às brasas. Escolha suas armas com cuidado.'}
  });
+ for(const [id,station] of Object.entries(CITY.stations)){Object.assign(NPCS[id],{x:station.x,z:station.z,station:station.label});}
  // Reserve every pre-existing spawn, named destination and quest NPC before
  // adding new solid scenery. Placement is deterministic and does not alter IDs.
- WORLD.populateLiving([...ALL_SPAWNS.map(([id,x,z])=>[x,z,MONSTERS[id].r+3]),...Object.values(NPCS).map(n=>[n.x,n.z,2.6])]);
+ WORLD.populateLiving([...ALL_SPAWNS.map(([id,x,z])=>[x,z,MONSTERS[id].r+3]),...Object.values(NPCS).map(n=>[n.x,n.z,3.6])]);
  // Preserve every legacy index and monster type; resolve the final homes in one
  // deterministic pass, with boss arenas reserved before ordinary mobs.
  function spacedSpawns(){
@@ -372,7 +373,14 @@
  Object.assign(SHOP.luminaTrader.buy,{lunarBow:2600,lunarDaggers:2600,heavyMoon:2800});
  Object.assign(SHOP.solarSmith.buy,{dawnBow:5400,dawnDaggers:5400,royalShield:5600,twinDawn:23500});
  Object.assign(SHOP.vesperSmith.buy,{duskBow:11200,duskDaggers:11200,heavyDusk:11800,twinDusk:46000});
- const npcNear=(id,x,z)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(NPCS,id)&&Math.hypot(x-NPCS[id].x,z-NPCS[id].z)<=3;
+ function npcNear(id,x,z){
+  if(typeof id!=='string'||!Object.prototype.hasOwnProperty.call(NPCS,id)||!Number.isFinite(x)||!Number.isFinite(z))return false;
+  const n=NPCS[id],station=CITY.stations[id];
+  if(WORLD.floor(x,z)!==station.floor||Math.hypot(x-n.x,z-n.z)>3)return false;
+  if(station.hall){const h=CITY.halls.find(h=>h.id===station.hall),dx=x-h.x,dz=z-h.z,c=Math.cos(h.turn),s=Math.sin(h.turn);
+   if(Math.abs(dx*c-dz*s)>h.w/2-.20||Math.abs(dx*s+dz*c)>h.d/2-.20)return false;}
+  return true;
+ }
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const int=(v,min,max,def)=>Number.isSafeInteger(v)?Math.min(max,Math.max(min,v)):def;
  const required=levelXP;

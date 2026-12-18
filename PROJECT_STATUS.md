@@ -1,3 +1,11 @@
+## 0.8.5 Beta — Ofícios e Empunhaduras
+- Os 12 NPCs de comércio e contratos agora têm postos de trabalho fixos, sem passeios de vaivém: Lyra e Noah no Salão da Vigília; Orin no balcão da estalagem; Kael dentro da forja; Mira na boticária; Selene, Aren, Darian, Helia, Ravi, Nyra e Bram em seus postos dos andares superiores.
+- Ferreiros usam martelo preso à mão e golpeiam a bigorna; escrivães e boticária trabalham em suas bancadas, com movimentos de tronco e mãos sem deslocamento de pés. Moradores decorativos ficam próximos a instalações em vez de percorrer trajetos repetidos.
+- Novos postos têm mobiliário e pilares com colisores do tamanho real, telhados sem barreiras e caminhos de aproximação. Mapa, objetivos, interação e servidor usam as mesmas coordenadas. Interação em salão exige estar dentro dele.
+- Empunhaduras de todas as classes usam punhos e eixos coerentes: espadas simples e duplas apontam em diagonal à frente, montante recebe a segunda mão no cabo, guarda e arco preservam a orientação dos punhos. O aventureiro texturizado usa punhos articulados no lugar das mãos abertas originais.
+- Saves, níveis, XP, ouro, missões e aprimoramentos preservados; cliente 0.8.5 necessário no online por causa das novas posições/colisões dos serviços. Recarregue a página com Ctrl+F5. Sem publicação de novos modelos privados.
+- Verificação isolada dos modelos em duas poses no Blender; navegador Chromium não contém executável de renderização completo neste ambiente, então o playtest completo na cidade continua pendente.
+
 ## 0.8.4 Beta — Forjas e Horizontes
 - Forja dos quatro reinos: aprimoramentos persistentes de +1 a +5, custos crescentes de ouro e materiais, bônus de ataque/defesa por equipamento, nível e armeiro adequados. Operação validada pelo servidor, sem falha aleatória e sem cobrança duplicada pela repetição de um pedido antigo.
 - Doze novos contratos repetíveis em todos os andares (59 no total), com caça, entrega de materiais e exploração de locais existentes.

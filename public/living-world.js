@@ -191,7 +191,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   waters.push({p,g,surface,waterMaterial,simpleWater});
  }
  W.livingPools.forEach(pool);
- // Ambient villagers use private, client-side pedestrian routes. Never grant
+ // Ambient villagers have fixed places near buildings and shelters. Never grant
  // rewards or replace the real quest NPCs. Rig cloned with independent bones.
  function cloneRig(source){
   const g=source.clone(true),a=[],b=[],m=new Map();source.traverse(o=>a.push(o));g.traverse(o=>b.push(o));a.forEach((o,i)=>m.set(o,b[i]));
@@ -202,12 +202,13 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   const models=g.children.filter(o=>o.name.startsWith('villager'));if(!models.length)return;
   for(const f of Object.values(W.FLOORS)){
    const rnd=W.rng(7119+f.id),count={1:12,2:5,3:10,4:4}[f.id];let n=0;
+   const anchors=[...Object.values(RPG.CITY.stations).filter(d=>d.floor===f.id),...(f.id===1?RPG.CITY.houses:f.id===3?W.upperHouses:W.refugeShelters.filter(h=>h.floor===f.id))];
    for(let i=0;i<500&&n<count;i++){
-    const x=f.x+(rnd()-.5)*(f.id===1?54:f.id===3?30:25),z=f.id===1?-4+(rnd()-.5)*39:f.landing[1]+(rnd()-.5)*(f.id===3?43:21);
+    const anchor=anchors[i%anchors.length],angle=rnd()*Math.PI*2,r=2.8+rnd()*4;
+    const x=anchor.x+Math.sin(angle)*r,z=anchor.z+Math.cos(angle)*r;
     const isClear=(x,z)=>W.safe(x,z)&&W.free(x,z,.43)&&Object.values(RPG.NPCS).every(v=>Math.hypot(v.x-x,v.z-z)>2.4)&&Math.hypot(x-f.landing[0],z-f.landing[1])>3&&W.PORTALS.every(p=>Math.hypot(x-p.point[0],z-p.point[1])>3);
     if(!isClear(x,z)||actors.some(a=>Math.hypot(a.x-x,a.z-z)<2.4))continue;
-    let end=null;for(let j=0;j<16;j++){const a=rnd()*Math.PI*2,d=2.8+rnd()*5,tx=x+Math.cos(a)*d,tz=z+Math.sin(a)*d;if(isClear(tx,tz)&&W.clearSegment(x,z,tx,tz,.43)){end=[tx,tz];break;}}
-    if(!end)continue;
+    const facing=Math.atan2(anchor.x-x,anchor.z-z);
     const source=models[(n+(f.id-1)*2)%models.length],o=cloneRig(source),wrapper=new T.Group();wrapper.add(o);PERF?.pruneHidden(wrapper);people.add(wrapper);wrapper.position.set(x,W.walkHeight(x,z),z);wrapper.visible=false;wrapper.updateMatrixWorld(true);
     const bones={},feet={};o.traverse(b=>{if(b.isBone){const name=b.name.toLowerCase();if(name.endsWith('_foot_l'))feet.foot=b;if(name.endsWith('_ball_l')||name.endsWith('_toe_l'))feet.toe=b;}});
     const front=feet.foot&&feet.toe?feet.toe.getWorldPosition(v3(0,0,0)).sub(feet.foot.getWorldPosition(v3(0,0,0))):v3(0,0,1),forwardOffset=Math.atan2(front.x,front.z);
@@ -216,7 +217,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
     o.traverse(b=>{if(b.isBone){const name=b.name.toLowerCase();for(const part of ['upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','thigh_l','thigh_r','calf_l','calf_r','head','spine_03'])if(name.endsWith('_'+part)){
       const inv=b.getWorldQuaternion(new T.Quaternion()).invert();bones[part]={b,base:b.quaternion.clone(),ax:v3(Math.cos(frontYaw),0,-Math.sin(frontYaw)).applyQuaternion(inv),az:v3(-Math.sin(frontYaw),0,-Math.cos(frontYaw)).applyQuaternion(inv),ay:v3(0,1,0).applyQuaternion(inv)};
     }}});
-    actors.push({g:wrapper,model:o,bones,frontYaw,floor:f.id,x,z,end,phase:rnd()*19,speed:.72+rnd()*.26,travel:Math.hypot(end[0]-x,end[1]-z)});n++;
+    actors.push({g:wrapper,model:o,bones,frontYaw,floor:f.id,x,z,facing,phase:rnd()*19});n++;
    }
   }
   assetStatus.people=true;
@@ -312,15 +313,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   populateDetail(P,floor,q);
   const peopleRange=budget?.peopleRange??(q==='low'?18:q==='high'?52:40);
   for(const a of actors){if(a.floor!==floor){a.g.visible=false;continue;}const d=Math.hypot(a.x-P.x,a.z-P.z);a.g.visible=d<peopleRange;if(!a.g.visible)continue;
-   const travelTime=a.travel/a.speed,cycle=travelTime*2+6,phase=(time+a.phase)%cycle;
-   const forward=phase<travelTime,back=phase>=travelTime+3&&phase<2*travelTime+3;
-   const p=forward?phase/travelTime:phase<travelTime+3?1:back?1-(phase-travelTime-3)/travelTime:0;
-   const x=a.x+(a.end[0]-a.x)*p,z=a.z+(a.end[1]-a.z)*p,walking=forward||back,travelled=(back?1-p:p)*a.travel;
-   // Turn during the stop at each end, rather than strafing or reversing instantly.
-   const smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
-   const turn=forward?0:back?Math.PI:phase<travelTime+3?Math.PI*smooth((phase-travelTime)/2.4):Math.PI+Math.PI*smooth((phase-2*travelTime-3)/2.4);
-   const yaw=Math.atan2(a.end[0]-a.x,a.end[1]-a.z)+turn-a.frontYaw;
-   a.g.position.set(x,W.walkHeight(x,z)+(walking?Math.abs(Math.sin(travelled*2*Math.PI/.95))*.018:0),z);a.g.rotation.y=yaw;pose(a,time+a.phase,walking,travelled);
+   a.g.rotation.y=a.facing-a.frontYaw;pose(a,time+a.phase,false,0);
   }
   started=true;
  }

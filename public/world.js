@@ -104,6 +104,8 @@ for(const d of decor){
  else rect(d,-1.94,1.94,-2.084,2.084,9);
 }
 box.push(...structureBoxes);
+// Only the visible workstation furniture and slim posts are solid. No canopy-sized barrier.
+for(const d of Object.values(CITY.stations))for(const f of CITY.stationSolids(d))box.push(orientedBox(f.x,f.z,f.w,f.d,f.h,f.turn));
 // Portal na praça, com vão de passagem e colunas sólidas.
 for(const {point:[x,z]} of PORTALS)for(const dx of [-1.94,1.94])cir.push([x+dx,z,.46,3.5]);
 for(const [x,z,r,h] of f2Props)cir.push([x,z,r*.92,h]);

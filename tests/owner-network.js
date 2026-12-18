@@ -40,7 +40,12 @@ test('painel privado: autenticação separada, validações, isolamento, persist
   assert.equal((await action(owner,{action:'gold',amount:10})).ok,false);
   owner.ws.close();await wait(()=>friend.messages.find(m=>m.t==='leave'&&m.id===owner.welcome.id));const again=await join('Dono');
   assert.equal(again.welcome.profile.gold,5000);assert.equal(again.welcome.profile.level,50);assert.equal(again.welcome.stamina,345);assert.equal((await action(again,{action:'gold',amount:10})).ok,false);
-  again.ws.close();await wait(()=>friend.messages.find(m=>m.t==='leave'&&m.id===again.welcome.id));const legacy=await join('Dono','beta','0.8.1');assert.equal(legacy.welcome.version,'0.8.1');assert.equal(legacy.welcome.stamina,100);assert.equal((await wait(()=>legacy.messages.findLast(m=>m.t==='s'))).me[1],100);
+  again.ws.close();await wait(()=>friend.messages.find(m=>m.t==='leave'&&m.id===again.welcome.id));
+  // Changed service positions and collision require a current client, rather than
+  // letting older players interact with an invisible/relocated shopkeeper.
+  const legacy=new WS('ws://127.0.0.1:'+p),oldMessages=[];clients.push(legacy);legacy.on('message',b=>oldMessages.push(JSON.parse(b)));await new Promise((r,j)=>{legacy.once('open',r);legacy.once('error',j)});
+  legacy.send(JSON.stringify({t:'join',name:'Dono',pass:'test1234',world:'beta',version:'0.8.1'}));const rejected=await wait(()=>oldMessages.find(m=>m.t==='err'));assert.match(rejected.message||rejected.msg,/Versão incompatível/);assert.ok(!oldMessages.some(m=>m.t==='welcome'));
+  const restored=await join('Dono');assert.equal(restored.welcome.stamina,345);assert.equal(restored.welcome.profile.gold,5000);
   assert.ok(!out.includes(key));
  }finally{for(const ws of clients)ws.close();child.kill('SIGTERM');await new Promise(r=>child.once('exit',r));fs.rmSync(dir,{recursive:true,force:true})}
 });

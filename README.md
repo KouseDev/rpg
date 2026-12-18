@@ -1,6 +1,14 @@
-# Aetherion Online — 0.8.4 Beta Forjas e Horizontes
+# Aetherion Online — 0.8.5 Beta Ofícios e Empunhaduras
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
+
+## 0.8.5 Beta — Ofícios e Empunhaduras
+- Os 12 NPCs de comércio e contratos agora têm postos de trabalho fixos, sem passeios de vaivém: Lyra e Noah no Salão da Vigília; Orin no balcão da estalagem; Kael dentro da forja; Mira na boticária; Selene, Aren, Darian, Helia, Ravi, Nyra e Bram em seus postos dos andares superiores.
+- Ferreiros usam martelo preso à mão e golpeiam a bigorna; escrivães e boticária trabalham em suas bancadas, com movimentos de tronco e mãos sem deslocamento de pés. Moradores decorativos ficam próximos a instalações em vez de percorrer trajetos repetidos.
+- Novos postos têm mobiliário e pilares com colisores do tamanho real, telhados sem barreiras e caminhos de aproximação. Mapa, objetivos, interação e servidor usam as mesmas coordenadas. Interação em salão exige estar dentro dele.
+- Empunhaduras de todas as classes usam punhos e eixos coerentes: espadas simples e duplas apontam em diagonal à frente, montante recebe a segunda mão no cabo, guarda e arco preservam a orientação dos punhos. O aventureiro texturizado usa punhos articulados no lugar das mãos abertas originais.
+- Saves, níveis, XP, ouro, missões e aprimoramentos preservados; cliente 0.8.5 necessário no online por causa das novas posições/colisões dos serviços. Recarregue a página com Ctrl+F5. Sem publicação de novos modelos privados.
+- Verificação isolada dos modelos em duas poses no Blender; navegador Chromium não contém executável de renderização completo neste ambiente, então o playtest completo na cidade continua pendente.
 
 ## 0.7.9 Beta Evolução
 - Empunhaduras: punhos orientados e ajustados com IK no repouso, marcha e guarda; montagem fixa do cabo e punho esquerdo fechado para espadas duplas e montante.
@@ -36,7 +44,7 @@ Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona se
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e do cliente web é 0.8.4. Clientes 0.8.2 e 0.8.3 ainda conectam com stamina progressiva, mas precisam atualizar a página para ver as forjas, contratos e novos visuais. Clientes 0.8.0 e 0.8.1 ainda conectam, mas mantêm o HUD antigo de stamina (até 100), colisões e gráficos próprios; prefira a versão web atualizada. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e cliente web é 0.8.5. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar porque os endereços dos NPCs e colisores mudaram. O progresso anterior continua válido. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
