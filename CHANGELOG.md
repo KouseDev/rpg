@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 Beta — Artes de Combate e Arcana
+- Corrige especificamente o fio das espadas: a malha gira 90° no eixo do cabo sem torcer a mão. A posição das pontas fica mais vertical e à frente; ambas as espadas duplas, montantes, adagas, armas simples e opções locais importadas recebem o ajuste. Arco, escudo, cajado e ferramentas mantêm seus eixos próprios.
+- Doze artes originais, duas por cada um dos seis estilos. Teclas **1 e 2**, desbloqueio automático por nível e arma equipada; indicadores de nível, custo e recarga no HUD e detalhes no inventário. J, R, guarda, esquiva, pulo e poções foram preservados.
+- Mago é o sexto estilo: equipe um dos cinco cajados (Salgueiro, Bruma, Ametista, Aurora, Crepúsculo). Salgueiro custa 35 ouro no Kael, nível 1. Ataques J/R usam mana (Faísca/Raio Arcano); 1 Orbe Ígneo (Nv. 2); 2 Pulso Glacial (Nv. 8), até três alvos. Mana máxima 80 + 4 por nível ganho, regeneração 8/s fora da zona segura e 18/s no refúgio, após a conjuração. Um feitiço por ação, sem dano de contato contínuo.
+- As artes usam stamina ou mana, preparação, alcance, direção, colisão, recuperação e recarga definidos/validados no servidor. Projéteis acertam o primeiro corpo válido; feitiços e artes respeitam fogo amigo fora da zona segura, limite de dano PvP e os requisitos de participação dos chefes. Recargas por slot compartilhadas entre estilos, persistentes pelo prazo restante; trocar armas ou reconectar não as reseta. Mana e recargas salvas junto ao personagem, com valores padrão seguros para saves legados. Modo solo continua separado.
+- Efeitos originais limitados a 18 simultâneos, sem luzes extras e com geometria simplificada no modo Muito leve. Cajados e conjuração usam a mesma mão articulada, sem novos assets externos. NPCs e conquistas existentes mantidos.
+- Nesta primeira etapa, as artes têm um único acerto validado, mesmo para as lâminas duplas; ainda não há árvore de maestria, cura em grupo, debuffs elementais, teleporte de ataque ou sequência multiacerto. Valores e visuais exigem balanceamento/playtest com amigos. Não foi gerado novo EXE; servidores e clientes web antigos precisam atualizar. Nenhum reset de personagem.
+
 ## 0.8.5 Beta — Ofícios e Empunhaduras
 - Os 12 NPCs de comércio e contratos agora têm postos de trabalho fixos, sem passeios de vaivém: Lyra e Noah no Salão da Vigília; Orin no balcão da estalagem; Kael dentro da forja; Mira na boticária; Selene, Aren, Darian, Helia, Ravi, Nyra e Bram em seus postos dos andares superiores.
 - Ferreiros usam martelo preso à mão e golpeiam a bigorna; escrivães e boticária trabalham em suas bancadas, com movimentos de tronco e mãos sem deslocamento de pés. Moradores decorativos ficam próximos a instalações em vez de percorrer trajetos repetidos.

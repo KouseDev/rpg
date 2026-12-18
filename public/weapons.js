@@ -30,7 +30,7 @@
   hunterBow:[],frostBow:[],lunarBow:[],dawnBow:[],duskBow:[],
   thiefDaggers:[],frostDaggers:[],lunarDaggers:[],dawnDaggers:[],duskDaggers:[],
   guardSword:['Weapon_Knight_Longsword'],royalShield:['Weapon_Knight_Longsword'],
-  heavyIron:[],heavyMoon:[],heavyDusk:[],twinDawn:[],twinDusk:[]
+  heavyIron:[],heavyMoon:[],heavyDusk:[],twinDawn:[],twinDusk:[],oakStaff:[],frostStaff:[],lunarStaff:[],dawnStaff:[],duskStaff:[]
  });
  const SOCKET=Object.freeze({position:[.014,-.029,.005],angle:Math.PI*.46});
  function swordFrame(name){
@@ -88,6 +88,16 @@
   if(style==='dual'){blade(offhand?.90:1.08,offhand?.096:.115);}
   else if(style==='assassin'){blade(.48,.078);}
   else if(style==='great'){if(offhand)return null;blade(1.42,.16,true);}
+  else if(style==='mage'){
+   if(offhand)return null;
+   const wood=new T.MeshStandardMaterial({color:0x5e493c,roughness:.78}),gold=new T.MeshStandardMaterial({color:0xcaa567,metalness:.6,roughness:.34});
+   const magic=new T.MeshStandardMaterial({color:[0x94ddff,0xc2edff,0xc4afff,0xffd78e,0xe5a3ff][tier],emissive:[0x457a9c,0x589eaf,0x6751a2,0xa47a2e,0x863b91][tier],emissiveIntensity:.8,roughness:.24});
+   cyl(.022,1.35,wood,-.13);cyl(.027,.21,grip,0);
+   cyl(.032,.05,gold,-.25);cyl(.032,.05,gold,.18);cyl(.04,.1,gold,-.79);cyl(.032,.16,gold,.52);
+   for(const side of [-1,1]){const hook=mesh(new T.CylinderGeometry(.018,.027,.28,8),gold,side*.08,.68,0);hook.rotation.z=-side*.5;}
+   const crystal=mesh(new T.OctahedronGeometry(.132),magic,0,.82,0);crystal.scale.set(.65,1.7,.65);
+   const ring=mesh(new T.TorusGeometry(.131,.013,7,18),gold,0,.82,0);ring.rotation.y=Math.PI/2;
+  }
   else if(style==='archer'){
    if(!offhand)return null;
    const ps=[new T.Vector3(0,-.67,-.10),new T.Vector3(0,-.49,.075),new T.Vector3(0,-.23,.105),new T.Vector3(0,0,0),new T.Vector3(0,.23,.105),new T.Vector3(0,.49,.075),new T.Vector3(0,.67,-.10)];
@@ -104,6 +114,17 @@
    mesh(new T.BoxGeometry(.06,.32,.028),dark,0,.025,.035);mesh(new T.BoxGeometry(.28,.06,.029),dark,0,.025,.036);
   }else return null;
   g.name='classWeapon';return g;
+ }
+ // The hand/socket defines the grip, not the cutting edge. Roll the sword
+ // visual 90 degrees around its actual centered shaft, not the wrist.
+ const BLADE_ROLL=Math.PI/2;
+ function rollBladeVisual(holder,style){
+  if(!holder)return;
+  for(const child of holder.children){
+   if(!['fallbackWeapon','importedWeapon','classWeapon'].includes(child.name))continue;
+   const blade=child.name==='fallbackWeapon'||child.name==='importedWeapon'||['dual','assassin','great','knight'].includes(style);
+   child.rotation.y=blade?BLADE_ROLL:0;
+  }
  }
  // Weapon IK is a transient render overlay, never the next animation's input.
  const poseOverlays=new WeakMap();
@@ -158,5 +179,5 @@
   orientGrip(socket,direction,rollReference);
   return socket.getWorldPosition(new T.Vector3()).distanceTo(target);
  }
- return {CALIBRATION,LOADOUT,SOCKET,swordFrame,makeTemplate,equip,classWeapon,gripIK,orientGrip,orientGripQuaternion,solveGrip,capturePose,restorePose};
+ return {CALIBRATION,LOADOUT,SOCKET,BLADE_ROLL,rollBladeVisual,swordFrame,makeTemplate,equip,classWeapon,gripIK,orientGrip,orientGripQuaternion,solveGrip,capturePose,restorePose};
 });

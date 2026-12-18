@@ -39,7 +39,7 @@ test('todas as armas: cabo e m찾o juntos; l창minas para frente, escudo vertical,
   const a=g.getObjectByName('avatarWeapon'),b=g.getObjectByName('avatarOffhand'),style=RPG.styleOf(id);c.look(g,id);
   for(const yaw of [0,.85,-2.5]){g.rotation.y=yaw;for(const anim of ['idle','walk','run','guard','attack0','heavy','jump','fall']){
    c.pose(g,anim,.6);const q=g.getWorldQuaternion(new T.Quaternion()),forward=new T.Vector3(0,0,1).applyQuaternion(q);
-   if(['idle','walk','run'].includes(anim)&&style!=='archer'){assert.ok(axis(a).dot(forward)>.6,id);if(style==='dual'||style==='assassin')assert.ok(axis(b).dot(forward)>.75,id);}
+   if(['idle','walk','run'].includes(anim)&&style!=='archer'&&style!=='mage'){assert.ok(axis(a).dot(forward)>.45&&axis(a).y>.78,id);if(style==='dual'||style==='assassin')assert.ok(axis(b).dot(forward)>.45&&axis(b).y>.78,id);}
    if(style==='great'){near(b.getWorldPosition(new T.Vector3()),a.localToWorld(new T.Vector3(0,-.155,0)),.025);assert.ok(axis(a).dot(axis(b))>.999,id);}
    if(style==='archer'||RPG.ITEMS[id].shield){assert.ok(axis(b).dot(new T.Vector3(0,1,0))>.999,id);}
    assert.ok(Math.abs(a.rotation.x-WEAP.SOCKET.angle)<1e-6);assert.ok(Math.abs(b.rotation.x-WEAP.SOCKET.angle)<1e-6);WEAP.restorePose(g);
@@ -61,4 +61,33 @@ test('modelo texturizado aprovado: m찾os antigas recortadas, punhos nativos vis�
  const g=c.model;c.show(g,false);for(const id of ['motion_hR','motion_hL']){let count=0;g.getObjectByName(id).traverse(o=>{if(o.isMesh&&o.visible)count++;});assert.ok(count>3,id);}
  // A fresh pose does not rotate the socket away from the fist.
  c.look(g,'twinDawn');c.pose(g,'idle');const r=g.getObjectByName('avatarWeapon');assert.equal(r.parent.name,'motion_hR');assert.ok(r.getObjectByName('classWeapon'));
+});
+test('fio das l창minas: face da malha vertical e cabo centrado, sem rodar arco, escudo nem cajado',()=>{
+ const c=avatarContext(),g=c.model,right=g.getObjectByName('avatarWeapon'),off=g.getObjectByName('avatarOffhand');
+ const axis=(obj,v)=>v.clone().applyQuaternion(obj.getWorldQuaternion(new T.Quaternion()));
+ const verify=(socket,visual)=>{
+  assert.ok(visual?.visible,'visual da l창mina');
+  near(visual.getWorldPosition(new T.Vector3()),socket.getWorldPosition(new T.Vector3()),1e-6);
+  assert.ok(Math.abs(axis(visual,new T.Vector3(0,0,1)).dot(axis(socket,new T.Vector3(1,0,0))))>.999);
+  assert.ok(Math.abs(axis(visual,new T.Vector3(0,0,1)).y)<.18);
+  assert.ok(axis(visual,new T.Vector3(0,1,0)).y>.78);
+ };
+ for(const id of ['training','royalShield','thiefDaggers','heavyIron','twinDawn','twinDusk']){
+  c.look(g,id);
+  for(const anim of ['idle','walk','run']){
+   c.pose(g,anim);const v=right.getObjectByName(RPG.styleOf(id)==='knight'?'fallbackWeapon':'classWeapon');verify(right,v);
+   const b=off.getObjectByName('classWeapon');if(id==='royalShield')assert.equal(b.rotation.y,0);
+   if(['dual','assassin'].includes(RPG.styleOf(id)))verify(off,b);WEAP.restorePose(g);
+  }
+ }
+ for(const name of ['twinDawnModel','twinDuskModel']){
+  const v=new T.Group();v.name=name;const child=new T.Mesh(new T.BoxGeometry(.12,1,.024));child.position.y=.46;v.add(child);c.twinTemplates[name]=v;
+ }
+ c.look(g,'twinDusk');c.pose(g,'idle');verify(right,right.getObjectByName('classWeapon'));verify(off,off.getObjectByName('classWeapon'));WEAP.restorePose(g);
+ const a=right.getObjectByName('classWeapon'),b=off.getObjectByName('classWeapon');c.look(g,'twinDusk');assert.equal(right.getObjectByName('classWeapon'),a);assert.equal(off.getObjectByName('classWeapon'),b);assert.equal(a.children[0].name,'bladeMesh');
+ c.look(g,'hunterBow');assert.equal(off.getObjectByName('classWeapon').rotation.y,0);
+ c.look(g,'oakStaff');c.pose(g,'idle');assert.equal(right.getObjectByName('classWeapon').rotation.y,0);assert.ok(axis(right,new T.Vector3(0,1,0)).y>.96);assert.equal(off.getObjectByName('classWeapon'),undefined);WEAP.restorePose(g);
+ c.pose(g,'heavy',0,.5);assert.ok(axis(right,new T.Vector3(0,1,0)).dot(new T.Vector3(0,0,1).applyQuaternion(g.getWorldQuaternion(new T.Quaternion())))>.80);WEAP.restorePose(g);
+ c.look(g,'training');c.weaponTemplates.OrcSwords_Sword_01=WEAP.makeTemplate(Object.assign(new T.Mesh(new T.BoxGeometry(.1,.1,.1)),{name:'OrcSwords_Sword_01'}));
+ c.look(g,'training');c.pose(g,'idle');verify(right,right.getObjectByName('importedWeapon'));
 });

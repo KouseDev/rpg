@@ -67,6 +67,6 @@ test('escudo: 60 ciclos de guarda/repouso sem acumular rotação ou deformar o b
    const p=off.getWorldPosition(new T.Vector3());if(lastIdle)near(p,lastIdle,1e-5);lastIdle=p;
    W.restorePose(g);joints.forEach((o,k)=>assert.ok(o.quaternion.angleTo(base[k])<1e-6,'joint drift'));
   }
-  g.userData.hasShield=false;c.pose(g,'idle');const right=g.getObjectByName('avatarWeapon');near(new T.Vector3(0,1,0).applyQuaternion(right.getWorldQuaternion(new T.Quaternion())),new T.Vector3(-.055,.58,.81).normalize().applyQuaternion(g.getWorldQuaternion(new T.Quaternion())),1e-5);W.restorePose(g);joints.forEach((o,k)=>assert.ok(o.quaternion.angleTo(base[k])<1e-6));
+  g.userData.hasShield=false;c.pose(g,'idle');const right=g.getObjectByName('avatarWeapon');near(new T.Vector3(0,1,0).applyQuaternion(right.getWorldQuaternion(new T.Quaternion())),new T.Vector3(-.07,.82,.57).normalize().applyQuaternion(g.getWorldQuaternion(new T.Quaternion())),1e-5);W.restorePose(g);joints.forEach((o,k)=>assert.ok(o.quaternion.angleTo(base[k])<1e-6));
  }
 });

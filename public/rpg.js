@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.8.5', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.9.0', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -48,7 +48,8 @@
   archer:{name:'Arqueiro',description:'Disparos precisos à distância; apenas um alvo por flecha. Guarda frágil.',guard:1.65,crit:.16,dodge:16},
   assassin:{name:'Assassino',description:'Adagas velozes, críticos frequentes e alcance curto. Evite enfrentar golpes de frente.',guard:1.5,crit:.28,dodge:14},
   dual:{name:'Dançarino das Lâminas',description:'Duas espadas, combos amplos e ataque forte. Exige domínio e bastante stamina.',guard:1.25,crit:.18,dodge:19},
-  great:{name:'Espadachim pesado',description:'Uma espada de duas mãos, ataques lentos e forte quebra de postura.',guard:.95,crit:.12,dodge:22}
+  great:{name:'Espadachim pesado',description:'Uma espada de duas mãos, ataques lentos e forte quebra de postura.',guard:.95,crit:.12,dodge:22},
+  mage:{name:'Mago',description:'Cajados, conjuração à distância e mana própria. Use esquiva para manter distância.',guard:1.8,crit:.10,dodge:17}
  });
  Object.assign(ITEMS,{
   hunterBow:{name:'Arco do Batedor',rarity:'incomum',slot:'weapon',style:'archer',power:3,level:2},
@@ -67,8 +68,35 @@
   heavyMoon:{name:'Montante da Lua',rarity:'épico',slot:'weapon',style:'great',power:45,level:23},
   heavyDusk:{name:'Montante de Obsidiana',rarity:'lendário',slot:'weapon',style:'great',power:111,level:44},
   twinDawn:{name:'Gêmeas do Firmamento',rarity:'lendário',slot:'weapon',style:'dual',power:82,level:34},
-  twinDusk:{name:'Gêmeas do Equinócio',rarity:'lendário',slot:'weapon',style:'dual',power:132,level:46}
+  twinDusk:{name:'Gêmeas do Equinócio',rarity:'lendário',slot:'weapon',style:'dual',power:132,level:46},
+  oakStaff:{name:'Cajado de Salgueiro',rarity:'comum',slot:'weapon',style:'mage',power:2,level:1},
+  frostStaff:{name:'Cajado da Bruma',rarity:'raro',slot:'weapon',style:'mage',power:25,level:12},
+  lunarStaff:{name:'Cajado de Ametista',rarity:'épico',slot:'weapon',style:'mage',power:46,level:23},
+  dawnStaff:{name:'Cajado da Aurora',rarity:'lendário',slot:'weapon',style:'mage',power:77,level:32},
+  duskStaff:{name:'Cajado do Crepúsculo',rarity:'lendário',slot:'weapon',style:'mage',power:119,level:44}
  });
+ // Combat arts are original, unlocked by character level and current weapon.
+ // Both slots retain their cooldown across weapon changes / reconnections.
+ const SKILL_KEYS=Object.freeze(['s1','s2']);
+ const SKILLS=Object.freeze({
+  knight:[{name:'Corte Crescente',level:2,w:.32,a:.13,r:.43,d:35,rg:2.85,c:22,p:28,arc:.42,targets:2,cooldown:5,color:0x8de2ff,desc:'Um corte ascendente concentrado.'},{name:'Ruptura da Vigília',level:6,w:.57,a:.16,r:.58,d:46,rg:3.15,c:35,p:52,arc:.05,targets:3,cooldown:10,color:0xffd18b,desc:'Golpe amplo para quebrar postura.'}],
+  archer:[{name:'Flecha Celeste',level:2,w:.42,a:.10,r:.36,d:30,rg:19,c:23,p:9,arc:.96,targets:1,cooldown:5,color:0xa7e6ff,desc:'Disparo rápido de longo alcance.'},{name:'Tiro do Horizonte',level:8,w:.75,a:.10,r:.52,d:52,rg:24,c:36,p:21,arc:.96,targets:1,cooldown:10,color:0xe9ca8f,desc:'Disparo preciso e poderoso.'}],
+  assassin:[{name:'Corte da Névoa',level:3,w:.15,a:.10,r:.30,d:31,rg:1.95,c:17,p:13,arc:.48,targets:1,cooldown:4,color:0x92d0c5,desc:'Ataque curto e veloz.'},{name:'Vórtice Sombrio',level:8,w:.30,a:.13,r:.46,d:40,rg:2.35,c:27,p:25,arc:-.15,targets:3,cooldown:8,color:0xba96ef,desc:'Corte circular de adagas.'}],
+  great:[{name:'Ruptura do Solo',level:5,w:.48,a:.18,r:.55,d:48,rg:3.35,c:29,p:55,arc:.10,targets:3,cooldown:6,color:0xe6b57a,desc:'Montante contra a postura do inimigo.'},{name:'Fenda Titânica',level:12,w:.69,a:.18,r:.68,d:63,rg:3.7,c:41,p:72,arc:-.05,targets:4,cooldown:11,color:0xff9d71,desc:'Golpe poderoso, lento e abrangente.'}],
+  dual:[{name:'Espiral do Firmamento',level:34,w:.28,a:.15,r:.43,d:52,rg:3.0,c:29,p:31,arc:.05,targets:3,cooldown:5,color:0x9fbaff,desc:'Corte combinado das duas lâminas.'},{name:'Dança do Eclipse',level:40,w:.56,a:.17,r:.61,d:69,rg:3.35,c:43,p:45,arc:-.32,targets:4,cooldown:11,color:0xff9bda,desc:'Artes cruzadas em um amplo arco.'}],
+  mage:[{name:'Orbe Ígneo',level:2,w:.55,a:.11,r:.52,d:40,rg:15,c:0,mana:27,p:15,arc:.96,targets:1,cooldown:6,color:0xff9258,projectile:'arcane',desc:'Orbe de fogo concentrado em um alvo.'},{name:'Pulso Glacial',level:8,w:.70,a:.16,r:.55,d:38,rg:5.1,c:0,mana:39,p:32,arc:.05,targets:3,cooldown:11,color:0x83e7ff,projectile:'pulse',desc:'Pulso de geada contra até três alvos próximos.'}]
+ });
+ const skillInfo=(p,key)=>SKILLS[styleOf(p)]?.[SKILL_KEYS.indexOf(key)]||null;
+ const maxMana=p=>80+4*(p.level-1);
+ const manaRate=safe=>safe?18:8;
+ function restoreCooldowns(raw,stamp=Date.now()){
+  return Object.fromEntries(SKILL_KEYS.map(k=>[k,Number.isFinite(raw?.[k])?Math.max(0,Math.min(stamp+12000,raw[k])):0]));
+ }
+ const cooldownLeft=(cooldowns,key,stamp=Date.now())=>Math.max(0,((cooldowns?.[key]||0)-stamp)/1000);
+ function restoreMana(p,value){return Number.isFinite(value)?Math.max(0,Math.min(maxMana(p),value)):maxMana(p);}
+ const isProjectile=d=>d.style==='archer'||d.projectile==='arcane';
+ const rangedAttack=d=>d.style==='archer'||d.style==='mage';
+ const singleStrike=d=>!!d.skill||rangedAttack(d);
  const BASE_ATTACKS={
   l0:{w:.16,a:.14,r:.24,d:12,rg:2.1,c:10,p:10,tilt:.9},
   l1:{w:.14,a:.14,r:.24,d:14,rg:2.2,c:10,p:10,tilt:0},
@@ -77,12 +105,18 @@
  };
  const styleOf=p=>ITEMS[typeof p==='string'?p:p?.equipment?.weapon]?.style||'knight';
  function attack(p,key){
-  if(!Object.prototype.hasOwnProperty.call(BASE_ATTACKS,key))return null;
-  const style=styleOf(p),heavy=key==='hv',d={...BASE_ATTACKS[key],key,style,crit:STYLES[style].crit,arc:.3,targets:Infinity,power:stats(p).power};
+  const style=styleOf(p),skill=skillInfo(p,key);
+  if(skill){
+   if(p.level<skill.level)return null;
+   return {...skill,key,style,skill:true,hv:true,tilt:key==='s1'?1.1:-.65,crit:STYLES[style].crit,power:Math.round(stats(p).power*(style==='mage'?.82:style==='archer'?.89:1)),mana:skill.mana||0};
+  }
+  if(!Object.prototype.hasOwnProperty.call(BASE_ATTACKS,key)||(style==='mage'&&key!=='l0'&&key!=='hv'))return null;
+  const heavy=key==='hv',d={...BASE_ATTACKS[key],key,style,crit:STYLES[style].crit,arc:.3,targets:Infinity,power:stats(p).power};
   if(style==='archer')Object.assign(d,{w:heavy?.75:.36,a:.13,r:heavy?.58:.37,d:heavy?32:15,rg:heavy?17:12,c:heavy?28:13,p:heavy?15:4,arc:heavy?.965:.94,targets:1,power:Math.round(d.power*.89)});
   if(style==='assassin')Object.assign(d,{w:d.w*.7,a:d.a*.8,r:d.r*.64,d:d.d*.75,rg:heavy?1.95:1.6,c:heavy?22:8,p:d.p*.55,arc:.5,power:Math.round(d.power*.73)});
   if(style==='dual')Object.assign(d,{w:d.w*.95,a:d.a,r:d.r*.86,d:d.d*1.36,rg:heavy?2.85:2.5,c:heavy?34:key==='l2'?21:16,p:d.p*1.12,arc:heavy?-.1:.12,power:Math.round(d.power*1.07)});
   if(style==='great')Object.assign(d,{w:d.w*1.55,a:d.a*1.1,r:d.r*1.35,d:d.d*1.46,rg:heavy?3.3:2.75,c:heavy?31:15,p:d.p*1.7,arc:.14,power:Math.round(d.power*1.1)});
+  if(style==='mage')Object.assign(d,{w:heavy?.62:.32,a:.11,r:heavy?.48:.34,d:heavy?26:11,rg:heavy?15:11,c:0,mana:heavy?20:10,p:heavy?16:5,arc:.96,targets:1,projectile:'arcane',color:heavy?0xb398ff:0x8fe8ff,power:Math.round(d.power*.82)});
   return d;
  }
  // The server measures hold time; the client uses the very same charge curve.
@@ -103,7 +137,7 @@
    const dx=e.x-x,dz=e.z-z,dist=Math.hypot(dx,dz)||.01,aim=(dx*fx+dz*fz)/dist;
    const forward=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
    // An arrow hits the body, not just its center; forbid firing backwards.
-   const aimed=d.style==='archer'?forward>=0&&side<=e.r+.19+forward*.07:aim>=(d.arc??.3)||dist<=e.r+.24;
+   const aimed=isProjectile(d)?forward>=0&&side<=e.r+.19+forward*.07:aim>=(d.arc??.3)||dist<=e.r+.24;
    if(dist>d.rg+e.r+.12||!aimed||!WORLD.clearSegment(x,z,e.x,e.z,.12))continue;
    eligible.push({e,i,dx,dz,dist,aim});
   }
@@ -188,9 +222,9 @@
   for(const p of players){
    if(p.id===attacker.id||p.dead||p.hp<=0||hit.has(p.id)||WORLD.safe(p.x,p.z)||WORLD.floor(p.x,p.z)!==WORLD.floor(attacker.x,attacker.z))continue;
    // Use the authoritative heights, with a small tolerance for latencies.
-   if(Math.abs((p.y??WORLD.walkHeight(p.x,p.z))-(attacker.y??WORLD.walkHeight(attacker.x,attacker.z)))>(d.style==='archer'?2.4:1.55))continue;
+   if(Math.abs((p.y??WORLD.walkHeight(p.x,p.z))-(attacker.y??WORLD.walkHeight(attacker.x,attacker.z)))>(isProjectile(d)?2.4:1.55))continue;
    const dx=p.x-attacker.x,dz=p.z-attacker.z,dist=Math.hypot(dx,dz)||.01,fx=Math.sin(attacker.atk.yaw),fz=Math.cos(attacker.atk.yaw),forward=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
-   if(dist>d.rg+.43||!(d.style==='archer'?forward>=0&&side<=.42+forward*.07:forward/dist>=(d.arc??.3)||dist<.55)||!WORLD.clearSegment(attacker.x,attacker.z,p.x,p.z,.12))continue;
+   if(dist>d.rg+.43||!(isProjectile(d)?forward>=0&&side<=.42+forward*.07:forward/dist>=(d.arc??.3)||dist<.55)||!WORLD.clearSegment(attacker.x,attacker.z,p.x,p.z,.12))continue;
    result.push({p,dist});
   }
   return result.sort((a,b)=>a.dist-b.dist||a.p.id-b.p.id);
@@ -369,10 +403,10 @@
  vesperSmith:{buy:{potion:12,emberBlade:7200,emberArmor:7900,vesperBlade:11200,vesperArmor:12000},sell:{ember:125,sunstone:85}}};
  // Tiered class sets follow the same region economy. Twins are deliberately rare
  // purchases in later realms; there is no cheap loot bypass.
- Object.assign(SHOP.smith.buy,{hunterBow:70,thiefDaggers:145,guardSword:225,heavyIron:300,frostBow:850,frostDaggers:850});
- Object.assign(SHOP.luminaTrader.buy,{lunarBow:2600,lunarDaggers:2600,heavyMoon:2800});
- Object.assign(SHOP.solarSmith.buy,{dawnBow:5400,dawnDaggers:5400,royalShield:5600,twinDawn:23500});
- Object.assign(SHOP.vesperSmith.buy,{duskBow:11200,duskDaggers:11200,heavyDusk:11800,twinDusk:46000});
+ Object.assign(SHOP.smith.buy,{hunterBow:70,thiefDaggers:145,guardSword:225,heavyIron:300,frostBow:850,frostDaggers:850,oakStaff:35,frostStaff:880});
+ Object.assign(SHOP.luminaTrader.buy,{lunarBow:2600,lunarDaggers:2600,heavyMoon:2800,lunarStaff:2800});
+ Object.assign(SHOP.solarSmith.buy,{dawnBow:5400,dawnDaggers:5400,royalShield:5600,twinDawn:23500,dawnStaff:5700});
+ Object.assign(SHOP.vesperSmith.buy,{duskBow:11200,duskDaggers:11200,heavyDusk:11800,twinDusk:46000,duskStaff:11900});
  function npcNear(id,x,z){
   if(typeof id!=='string'||!Object.prototype.hasOwnProperty.call(NPCS,id)||!Number.isFinite(x)||!Number.isFinite(z))return false;
   const n=NPCS[id],station=CITY.stations[id];
@@ -420,7 +454,7 @@
   p.gold-=q.cost;p.inventory[q.material]-=q.count;p.upgrades??={};p.upgrades[id]=q.next;
   refreshQuestItems(p);return {ok:true,message:itemName(p,id)+' aprimorado com sucesso.'};
  }
- function stats(p){const w=p.equipment.weapon,a=p.equipment.armor;return {maxHp:100+12*(p.level-1),maxStamina:100+5*(p.level-1),power:(p.level-1)*2+ITEMS[w].power+upgradeBonus(w,upgradeRank(p,w)),armor:(p.level-1)+ITEMS[a].armor+upgradeBonus(a,upgradeRank(p,a))};}
+ function stats(p){const w=p.equipment.weapon,a=p.equipment.armor;return {maxHp:100+12*(p.level-1),maxStamina:100+5*(p.level-1),maxMana:maxMana(p),power:(p.level-1)*2+ITEMS[w].power+upgradeBonus(w,upgradeRank(p,w)),armor:(p.level-1)+ITEMS[a].armor+upgradeBonus(a,upgradeRank(p,a))};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
  // Level-up preserves existing depletion while filling the newly earned capacity.
  function resizeResource(current,before,after){return Math.max(0,Math.min(after,(Number.isFinite(current)?current:before)+Math.max(0,after-before)));}
@@ -601,5 +635,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
+ return {VERSION,STYLES,SKILL_KEYS,SKILLS,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

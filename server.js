@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.8.5 Beta Ofícios e Empunhaduras.
+/* Aetherion Online — servidor 0.9.0 Beta Artes de Combate e Arcana.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -51,9 +51,14 @@ const bc = (w, m, except) => { const s = JSON.stringify(m); for (const p of w.pl
 const pub = p => ({ id:p.id, name:p.name, hue:p.hue, level:p.rpg.level, weapon:p.rpg.equipment.weapon, armor:p.rpg.equipment.armor, appearance:p.rpg.appearance });
 const safe = W.safe;
 function staminaForClient(p){return ['0.8.0','0.8.1'].includes(p.clientVersion)?Math.min(100,p.stm):p.stm;}
-function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,stamina:staminaForClient(p),reward}); }
-function resizeVitals(p,before){const after=RPG.stats(p.rpg);if(!p.dead){p.hp=clamp(RPG.resizeResource(p.hp,before.maxHp,after.maxHp),1,after.maxHp);p.stm=RPG.resizeResource(p.stm,before.maxStamina,after.maxStamina);}}
-function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg;r.unlocked=p.unlocked;r.completed=p.completed===true; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp; dirty=true; }
+const remainingArts=p=>RPG.SKILL_KEYS.map(k=>RPG.cooldownLeft(p.cooldowns,k));
+function castResult(p,m,ok,message=''){
+ if(!RPG.SKILL_KEYS.includes(m.k)&&RPG.styleOf(p.rpg)!=='mage')return;
+ send(p.ws,{t:'castResult',req:Number.isSafeInteger(m.req)?m.req:null,ok,message,mana:RPG.restoreMana(p.rpg,p.mana),stamina:p.stm,cooldowns:remainingArts(p)});
+}
+function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,stamina:staminaForClient(p),mana:RPG.restoreMana(p.rpg,p.mana),cooldowns:remainingArts(p),reward}); }
+function resizeVitals(p,before){const after=RPG.stats(p.rpg);if(!p.dead){p.hp=clamp(RPG.resizeResource(p.hp,before.maxHp,after.maxHp),1,after.maxHp);p.stm=RPG.resizeResource(p.stm,before.maxStamina,after.maxStamina);p.mana=RPG.resizeResource(p.mana,before.maxMana,after.maxMana);}}
+function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg;r.unlocked=p.unlocked;r.completed=p.completed===true; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp;r.mana=RPG.restoreMana(p.rpg,p.mana);r.cooldowns=RPG.restoreCooldowns(p.cooldowns); dirty=true; }
 function award(w,e,killer) {
  if(!RPG.claimEnemyReward(e))return;
  for(const id of e.contributors) {
@@ -91,14 +96,22 @@ function hitE(w, p, d) {
   const atk=p.atk;if(!atk||p.dead||safe(p.x,p.z))return;
   atk.pvpHit??=new Set();
   let targets=RPG.attackTargets(w.ens,p.x,p.z,atk.yaw,d,atk.hit),allies=RPG.pvpTargets(p,w.players.values(),d,atk.pvpHit);
-  // One arrow, one body: a player in the line of fire can intercept it.
-  if(d.style==='archer'){
-   if(atk.hit.size||atk.pvpHit.size)return;
-   if(allies[0]&&(!targets[0]||allies[0].dist<targets[0].dist)){allies=allies.slice(0,1);targets=[];}else allies=[];
-   if(!atk.did){const target=targets[0]?.e||allies[0]?.p;bc(w,{t:'arrow',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,target:target?[r2(target.x),r2(target.z)]:null});}
+  // Skills strike once, with a shared target cap across monsters and players.
+  // A narrow projectile hits the first body in its path, including friends.
+  if(RPG.isProjectile(d)||Number.isFinite(d.targets)){
+   const cap=Math.max(0,(d.targets??1)-atk.hit.size-atk.pvpHit.size);
+   if(!cap)return;
+   const chosen=[...targets.map(t=>({kind:'enemy',t})),...allies.map(t=>({kind:'player',t}))].sort((a,b)=>a.t.dist-b.t.dist).slice(0,cap);
+   targets=chosen.filter(a=>a.kind==='enemy').map(a=>a.t);
+   allies=chosen.filter(a=>a.kind==='player').map(a=>a.t);
+  }
+  if(!atk.did){
+   const target=targets[0]?.e||allies[0]?.p;
+   if(d.style==='archer')bc(w,{t:'arrow',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,target:target?[r2(target.x),r2(target.z)]:null});
+   if(d.skill||d.style==='mage')bc(w,{t:'castFx',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,arc:d.arc,color:d.color??0xb3dfff,kind:d.projectile==='arcane'?'orb':d.projectile==='pulse'?'pulse':d.style==='archer'?'flash':'slash',target:target?[r2(target.x),r2(target.z)]:null});
   }
   for(const {e,i,dx,dz,dist} of targets){
-    atk.hit.add(i);const {crit,dmg}=RPG.attackDamage(p.rpg,d),kb=d.style==='archer'?.5:d.hv?6:3;
+    atk.hit.add(i);const {crit,dmg}=RPG.attackDamage(p.rpg,d),kb=RPG.rangedAttack(d)?.5:d.hv?6:3;
     const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)continue;
     e.contributors.add(p.id);if(k!=='dead'&&e.targetId==null)e.targetId=p.id;if(k==='dead')award(w,e,p);
     bc(w,{t:'hit',by:p.id,e:i,dmg,crit,k,x:r2(e.x),z:r2(e.z)});
@@ -133,16 +146,17 @@ function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt,w.players.values()))return;
 
 function stepWorld(w, dt) { const t = now();
   for (const p of w.players.values()) { if(!p.dead){p.jump??=RPG.jumpState();RPG.jumpStep(p.jump,dt);p.y=H(p.x,p.z)+p.jump.height;} if(!p.dead&&safe(p.x,p.z))p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+6*dt); if (t > p.stT && !p.guard && !p.draw && !p.dead) p.stm = Math.min(RPG.stats(p.rpg).maxStamina, p.stm + 25 * dt);
+    if(!p.dead&&!p.atk&&!p.draw&&t>(p.manaT||0))p.mana=Math.min(RPG.maxMana(p.rpg),RPG.restoreMana(p.rpg,p.mana)+RPG.manaRate(safe(p.x,p.z))*dt);
     if(p.draw&&(safe(p.x,p.z)||p.dead||RPG.styleOf(p.rpg)!=='archer'))p.draw=null;
     if (p.atk) {const d=p.atk.d,elapsed=t-p.atk.t0;
       // Process the first strike even if a slow server skipped the active interval.
-      if(elapsed>=d.w&&(!p.atk.did||(d.style!=='archer'&&elapsed<d.w+d.a))){hitE(w,p,d);if(p.atk)p.atk.did=true;}
+      if(elapsed>=d.w&&(!p.atk.did||(!RPG.singleStrike(d)&&elapsed<d.w+d.a))){hitE(w,p,d);if(p.atk)p.atk.did=true;}
       if(elapsed>=d.w+d.a+d.r)p.atk=null;
     } }
   for (const e of w.ens) ai(w, e, dt, t); w.spaceClock=(w.spaceClock||0)+dt;if(w.spaceClock>=.10){RPG.separateEnemies(w.ens);w.spaceClock=0;} }
-function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.atk?(p.atk.d.key==='hv'?'heavy':'attack'+(Number(p.atk.d.key?.[1])||0)):p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0,p.atk?clamp((now()-p.atk.t0)/(p.atk.d.w+p.atk.d.a+p.atk.d.r),0,1):null,p.jump?.count||0]);
+function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.atk?(p.atk.d.hv?'heavy':'attack'+(Number(p.atk.d.key?.[1])||0)):p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0,p.atk?clamp((now()-p.atk.t0)/(p.atk.d.w+p.atk.d.a+p.atk.d.r),0,1):null,p.jump?.count||0]);
   const es = w.ens.map(e => [r2(e.x), r2(e.z), r2(e.yaw), e.state, e.hp, e.mhp,e.type,e.pattern||'charge']);
-  for (const p of w.players.values()) {send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(staminaForClient(p)),RPG.stats(p.rpg).maxHp,r2(p.jump?.height||0),p.jump?.count||0,r2(p.jump?.vy||0),r2(p.jump?.air||0)] });if(p.ownerUnlocked&&now()-(p.lastRoster??-10)>1){p.lastRoster=now();ownerRoster(p);}} }
+  for (const p of w.players.values()) {send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(staminaForClient(p)),RPG.stats(p.rpg).maxHp,r2(p.jump?.height||0),p.jump?.count||0,r2(p.jump?.vy||0),r2(p.jump?.air||0),r2(RPG.restoreMana(p.rpg,p.mana)),...remainingArts(p)] });if(p.ownerUnlocked&&now()-(p.lastRoster??-10)>1){p.lastRoster=now();ownerRoster(p);}} }
 
 /* ---- entrada de jogadores ---- */
 const NAME = /^[\p{L}\p{N}_ -]{2,16}$/u, WCODE = /^[A-Za-z0-9_-]{1,24}$/;
@@ -232,9 +246,9 @@ function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamen
    if(safe(x,z)&&!occupied(x,z)&&W.clearSegment(ox,oz,x,z)){rec.x=x;rec.z=z;break outer;}
   }} dirty=true;
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
-  const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,unlocked:rec.unlocked,completed:rec.completed,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: RPG.stats(rec.rpg).maxStamina, clientVersion:m.version||RPG.VERSION, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
+  const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,unlocked:rec.unlocked,completed:rec.completed,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: RPG.stats(rec.rpg).maxStamina,mana:RPG.restoreMana(rec.rpg,rec.mana),cooldowns:RPG.restoreCooldowns(rec.cooldowns),manaT:0, clientVersion:m.version||RPG.VERSION, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
-  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, stamina:staminaForClient(p), unlocked:p.unlocked,completed:p.completed, version:p.clientVersion,ownerAvailable:ownerCandidate(p) });
+  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, stamina:staminaForClient(p),mana:p.mana,cooldowns:remainingArts(p), unlocked:p.unlocked,completed:p.completed, version:p.clientVersion,ownerAvailable:ownerCandidate(p) });
   bc(w, { t: 'join', p: pub(p) }, p);if(cloud)save(); }
 function leave(c) { const p = c.p; if (!p) return; c.p = null; persist(p);
   p.w.players.delete(p.id); bc(p.w, { t: 'leave', id: p.id }); if(!p.w.players.size){const w=p.w;setTimeout(()=>{if(!w.players.size&&worlds.get(w.code)===w)worlds.delete(w.code);},120000).unref();} save(); }
@@ -264,14 +278,21 @@ function handle(p, m) { const t = now(), w = p.w;
       if(p.dead||safe(p.x,p.z)||!num(m.yaw,-10,10))return;
       const d=RPG.bowShot(p.rpg,draw.key,t-draw.t0);if(!d||p.stm<d.c)return;
       p.lastAtk=t;p.stm-=d.c;p.stT=t+.9;p.guard=false;p.yaw=m.yaw;p.atk={d,t0:t,hit:new Set(),yaw:m.yaw};break;}
-    case 'atk': { const d=RPG.attack(p.rpg,m.k);if(!d||p.dead||p.draw||d.style==='archer'||!num(m.yaw,-10,10))return;
+    case 'atk': {
+      const d=RPG.attack(p.rpg,m.k),deny=msg=>castResult(p,m,false,msg);
+      if(!d||p.dead||p.draw||(d.style==='archer'&&!d.skill)||!num(m.yaw,-10,10)){deny('Habilidade indisponível.');return;}
       const prev=p.atk,chain=m.k==='l1'||m.k==='l2';
-      // Only a legitimate combo can cancel recovery, after its active frames.
-      // An archer cannot submit fake combo finishers, and clients never set damage.
-      if(chain&&(!prev||prev.d.style!==d.style||d.style==='archer'||prev.d.key!=='l'+(Number(m.k[1])-1)||t<prev.t0+prev.d.w+prev.d.a-.035))return;
-      if(!chain&&prev&&t<prev.t0+prev.d.w+prev.d.a+prev.d.r-.06)return;
-      if(t-p.lastAtk<.1||p.stm<d.c||safe(p.x,p.z))return;
-      p.lastAtk=t;p.stm=Math.max(0,p.stm-d.c);p.stT=t+.9;p.guard=false;p.yaw=m.yaw;p.atk={d,t0:t,hit:new Set(),yaw:m.yaw};break; }
+      if(chain&&(!prev||prev.d.style!==d.style||prev.d.key!=='l'+(Number(m.k[1])-1)||t<prev.t0+prev.d.w+prev.d.a-.035)){deny('Aguarde a sequência anterior.');return;}
+      if(!chain&&prev&&t<prev.t0+prev.d.w+prev.d.a+prev.d.r-.06){deny('Aguarde a recuperação do golpe.');return;}
+      if(t-p.lastAtk<.1||safe(p.x,p.z)||((d.skill||d.style==='mage')&&t<p.inv-.15)){deny('Não é possível conjurar agora.');return;}
+      if(d.skill&&RPG.cooldownLeft(p.cooldowns,d.key)>0){deny('Habilidade em recarga.');return;}
+      if(p.stm<d.c||RPG.restoreMana(p.rpg,p.mana)<(d.mana||0)){deny('Stamina ou mana insuficiente.');return;}
+      p.lastAtk=t;p.stm=Math.max(0,p.stm-d.c);p.stT=t+.9;p.guard=false;p.yaw=m.yaw;
+      if(d.mana){p.mana=RPG.restoreMana(p.rpg,p.mana)-d.mana;p.manaT=t+1;}
+      if(d.skill){p.cooldowns??=RPG.restoreCooldowns();p.cooldowns[d.key]=Date.now()+d.cooldown*1000;}
+      p.atk={d,t0:t,hit:new Set(),yaw:m.yaw};
+      if(d.skill||d.mana){persist(p);if(d.skill)save();castResult(p,m,true);}
+      break;}
     case 'guard': {
       if(!m.on){p.guard=false;break;}
       if(p.dead||p.draw||(p.atk&&t<p.atk.t0+p.atk.d.w+p.atk.d.a+p.atk.d.r-.04))return;
@@ -289,9 +310,9 @@ function handle(p, m) { const t = now(), w = p.w;
       send(p.ws,{t:'notice',message:result.message});break;
     }
     case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
-    case 'equip': if(!p.dead&&!p.draw&&(!p.atk||RPG.styleOf(m.id)===RPG.styleOf(p.rpg)||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
+    case 'equip': if(!p.dead&&!p.draw&&(!p.atk||(!p.atk.d.skill&&p.atk.d.style!=='mage')||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;p.hp=hp;persist(p);syncProfile(p);save();break; }
-    case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina; p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
+    case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
 const ASSETS={
  '/media-manifest.js':['media-manifest.js','public/media-manifest.js','application/javascript; charset=utf-8'],

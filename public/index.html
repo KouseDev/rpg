@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.8.5 Beta — Ofícios e Empunhaduras</title>
+<title>Aetherion Online — 0.9.0 Beta — Artes de Combate e Arcana</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -19,7 +19,7 @@
  <div class="hud-right"><div id="mapFrame" class="pan"><canvas id="minimap" width="160" height="160"></canvas><small id="mapName">Norte · Aetheria</small><small id="worldClock" class="world-clock" aria-label="Horário do mundo"></small><button id="mapButton"><span>Mapa</span><kbd>M</kbd></button></div><div id="party" class="pan"></div></div>
 </div><div class="hud-bottom">
  <div class="hud-chat"><div id="chat" class="pan"><div id="clog"></div><input id="cin" maxlength="200" placeholder="Enter para conversar" autocomplete="off"></div></div>
- <div class="hud-combat"><div id="npcPrompt" class="pan"></div><div id="bars" class="pan"><div id="actionRow" aria-label="Atalhos de combate"><span title="Ataque leve"><kbd>J</kbd> <i id="lightLabel">Ataque</i></span><span title="Ataque pesado"><kbd>R</kbd> <i id="heavyLabel">Pesado</i></span><span title="Guarda"><kbd>L</kbd> <i>Guarda</i></span><span title="Esquiva"><kbd>Q</kbd> <i>Esquiva</i></span><span id="potKey"><kbd>H</kbd> <i>Poção</i> <strong id="potCount">3</strong></span></div><div class="combat-heading"><span id="combatStyleName">Combate</span><span id="jumpStatus" aria-label="Pulos disponíveis">Pulo ◆ ◆</span></div><div class="metertext"><b>Vida</b><span id="hptext">100 / 100</span></div><div class="bar"><i id="hpi"></i></div><div class="metertext"><b>Stamina</b><span id="sttext">100 / 100</span></div><div class="bar"><i id="sti"></i></div></div></div>
+ <div class="hud-combat"><div id="npcPrompt" class="pan"></div><div id="bars" class="pan"><div id="actionRow" aria-label="Atalhos de combate"><span title="Ataque leve"><kbd>J</kbd> <i id="lightLabel">Ataque</i></span><span title="Ataque pesado"><kbd>R</kbd> <i id="heavyLabel">Pesado</i></span><span title="Guarda"><kbd>L</kbd> <i>Guarda</i></span><span title="Esquiva"><kbd>Q</kbd> <i>Esquiva</i></span><span id="potKey"><kbd>H</kbd> <i>Poção</i> <strong id="potCount">3</strong></span></div><div id="skillsRow" aria-label="Artes de combate"><div class="skill-slot" id="skill1"><kbd>1</kbd><div><strong id="skillName1">Corte Crescente</strong><small id="skillState1">Nv. 2</small></div><i></i></div><div class="skill-slot" id="skill2"><kbd>2</kbd><div><strong id="skillName2">Ruptura da Vigília</strong><small id="skillState2">Nv. 6</small></div><i></i></div></div><div class="combat-heading"><span id="combatStyleName">Combate</span><span id="jumpStatus" aria-label="Pulos disponíveis">Pulo ◆ ◆</span></div><div class="metertext"><b>Vida</b><span id="hptext">100 / 100</span></div><div class="bar"><i id="hpi"></i></div><div class="metertext"><b>Stamina</b><span id="sttext">100 / 100</span></div><div class="bar"><i id="sti"></i></div><div id="manaPanel" hidden><div class="metertext"><b>Mana</b><span id="mptext">80 / 80</span></div><div class="bar"><i id="mpi"></i></div></div></div></div>
  <nav class="hud-shortcuts" aria-label="Menus do jogo">
  <button id="rpgtoggle" title="Personagem e inventário"><span>Inventário</span><kbd>I</kbd></button>
  <button id="journalButton" title="Diário de missões"><span>Missões</span><kbd>U</kbd></button>
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.8.5 Beta — Ofícios e Empunhaduras</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.9.0 Beta — Artes de Combate e Arcana</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, seis estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Expedição dos Reinos</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -50,7 +50,7 @@
 </details>
 <div id="net" style="min-height:1.4em;font-size:12.5px"></div>
 <button id="continueGame" hidden>Continuar aventura</button><button id="play">Entrar no mundo online</button><button id="soloPlay">Jogar solo (save separado)</button><button id="leaveWorld" class="secondary" hidden>Sair do mundo (manter servidor)</button><button id="ownerOpen" class="secondary" hidden>Painel do mestre de jogo</button><button id="exitGame">Salvar e sair</button>
-<details><summary>Controles do jogo</summary><small>WASD mover · Shift correr · Espaço ×2 pulo duplo · mouse ou J atacar (arco: segure e solte) · R golpe pesado (arco: segure e solte) · botão direito ou L defender · Q esquivar · E interagir · I inventário · B bestiário · M mapa · U diário · H poção · Enter chat · Esc menu.</small></details>
+<details><summary>Controles do jogo</summary><small>WASD mover · Shift correr · Espaço ×2 pulo duplo · mouse ou J atacar (arco: segure e solte) · R golpe pesado (arco: segure e solte) · 1 e 2 artes da arma · botão direito ou L defender · Q esquivar · E interagir · I inventário · B bestiário · M mapa · U diário · H poção · Enter chat · Esc menu.</small></details>
 </div></div></div>
 <div id="ownerPanel" class="screen" role="dialog" aria-label="Painel do mestre de jogo" inert>
 <section class="card owner-card"><header><div><small>ACESSO PRIVADO</small><h2>Mestre de jogo</h2></div><button id="ownerClose">Voltar ao menu</button></header>
@@ -67,7 +67,7 @@
 <div id="npcpanel" class="screen" role="dialog" aria-label="Interagir com NPC" inert><section class="card" aria-label="Interagir com NPC"><header><div><span id="npcRole"></span><h2 id="npcName"></h2></div><button id="npcClose">Voltar [E]</button></header><p id="npcDialogue"></p><div id="npcBalance"></div><nav id="npcTabs" class="tabs" aria-label="Serviços"></nav><div id="npcContent" class="panel-scroll"></div></section></div>
 <div id="rpgpanel" class="screen" role="dialog" aria-label="Personagem e inventário" inert><section class="card" aria-label="Inventário do personagem"><header><h2>Personagem e inventário</h2><button id="rpgclose">Voltar [I]</button></header>
 <div id="profileStats"></div><nav id="inventoryTabs" class="tabs" aria-label="Inventário"><button data-inventory="gear" class="selected">Equipamento e itens</button><button data-inventory="look">Aparência</button></nav>
-<div class="panel-scroll" id="inventoryScroll"><div id="inventoryLook" hidden><h3>Aparência</h3><div id="lookPanel"><canvas id="avatarPreview" width="300" height="360"></canvas><div id="lookOptions"></div></div></div><div id="inventoryGear"><h3>Estilo de combate</h3><div id="styleInfo" class="style-info"></div><div id="equipSlots"></div><h3>Itens</h3><div id="items"></div></div></div><small class="panel-foot">Em multiplayer, o mundo continua enquanto o inventário está aberto. Poções têm 8 s de recarga.</small></section></div>
+<div class="panel-scroll" id="inventoryScroll"><div id="inventoryLook" hidden><h3>Aparência</h3><div id="lookPanel"><canvas id="avatarPreview" width="300" height="360"></canvas><div id="lookOptions"></div></div></div><div id="inventoryGear"><h3>Estilo de combate</h3><div id="styleInfo" class="style-info"></div><div id="skillGuide"></div><div id="equipSlots"></div><h3>Itens</h3><div id="items"></div></div></div><small class="panel-foot">Em multiplayer, o mundo continua enquanto o inventário está aberto. Poções têm 8 s de recarga.</small></section></div>
 <div id="atlasPanel" class="screen" role="dialog" aria-label="Bestiário" inert><section class="card" aria-label="Bestiário"><header><h2>Bestiário de Aetherion</h2><button id="atlasClose">Voltar [B]</button></header><div id="atlasTabs"><button data-tab="field">Criaturas do mundo</button><button data-tab="archive">Arquivo de ilustrações</button></div><p id="atlasIntro"></p><div id="atlasGrid" class="panel-scroll"></div></section></div>
 <div id="expeditionPanel" class="screen" role="dialog" inert aria-label="Atlas e diário de missões"><section class="expedition-card"><header class="expedition-header"><div><small>EXPLORAÇÃO E PROGRESSÃO</small><h2 id="expeditionTitle">Atlas dos Reinos</h2></div><button id="expeditionClose">Fechar · Esc</button></header><nav id="expeditionTabs"><button data-view="map" class="selected">Mapa [M]</button><button data-view="journal">Diário [U]</button></nav><div class="panel-scroll" id="expeditionScroll"><div id="mapView"><div id="floorTabs"></div><div class="map-layout"><div class="mapCanvasWrap"><canvas id="worldMap" width="760" height="660"></canvas></div><aside id="mapDetails"></aside></div><div class="mapLegend"><span>● Você</span><span>◆ Quest</span><span>✦ NPC</span><span>▣ Portal</span><span>☠ Chefe</span><span>· Criaturas</span></div></div><div id="journalView" hidden><div id="journalSummary"></div><div id="journalFilters"><button data-filter="active" class="selected">Em andamento</button><button data-filter="available">Disponíveis</button><button data-filter="completed">Concluídas</button></div><div id="journalList"></div></div></div><small class="expedition-foot">No modo online, o mundo continua enquanto este painel estiver aberto.</small></section></div>
 <script src="./media-manifest.js"></script>
@@ -805,11 +805,12 @@ function weaponLook(g,weapon){
  if(holder.userData.classSig!==sig){
   for(const h of [holder,off]){const old=h.getObjectByName('classWeapon');if(old)h.remove(old);}
   holder.userData.classSig=sig;
-  if(custom){const imported=style==='dual'&&twinTemplates.twinDawnModel&&twinTemplates.twinDuskModel;const a=imported?twinTemplates[weapon==='twinDusk'?'twinDuskModel':'twinDawnModel'].clone(true):WEAP.classWeapon(style,weapon,false),b=imported?twinTemplates[weapon==='twinDusk'?'twinDawnModel':'twinDuskModel'].clone(true):WEAP.classWeapon(style,weapon,true);if(imported){a.name=b.name='classWeapon';}if(a)holder.add(a);if(b&&(style==='dual'||style==='assassin'||style==='archer'))off.add(b);}
+  if(custom){const imported=style==='dual'&&twinTemplates.twinDawnModel&&twinTemplates.twinDuskModel;const a=imported?twinTemplates[weapon==='twinDusk'?'twinDuskModel':'twinDawnModel'].clone(true):WEAP.classWeapon(style,weapon,false),b=imported?twinTemplates[weapon==='twinDusk'?'twinDawnModel':'twinDuskModel'].clone(true):WEAP.classWeapon(style,weapon,true);if(imported){const visualA=G(holder),visualB=G(off);visualA.name=visualB.name='classWeapon';a.name='bladeMesh';b.name='bladeMesh';visualA.add(a);visualB.add(b);}else{if(a)holder.add(a);if(b&&(style==='dual'||style==='assassin'||style==='archer'))off.add(b);}}
   else if(item.shield){const b=WEAP.classWeapon('shield',weapon,true);if(b)off.add(b);}
  }
  if(custom){const old=holder.getObjectByName('importedWeapon');if(old)holder.remove(old);holder.getObjectByName('fallbackWeapon').visible=false;holder.userData.weapon=weapon;}
  else WEAP.equip(holder,weapon,weaponTemplates);
+ WEAP.rollBladeVisual(holder,style);WEAP.rollBladeVisual(off,item.shield?'shield':style);
  off.visible=holder.visible;holder.rotation.set(WEAP.SOCKET.angle,0,0);off.rotation.set(WEAP.SOCKET.angle,0,0);
  g.userData.combatStyle=style;g.userData.hasShield=!!item.shield;
  const close=holder.visible&&(['dual','assassin','great','archer'].includes(style)||item.shield),fist=g.getObjectByName('leftClosedHand'),open=g.getObjectByName('leftOpenHand');if(fist)fist.visible=close;if(open)open.visible=!close;
@@ -1079,15 +1080,33 @@ function animate(dt){
 
 /* ---------- combate (Fase 2) ---------- */
 
-const C={hp:100,st:100,stT:0,state:'free',t:0,def:null,combo:0,q:false,hit:null,inv:0,mr:false,gT:0,mv:1,dx:0,dz:0,hs:0,sh:0,fx:false};
+const C={hp:100,st:100,mp:80,manaT:0,cooldowns:{},castSeq:0,pendingCast:null,stT:0,state:'free',t:0,def:null,combo:0,q:false,hit:null,inv:0,mr:false,gT:0,mv:1,dx:0,dz:0,hs:0,sh:0,fx:false};
 let progress=RPG.profile(),lastPotion=-100;
 let unlocked=1,activeFloor=1,lastTravel=-100,worldCompleted=false,trackedQuest=null;const safe=()=>W.safe(P.x,P.z);
 const bladeColors={training:0x7fd0ff,iron:0xb4ead0,fang:0x60a9ff,eclipse:0xce8eff,luminaBlade:0x8ce6f1,bronze:0xcc9c69,frostBlade:0x9ed9ff,moonBlade:0xbea6ff,solarBlade:0xffd277,royalBlade:0xffca77,emberBlade:0xfe8050,vesperBlade:0xb39bff};
-const maxHp=()=>RPG.stats(progress).maxHp,maxStamina=()=>RPG.stats(progress).maxStamina;
-function resizeSoloVitals(before){const after=RPG.stats(progress);C.hp=RPG.resizeResource(C.hp,before.maxHp,after.maxHp);C.st=RPG.resizeResource(C.st,before.maxStamina,after.maxStamina);}
+const maxHp=()=>RPG.stats(progress).maxHp,maxStamina=()=>RPG.stats(progress).maxStamina,maxMana=()=>RPG.maxMana(progress);
+function syncArts(mana,cooldowns){
+ if(Number.isFinite(mana))C.mp=RPG.restoreMana(progress,mana);
+ if(Array.isArray(cooldowns))C.cooldowns=Object.fromEntries(RPG.SKILL_KEYS.map((key,i)=>[key,Date.now()+Math.max(0,Math.min(12,Number(cooldowns[i])||0))*1000]));
+}
+function updateSkillHud(){
+ const mage=RPG.styleOf(progress)==='mage';$('manaPanel').hidden=!mage;
+ if(mage){$('mpi').style.width=clamp(C.mp/maxMana()*100,0,100)+'%';$('mptext').textContent=Math.round(C.mp)+' / '+maxMana();}
+ for(const [i,key] of RPG.SKILL_KEYS.entries()){
+  const d=RPG.skillInfo(progress,key),slot=$('skill'+(i+1)),left=RPG.cooldownLeft(C.cooldowns,key),locked=progress.level<d.level,poor=C.st<d.c||C.mp<(d.mana||0);
+  const state=locked?'Nv. '+d.level:left>.05?left.toFixed(1)+' s':poor?(mage?'Sem mana':'Sem vigor'):safe()?'Zona segura':(d.mana?d.mana+' MP':d.c+' ST')+' · Pronta';
+  const name=$('skillName'+(i+1)),status=$('skillState'+(i+1));
+  if(name.textContent!==d.name){name.textContent=d.name;slot.title=d.desc+' · '+d.cooldown+' s de recarga';}
+  if(status.textContent!==state)status.textContent=state;
+  slot.classList.toggle('locked',locked);slot.classList.toggle('cooling',left>.05);slot.classList.toggle('poor',poor);
+  slot.lastElementChild.style.width=Math.min(100,left/d.cooldown*100)+'%';slot.style.setProperty('--skill-color','#'+d.color.toString(16).padStart(6,'0'));
+ }
+}
+
+function resizeSoloVitals(before){const after=RPG.stats(progress);C.hp=RPG.resizeResource(C.hp,before.maxHp,after.maxHp);C.st=RPG.resizeResource(C.st,before.maxStamina,after.maxStamina);C.mp=RPG.resizeResource(C.mp,before.maxMana,after.maxMana);}
 function notify(title,body){const box=document.createElement('div');box.className='notice';const b=document.createElement('b');b.textContent=title;box.appendChild(b);box.appendChild(document.createTextNode(body||''));$('notice').prepend(box);while($('notice').children.length>2)$('notice').lastElementChild.remove();setTimeout(()=>box.remove(),5500)}
-function saveSolo(){if(!isSolo)return;try{localStorage.setItem('aetherion-solo-v04',JSON.stringify({profile:progress,unlocked,completed:worldCompleted,trackedQuest,x:C.hp>0?P.x:0,z:C.hp>0?P.z:0,hp:C.hp||maxHp()}))}catch(e){}}
-function applyProfile(p,hp,stamina){progress=RPG.profile(p);if(Number.isFinite(stamina))C.st=stamina;C.st=clamp(C.st,0,maxStamina());applyLook(model,progress.appearance,progress.equipment.armor,progress.equipment.weapon);if(Number.isFinite(hp))C.hp=hp;C.hp=clamp(C.hp,0,maxHp());bladeGlow.color.setHex(bladeColors[progress.equipment.weapon]||0x7fd0ff);bladeMat.color.setHex(bladeColors[progress.equipment.weapon]||0xaab4c4);renderRPG();if(inventoryOpen)renderInventory();if(npcOpen)renderNPC();if(expeditionOpen)renderExpedition()}
+function saveSolo(){if(!isSolo)return;try{localStorage.setItem('aetherion-solo-v04',JSON.stringify({profile:progress,unlocked,completed:worldCompleted,trackedQuest,x:C.hp>0?P.x:0,z:C.hp>0?P.z:0,hp:C.hp||maxHp(),mana:C.mp,cooldowns:C.cooldowns}))}catch(e){}}
+function applyProfile(p,hp,stamina){progress=RPG.profile(p);if(Number.isFinite(stamina))C.st=stamina;C.st=clamp(C.st,0,maxStamina());C.mp=RPG.restoreMana(progress,C.mp);applyLook(model,progress.appearance,progress.equipment.armor,progress.equipment.weapon);if(Number.isFinite(hp))C.hp=hp;C.hp=clamp(C.hp,0,maxHp());bladeGlow.color.setHex(bladeColors[progress.equipment.weapon]||0x7fd0ff);bladeMat.color.setHex(bladeColors[progress.equipment.weapon]||0xaab4c4);renderRPG();if(inventoryOpen)renderInventory();if(npcOpen)renderNPC();if(expeditionOpen)renderExpedition()}
 function activeQuests(){return Object.keys(RPG.QUESTS).filter(id=>['active','ready'].includes(RPG.questStatus(progress,id)))}
 function tracked(){const ids=activeQuests();if(!ids.includes(trackedQuest))trackedQuest=ids.find(id=>RPG.QUESTS[id].floor===activeFloor&&progress.quests[id].state==='ready')||ids.find(id=>RPG.QUESTS[id].floor===activeFloor)||ids[0]||null;return trackedQuest;}
 function setTracked(id){if(activeQuests().includes(id)){trackedQuest=id;renderRPG();saveSolo();if(expeditionOpen)renderExpedition()}}
@@ -1096,7 +1115,7 @@ function guideTarget(id=tracked()){if(!id){const n=RPG.NPCS.captain;if(activeFlo
  if(target.floor!==activeFloor){const to=target.floor>activeFloor?activeFloor+1:activeFloor-1,p=W.PORTALS.find(a=>a.from===activeFloor&&a.to===to);if(p)target={x:p.point[0],z:p.point[1],name:'Portal · '+W.FLOORS[to].short,floor:activeFloor,kind:'portal'}}
  return target;
 }
-function renderRPG(){const style=RPG.styleOf(progress);$('styleHud').textContent=RPG.STYLES[style].name;$('combatStyleName').textContent=RPG.STYLES[style].name;$('lightLabel').textContent=style==='archer'?'Puxar arco':style==='assassin'?'Corte rápido':style==='dual'?'Combo duplo':style==='great'?'Corte largo':'Ataque';$('heavyLabel').textContent=style==='archer'?'Tiro carregado':style==='dual'?'Dança das lâminas':style==='assassin'?'Estocada':'Pesado';const cap=progress.level===RPG.MAX_LEVEL,need=RPG.required(progress.level);$('level').textContent='Nv. '+progress.level;$('xptext').textContent=cap?'Nível máximo':progress.xp+' / '+need+' XP';$('xpi').style.width=(cap?100:progress.xp/need*100)+'%';$('gold').textContent=progress.gold.toLocaleString('pt-BR')+' ouro';$('kills').textContent=progress.kills+' derrotas';$('potCount').textContent=progress.inventory.potion||0;updateQuestHud();}
+function renderRPG(){const style=RPG.styleOf(progress);$('styleHud').textContent=RPG.STYLES[style].name;$('combatStyleName').textContent=RPG.STYLES[style].name;$('lightLabel').textContent=style==='mage'?'Faísca arcana':style==='archer'?'Puxar arco':style==='assassin'?'Corte rápido':style==='dual'?'Combo duplo':style==='great'?'Corte largo':'Ataque';$('heavyLabel').textContent=style==='mage'?'Raio arcano':style==='archer'?'Tiro carregado':style==='dual'?'Dança das lâminas':style==='assassin'?'Estocada':'Pesado';const cap=progress.level===RPG.MAX_LEVEL,need=RPG.required(progress.level);$('level').textContent='Nv. '+progress.level;$('xptext').textContent=cap?'Nível máximo':progress.xp+' / '+need+' XP';$('xpi').style.width=(cap?100:progress.xp/need*100)+'%';$('gold').textContent=progress.gold.toLocaleString('pt-BR')+' ouro';$('kills').textContent=progress.kills+' derrotas';$('potCount').textContent=progress.inventory.potion||0;updateSkillHud();updateQuestHud();}
 function updateQuestHud(){const id=tracked();const h=$('questHud');h.style.display=hasStarted?'block':'none';if(!id){const t=guideTarget(null);h.style.display=hasStarted&&t?'block':'none';$('questTrack').textContent=t?'Primeira missão · fale com Lyra':'Procure um NPC com missões';$('questDirection').textContent=t?'Salão da Vigília':'Abra o diário [U]';$('questDistance').textContent=t?Math.round(Math.hypot(t.x-P.x,t.z-P.z))+' m':'';$('questProgress').style.width='0%';return;}const d=RPG.QUESTS[id],q=progress.quests[id],t=guideTarget(id),dist=t?Math.hypot(t.x-P.x,t.z-P.z):0;const dirs=['N','NE','L','SE','S','SO','O','NO'],angle=t?Math.atan2(t.x-P.x,-(t.z-P.z)):0;
  $('questTrack').textContent=d.name+' · '+q.count+'/'+d.target;$('questDirection').textContent=q.state==='ready'?'Entregar · '+RPG.NPCS[d.giver].name:t?.name||d.desc;$('questDistance').textContent=t?Math.round(dist)+' m '+dirs[(Math.round(angle/(Math.PI/4))+8)%8]:'';$('questProgress').style.width=q.count/d.target*100+'%';
 }
@@ -1118,13 +1137,14 @@ function lookControls(){
 let inventoryTab='gear';
 function setInventoryTab(tab){inventoryTab=tab;$('inventoryGear').hidden=tab!=='gear';$('inventoryLook').hidden=tab!=='look';for(const b of $('inventoryTabs').querySelectorAll('button')){b.classList.toggle('selected',b.dataset.inventory===tab);b.setAttribute('aria-pressed',String(b.dataset.inventory===tab));}$('inventoryScroll').scrollTop=0;if(tab==='look')lookControls();}
 $('inventoryTabs').onclick=e=>{const btn=e.target.closest('[data-inventory]');if(btn)setInventoryTab(btn.dataset.inventory);};
-function renderInventory(){if(inventoryTab==='look')lookControls();const st=RPG.stats(progress);$('profileStats').replaceChildren();for(const [name,val] of [['Nível',progress.level],['Vida máxima',st.maxHp],['Stamina máxima',st.maxStamina],['Poder de ataque','+'+st.power],['Defesa',st.armor],['Ouro',progress.gold],['Monstros derrotados',progress.kills]]){const d=document.createElement('div'),v=document.createElement('strong');v.textContent=val;d.append(v,document.createTextNode(name));$('profileStats').append(d)}
- const style=RPG.styleOf(progress),a=RPG.attack(progress,'l0');$('styleInfo').textContent=RPG.STYLES[style].name+' · '+RPG.STYLES[style].description+' Alcance '+a.rg.toFixed(1)+' m · '+a.c+' stamina.'; 
+function renderInventory(){if(inventoryTab==='look')lookControls();const st=RPG.stats(progress);$('profileStats').replaceChildren();for(const [name,val] of [['Nível',progress.level],['Vida máxima',st.maxHp],['Stamina máxima',st.maxStamina],...(RPG.styleOf(progress)==='mage'?[['Mana máxima',st.maxMana]]:[]),['Poder de ataque','+'+st.power],['Defesa',st.armor],['Ouro',progress.gold],['Monstros derrotados',progress.kills]]){const d=document.createElement('div'),v=document.createElement('strong');v.textContent=val;d.append(v,document.createTextNode(name));$('profileStats').append(d)}
+ const style=RPG.styleOf(progress),a=RPG.attack(progress,'l0');$('styleInfo').textContent=RPG.STYLES[style].name+' · '+RPG.STYLES[style].description+' Alcance '+a.rg.toFixed(1)+' m · '+(a.mana?a.mana+' mana':a.c+' stamina')+'.';
+ $('skillGuide').replaceChildren();for(const [i,key] of RPG.SKILL_KEYS.entries()){const art=RPG.skillInfo(progress,key),row=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('small');row.className='skill-guide';title.textContent=(i+1)+' · '+art.name;info.textContent=art.desc+' Nv. '+art.level+' · '+art.cooldown+' s · '+(art.mana?art.mana+' mana':art.c+' stamina');row.append(title,info);$('skillGuide').append(row);} 
  $('equipSlots').textContent='Arma: '+RPG.itemName(progress,progress.equipment.weapon)+' | Armadura: '+RPG.itemName(progress,progress.equipment.armor);
  $('items').replaceChildren();for(const [id,count] of Object.entries(progress.inventory)){if(!count)continue;const item=RPG.ITEMS[id];if(!item)continue;const row=document.createElement('div');row.className='item';row.dataset.rarity=item.rarity;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong'),caption=document.createElement('small');name.textContent=RPG.itemName(progress,id)+' ×'+count;caption.textContent=item.rarity+(item.slot?' · Nv. '+item.level+' · '+(item.slot==='weapon'?'Ataque +'+(item.power+RPG.upgradeBonus(id,RPG.upgradeRank(progress,id)))+' · '+RPG.STYLES[RPG.styleOf(id)].name:'Defesa +'+(item.armor+RPG.upgradeBonus(id,RPG.upgradeRank(progress,id)))):item.heal?' · Cura '+RPG.potionHeal(progress)+' HP':' · Material');detail.append(name,caption);row.append(detail);if(item.slot||item.heal){const b=document.createElement('button'),equipped=item.slot&&progress.equipment[item.slot]===id;b.textContent=equipped?'Equipado':item.slot?(progress.level<item.level?'Nv. '+item.level:'Equipar'):'Usar';b.disabled=!!equipped||(item.slot&&progress.level<item.level);b.onclick=()=>item.heal?usePotion():equipItem(id);row.append(b)}$('items').append(row)}
 }
 function toggleInventory(open=!inventoryOpen){if(!hasStarted||(!NET.on&&!isSolo)||C.state==='dead')return;if(open){showScreen('inventory');setInventoryTab('gear');renderInventory();}else resumeGame();}
-function equipItem(id){if(C.state==='draw')cancelDraw();if(C.state==='atk'){C.state='free';C.q=false;C.def=null;}if(NET.on){NET.send({t:'equip',id});return}if(isSolo&&RPG.equip(progress,id)){applyProfile(progress);saveSolo()}}
+function equipItem(id){if(C.state==='draw')cancelDraw();if(C.state==='atk'){notify('Aguarde','Termine o ataque para trocar de arma.');return;}if(NET.on){NET.send({t:'equip',id});return}if(isSolo&&RPG.equip(progress,id)){applyProfile(progress);saveSolo()}}
 function usePotion(){if(C.state==='dead'||!progress.inventory.potion){notify('Poção indisponível','Sem poções ou personagem derrotado.');return}if(C.hp>=maxHp()){notify('Vida cheia','Guarde sua poção para depois.');return}if(time-lastPotion<8){notify('Poção em recarga','Aguarde 8 segundos entre usos.');return}lastPotion=time;if(NET.on){NET.send({t:'potion'});return}if(isSolo){const hp=RPG.consume(progress,'potion',C.hp);if(hp!==null){applyProfile(progress,hp);saveSolo();notify('Poção usada','Vida recuperada.')}}}
 function setFloor(f){if(f===activeFloor)return;activeFloor=f;aetheriaStatic.visible=f===1;const second=f===2;luminaGroup.visible=second;for(const [id,g]of Object.entries(upperGroups))g.visible=Number(id)===f;for(const p of portals)p.g.visible=p.from===f;
  const theme={1:[0xd1e0f2,100,390,0xc8dfff,0x697659,0xffefcf],2:[0xb5cddc,48,195,0xc7d9fc,0x6e6f89,0xdde6ff],3:[0xe9d4b3,70,250,0xffe8ca,0x847055,0xffd29b],4:[0x9d7580,35,170,0xcfc0ff,0x864a4b,0xfeb27c]}[f];
@@ -1215,7 +1235,23 @@ $('mapButton').onclick=()=>openExpedition('map');$('journalButton').onclick=()=>
 $('expeditionTabs').onclick=e=>{const b=e.target.closest('[data-view]');if(b){expeditionMode=b.dataset.view;renderExpedition()}};
 $('journalFilters').onclick=e=>{const b=e.target.closest('[data-filter]');if(b){questFilter=b.dataset.filter;renderExpedition()}};
 const ENS=[],fwd=()=>[Math.sin(model.rotation.y),Math.cos(model.rotation.y)],camYaw=()=>Math.atan2(-Math.sin(cam.yaw),-Math.cos(cam.yaw));
-function startAtk(key,c,d=RPG.attack(progress,key),send=true){if(!d||C.st<d.c||safe())return;C.st=Math.max(0,C.st-d.c);C.stT=.9;C.state='atk';C.def=d;C.combo=c;C.t=0;C.q=false;C.hit=new Set();C.fx=false;C.released=false;model.rotation.y=camYaw();if(NET.on&&send)NET.send({t:'atk',k:key,yaw:model.rotation.y})}
+function startAtk(key,c,d=RPG.attack(progress,key),send=true){
+ if((NET.on&&C.pendingCast!==null)||!d||C.st<d.c||C.mp<(d.mana||0)||safe()||(d.skill&&RPG.cooldownLeft(C.cooldowns,key)>0))return false;
+ C.st=Math.max(0,C.st-d.c);C.stT=.9;
+ if(d.mana){C.mp=Math.max(0,C.mp-d.mana);C.manaT=1;}
+ if(d.skill)C.cooldowns[key]=Date.now()+d.cooldown*1000;
+ C.state='atk';C.def=d;C.combo=c;C.t=0;C.q=false;C.hit=new Set();C.fx=false;C.released=false;model.rotation.y=camYaw();
+ if(NET.on&&send){const req=++C.castSeq;if(d.skill||d.mana)C.pendingCast=req;NET.send({t:'atk',k:key,yaw:model.rotation.y,req});}
+ if(isSolo&&(d.skill||d.mana))saveSolo();return true;
+}
+function useArt(key){
+ if(!hasStarted||paused||safe()||!['free','guard'].includes(C.state)||C.pendingCast!==null)return;
+ const info=RPG.skillInfo(progress,key),d=RPG.attack(progress,key);
+ if(!d){notify('Arte bloqueada','Disponível no nível '+info.level+'.');return;}
+ if(RPG.cooldownLeft(C.cooldowns,key)>.05){notify('Em recarga',d.name);return;}
+ if(C.st<d.c||C.mp<(d.mana||0)){notify('Sem recurso',d.mana?'Mana insuficiente.':'Stamina insuficiente.');return;}
+ startAtk(key,0,d);
+}
 function beginDraw(key,source){
  if(C.state!=='free'&&C.state!=='guard'||safe())return;
  const d=RPG.attack(progress,key);if(!d||C.st<d.c)return;
@@ -1232,7 +1268,7 @@ function releaseDraw(source){
  if(!d||C.st<d.c){cancelDraw();return;}
  startAtk(d.key,0,d,false);if(NET.on)NET.send({t:'release',yaw:model.rotation.y});
 }
-function lightPress(source='KeyJ'){if(RPG.styleOf(progress)==='archer'){beginDraw('l0',source);return;}if(C.state==='free'||C.state==='guard')startAtk('l0',0);else if(C.state==='atk'&&!C.def.hv&&C.def.style!=='archer'&&C.combo<2)C.q=true}
+function lightPress(source='KeyJ'){if(RPG.styleOf(progress)==='archer'){beginDraw('l0',source);return;}if(C.state==='free'||C.state==='guard')startAtk('l0',0);else if(C.state==='atk'&&!C.def.hv&&!RPG.rangedAttack(C.def)&&C.combo<2)C.q=true}
 
 function dodge(){if(C.state==='draw')cancelDraw();if(C.st<RPG.dodgeCost(progress)||!(C.state==='free'||C.state==='guard'||(C.state==='atk'&&C.t>C.def.w+C.def.a)))return;
  C.st-=RPG.dodgeCost(progress);C.stT=.9;C.state='dodge';C.t=0;C.inv=.24;C.q=false;
@@ -1242,24 +1278,33 @@ function dodge(){if(C.state==='draw')cancelDraw();if(C.st<RPG.dodgeCost(progress
  C.dx=dx;C.dz=dz;if(NET.on)NET.send({t:'dodge'})}
 function cmbDown(b){if(paused||C.state==='dead')return;if(b===0&&locked())lightPress('mouse');if(b===2){if(C.state==='draw')cancelDraw();C.mr=true;}}
 function cmbUp(b){if(b===2)C.mr=false;if(b===0)releaseDraw('mouse')}
-function cmbKey(k){if(paused||C.state==='dead')return;if(k==='KeyJ')lightPress();else if(k==='KeyR'&&(C.state==='free'||C.state==='guard')){if(RPG.styleOf(progress)==='archer')beginDraw('hv','KeyR');else startAtk('hv',0);}else if(k==='KeyQ')dodge()}
+function cmbKey(k){if(paused||C.state==='dead')return;if(k==='KeyJ')lightPress();else if(k==='KeyR'&&(C.state==='free'||C.state==='guard')){if(RPG.styleOf(progress)==='archer')beginDraw('hv','KeyR');else startAtk('hv',0);}else if(k==='Digit1')useArt('s1');else if(k==='Digit2')useArt('s2');else if(k==='KeyQ')dodge()}
 function combatStep(dt){
  if(C.state==='dead'){C.mv=0;P.buf=0;return}
- if(isSolo&&safe())C.hp=Math.min(maxHp(),C.hp+6*dt);C.inv=Math.max(0,C.inv-dt);C.stT=Math.max(0,C.stT-dt);C.t+=dt;const gd=C.mr||K.KeyL;if(C.state==='draw'&&(gd||safe()))cancelDraw();
+ if(isSolo&&safe())C.hp=Math.min(maxHp(),C.hp+6*dt);C.inv=Math.max(0,C.inv-dt);C.stT=Math.max(0,C.stT-dt);C.manaT=Math.max(0,C.manaT-dt);C.t+=dt;const gd=C.mr||K.KeyL;if(C.state==='draw'&&(gd||safe()))cancelDraw();
  if(C.state==='free'&&gd){C.state='guard';C.gT=0;model.rotation.y=camYaw();if(NET.on)NET.send({t:'guard',on:true,yaw:model.rotation.y})}
  if(C.state==='guard'){C.gT+=dt;if(!gd){C.state='free';if(NET.on)NET.send({t:'guard',on:false})}}
  if(C.state==='dodge'&&C.t>.32)C.state='free';
  if(C.state==='hit'&&C.t>.35)C.state='free';
  C.mv=C.state==='free'?1:C.state==='guard'?.5:C.state==='draw'?.38:C.state==='atk'?.3:C.state==='hit'?.2:1;
  if(C.state==='atk'){const d=C.def,e=d.w+d.a;
-  if(C.t>=d.w&&(!C.fx||C.t<e)){if(!C.fx){C.fx=true;if(d.style!=='archer')slash(d.tilt);const[fx,fz]=fwd();if(d.style!=='archer'){P.vx+=fx*2.5;P.vz+=fz*2.5}if(d.style==='archer'&&!NET.on)shootArrow(d)}if(d.style!=='archer'||!C.released){C.released=true;hitEnemies(d)}}
+  if(C.t>=d.w&&(!C.fx||(!RPG.singleStrike(d)&&C.t<e))){
+   if(!C.fx){
+    C.fx=true;
+    if(!RPG.rangedAttack(d)&&!d.skill)slash(d.tilt);
+    if(!RPG.rangedAttack(d)&&!d.skill){const [fx,fz]=fwd();P.vx+=fx*2.5;P.vz+=fz*2.5;}
+    if(d.style==='archer'&&!NET.on)shootArrow(d);
+    if(isSolo&&(d.skill||d.style==='mage')){const target=RPG.attackTargets(ENS,P.x,P.z,model.rotation.y,d,new Set())[0]?.e;castVisual({x:P.x,z:P.z,yaw:model.rotation.y,range:d.rg,arc:d.arc,color:d.color??0xb3dfff,kind:d.projectile==='arcane'?'orb':d.projectile==='pulse'?'pulse':d.style==='archer'?'flash':'slash',target:target?[target.x,target.z]:null});}
+   }
+   if(!RPG.singleStrike(d)||!C.released){C.released=true;hitEnemies(d);}
+  }
   if(C.q&&C.t>=e+.03&&C.combo<2){C.q=false;const next=RPG.attack(progress,'l'+(C.combo+1));if(next&&C.st>=next.c)startAtk('l'+(C.combo+1),C.combo+1);else C.state='free'}
   else if(C.t>=e+d.r)C.state='free'}
- if(C.stT<=0&&C.state!=='guard'&&C.state!=='draw')C.st=Math.min(maxStamina(),C.st+25*dt)}
+ if(C.stT<=0&&C.state!=='guard'&&C.state!=='draw')C.st=Math.min(maxStamina(),C.st+25*dt);if(isSolo&&C.manaT<=0&&C.state!=='atk'&&C.state!=='draw')C.mp=Math.min(maxMana(),C.mp+RPG.manaRate(safe())*dt)}
 function hitEnemies(d){if(!isSolo||NET.on||safe())return;const [fx,fz]=fwd();for(const {e,i,dx,dz,dist} of RPG.attackTargets(ENS,P.x,P.z,Math.atan2(fx,fz),d,C.hit)){
- C.hit.add(i);const {crit,dmg}=RPG.attackDamage(progress,d),ey=H(e.x,e.z),kb=d.style==='archer'?.5:d.hv?6:3;
+ C.hit.add(i);const {crit,dmg}=RPG.attackDamage(progress,d),ey=H(e.x,e.z),kb=RPG.rangedAttack(d)?.5:d.hv?6:3;
  const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)continue;
- spark(e.x,ey+.8,e.z,crit?18:10,crit?0xffd060:0xffffff);dmgNum(e.x,ey+1.5,e.z,dmg,crit);C.hs=d.style==='archer'?0:(d.hv||crit)?.09:.05;C.sh=d.style==='archer'?.1:d.hv?.9:.4;
+ spark(e.x,ey+.8,e.z,crit?18:10,crit?0xffd060:0xffffff);dmgNum(e.x,ey+1.5,e.z,dmg,crit);C.hs=RPG.rangedAttack(d)?0:(d.hv||crit)?.09:.05;C.sh=RPG.rangedAttack(d)?.1:d.hv?.9:.4;
  if(k==='dead'&&RPG.claimEnemyReward(e)){dmgNum(e.x,ey+2.2,e.z,'Derrotado',1);if(RPG.BOSS_UNLOCK[e.type])conquest(RPG.BOSS_UNLOCK[e.type]);else if(e.type==='vesperBoss')conquest(unlocked,true);const before=RPG.stats(progress),reward=RPG.reward(progress,e.type);resizeSoloVitals(before);applyProfile(progress);rewardNotice(reward);saveSolo()}
  else if(k==='stun'){dmgNum(e.x,ey+2.2,e.z,'Postura quebrada',1)}}}
 
@@ -1273,7 +1318,7 @@ function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss'
  if(C.hp<=0){C.hp=0;C.state='dead';C.t=0;showScreen('dead');}
  else{C.state='hit';C.t=0;C.q=false;P.vx-=dx/l*5;P.vz-=dz/l*5}
  return'hit'}
-$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=maxStamina();C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.jump=RPG.jumpState();P.gr=true;setPaused(false);requestGameLock();};
+$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=maxStamina();C.mp=maxMana();C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.jump=RPG.jumpState();P.gr=true;setPaused(false);requestGameLock();};
 function archerCarry(g){const l=g.getObjectByName('motion_aL'),el=g.getObjectByName('motion_eL');if(l&&el){l.rotation.x=-.43;l.rotation.z=.12;el.rotation.x=-.5;}}
 function resetProceduralAxes(g,joints,state){
  if(poseMode.get(g)==='clip')for(const j of joints)state[j[2]]=j[0].rotation[j[1]];poseMode.set(g,'procedural');
@@ -1284,7 +1329,7 @@ function resetProceduralAxes(g,joints,state){
   joint.rotation.set(0,0,0);
  }
 }
-function weaponPose(g,anim='idle',draw=0){
+function weaponPose(g,anim='idle',draw=0,castPhase=0){
  WEAP.restorePose(g);
  const style=g.userData.combatStyle,off=g.getObjectByName('avatarOffhand'),right=g.getObjectByName('avatarWeapon');
  if(!right||!off||!g.visible||anim==='dead')return;
@@ -1298,14 +1343,20 @@ function weaponPose(g,anim='idle',draw=0){
  const place=(sh,el,socket,target,pole)=>WEAP.gripIK(sh,el,socket,target,pole);
  const resting=['idle','armed','walk','run','sprint','jump','fall','land','dodge','hit'].includes(anim),moving=['walk','run','sprint'].includes(anim),wave=moving?(g.userData.gaitSwing||0):0;
  const guard=anim==='guard',two=style==='great',paired=style==='dual'||style==='assassin';
+ if(style==='mage'){
+  const cast=anim==='heavy'||anim.startsWith('attack'),lift=cast?Math.sin(Math.PI*clamp(castPhase,0,1)):0,at=r.getWorldPosition(new T.Vector3()).add(cast?vec(-.10,-.37+.25*lift,.24+.19*lift):guard?vec(.05,-.25,.30):vec(-.095,-.37,.24));
+  WEAP.solveGrip(r,re,right,at,vec(-1,-.75,-.22),cast?vec(.03,.99-.51*lift,.08+.80*lift):vec(.07,.99,.08),vec(1,0,0));
+  if(cast||guard){const p=l.getWorldPosition(new T.Vector3()).add(cast?vec(.025,-.32+.19*lift,.22+.21*lift):vec(-.12,-.22,.31));WEAP.solveGrip(l,le,off,p,vec(1,-.8,-.2),vec(0,.83,.55),vec(1,0,0));}
+  return;
+ }
  if(style!=='archer'&&right.visible&&(resting||guard)){
   // Low ready, with the point forward/up instead of hanging sideways.
-  const pos=r.getWorldPosition(new T.Vector3()).add(two?vec(.16,-.25,.34):guard?vec(.07,-.24,.35):vec(-.035,-.37+.025*Math.abs(wave),.24+.045*wave));
-  const axis=two?vec(.10,.60,.79):guard&&!g.userData.hasShield?vec(.30,.88,.37):vec(-.055,.58,.81);
+  const pos=r.getWorldPosition(new T.Vector3()).add(two?vec(.16,-.25,.34):guard?vec(.07,-.24,.35):vec(paired?-.072:-.035,-.37+.025*Math.abs(wave),.27+.035*wave));
+  const axis=two?vec(.08,.79,.61):guard&&!g.userData.hasShield?vec(.26,.91,.32):paired?vec(-.12,.86,.50):vec(-.07,.82,.57);
   WEAP.solveGrip(r,re,right,pos,vec(-1,-.75,-.20),axis,vec(1,0,0));
   if(paired&&off.visible){
-   const p=l.getWorldPosition(new T.Vector3()).add(guard?vec(-.05,-.24,.33):vec(.035,-.37+.025*Math.abs(wave),.24-.045*wave));
-   WEAP.solveGrip(l,le,off,p,vec(1,-.75,-.20),guard?vec(-.30,.88,.37):vec(.055,.58,.81),vec(1,0,0));
+   const p=l.getWorldPosition(new T.Vector3()).add(guard?vec(-.05,-.24,.33):vec(.072,-.37+.025*Math.abs(wave),.27-.035*wave));
+   WEAP.solveGrip(l,le,off,p,vec(1,-.75,-.20),guard?vec(-.26,.91,.32):vec(.12,.86,.50),vec(1,0,0));
   }
  }else if(style!=='archer'&&right.visible){
   // During attacks preserve the animated swing axis, but orient the hand
@@ -1350,7 +1401,8 @@ function combatPose(z){
   const X=hv?[-.1,-.1,-.2,.7,.5]:c===0?[-.3,.2,-.2,.7,.3]:c===1?[-1.4,.3,-.2,.9,.1]:[-1.3,-.1,-.1,.3,.35],R=[-.12,-.1,-.5,0,0];
   const a=t<d.w?[R,W,t/d.w]:t<e?[W,X,(t-d.w)/d.a]:[X,R,Math.min(1,(t-e)/d.r)],f=i=>a[0][i]+(a[1][i]-a[0][i])*a[2];
   Object.assign(z,{aR:f(0),zR:f(1),eR:f(2),ty:f(3),tx:f(4),aL:.3,zL:.4,tL:-.35,tR:.35,kL:.4,kR:.3});
-  if(d.style==='archer'){const draw=d.w>0?clamp(t/d.w,0,1)*(t<e?1:1-clamp((t-e)/d.r,0,1)):0;Object.assign(z,{aL:-1.48,zL:.10,eL:-.04,aR:-1.25,zR:-.48*draw,eR:-1.8*draw-.16,tx:0,ty:-.24,tL:-.15,tR:.18,kL:.2,kR:.2})}
+  if(d.style==='mage'){const phase=clamp(t/Math.max(d.w,.01),0,1);Object.assign(z,{aR:-1.3,eR:-.4,aL:-1.25,eL:-.65,zR:-.14,zL:.25,ty:.12*Math.sin(phase*Math.PI),tx:.08,tL:-.12,tR:.16,kL:.15,kR:.23});}
+  else if(d.style==='archer'){const draw=d.w>0?clamp(t/d.w,0,1)*(t<e?1:1-clamp((t-e)/d.r,0,1)):0;Object.assign(z,{aL:-1.48,zL:.10,eL:-.04,aR:-1.25,zR:-.48*draw,eR:-1.8*draw-.16,tx:0,ty:-.24,tL:-.15,tR:.18,kL:.2,kR:.2})}
   else if(d.style==='dual'||d.style==='assassin'){const q=c%2?1:-1,phase=t<d.w?Math.sin(t/d.w*Math.PI*.5):Math.cos(Math.min(1,(t-d.w)/(d.a+d.r))*Math.PI*.5);Object.assign(z,{aL:-.7-phase*(q>0?1.8:.75),zL:.28+phase*.22,eL:-.55-phase*.5,aR:-.7-phase*(q<0?1.8:.75),zR:-.28-phase*.22,ty:q*phase*.65,tx:.12});}
   else if(d.style==='great'){Object.assign(z,{aL:z.aR+.09,zL:.18,eL:z.eR-.1,zR:-.18});}
   return{st:'attack',hy:-.04}}
@@ -1365,6 +1417,40 @@ function shootArrow(d,x=P.x,z=P.z,yaw=model.rotation.y,py=P.y,authoritative=unde
  const g=new T.Group(),shaft=new T.Mesh(new T.CylinderGeometry(.016,.016,.60,6),new T.MeshBasicMaterial({color:0xffd9a2})),tip=new T.Mesh(new T.ConeGeometry(.048,.15,8),new T.MeshBasicMaterial({color:0xc6f3ff}));shaft.position.y=-.07;tip.position.y=.30;g.add(shaft,tip);g.position.copy(start);g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);scene.add(g);arrowFX.push({g,start,end,t:0,duration:clamp(start.distanceTo(end)/46,.06,.4)});
 }
 function arrowsUpdate(dt){for(let i=arrowFX.length-1;i>=0;i--){const a=arrowFX[i];a.t+=dt;a.g.position.lerpVectors(a.start,a.end,Math.min(1,a.t/a.duration));if(a.t>=a.duration){scene.remove(a.g);a.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});arrowFX.splice(i,1);}}}
+// Bounded original spell/skill effects: one sphere and a few rings or an arc.
+// No extra lights or external assets; low-spec clients render simpler effects.
+const artsFX=[];
+function removeArt(a){scene.remove(a.g);a.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
+function castVisual(m){
+ if(!Number.isFinite(m.x)||!Number.isFinite(m.z)||!Number.isFinite(m.yaw)||W.floor(m.x,m.z)!==activeFloor)return;
+ const color=Number.isInteger(m.color)?m.color:0x9fe3ff,range=clamp(Number(m.range)||2,1,24),kind=m.kind,fx=Math.sin(m.yaw),fz=Math.cos(m.yaw),g=new T.Group(),light=qualityName==='potato'||qualityName==='low';
+ const mat=(c,opacity=1)=>new T.MeshBasicMaterial({color:c,transparent:opacity<1,opacity,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
+ const start=new T.Vector3(m.x+fx*.62,H(m.x,m.z)+1.42,m.z+fz*.62);
+ let end=start.clone(),duration=.44;
+ if(kind==='orb'){
+  const target=Array.isArray(m.target)&&m.target.length===2&&m.target.every(Number.isFinite)?m.target:null;
+  let distance=range;
+  if(!target){for(let j=.6;j<=range;j+=.45){if(!W.clearSegment(m.x,m.z,m.x+fx*j,m.z+fz*j,.12)){distance=Math.max(.6,j-.45);break;}}}
+  const ex=target?target[0]:m.x+fx*distance,ez=target?target[1]:m.z+fz*distance;
+  end.set(ex,H(ex,ez)+.97,ez);
+  const core=new T.Mesh(new T.SphereGeometry(.16,light?8:14,light?5:9),mat(color,.96));g.add(core);
+  if(!light){const halo=new T.Mesh(new T.SphereGeometry(.27,12,8),mat(color,.24));g.add(halo);const ring=new T.Mesh(new T.TorusGeometry(.22,.022,6,18),mat(0xffffff,.63));g.add(ring);}
+  duration=clamp(start.distanceTo(end)/35,.15,.65);g.position.copy(start);
+ }else{
+  const radius=kind==='pulse'?Math.min(range,5.1):kind==='flash'?1.25:Math.min(range,3.75);
+  const half=kind==='flash'?.95:Math.acos(clamp(m.arc??.3,-1,1));const geo=new T.RingGeometry(radius*.70,radius,light?16:32,1,-Math.PI/2-half,half*2);
+  geo.rotateX(-Math.PI/2);const arc=new T.Mesh(geo,mat(color,.86));g.add(arc);g.position.set(m.x,H(m.x,m.z)+(kind==='pulse'?.12:1.12),m.z);g.rotation.y=m.yaw;
+  if(!light){const inner=new T.Mesh(new T.RingGeometry(radius*.43,radius*.49,24,1,0,Math.PI*2),mat(color,.46));inner.rotation.x=-Math.PI/2;g.add(inner);}
+ }
+ if(artsFX.length>=18)removeArt(artsFX.shift());scene.add(g);artsFX.push({g,start,end,duration,t:0,orb:kind==='orb',color,kind});POL.synth('slash',.38);
+}
+function artsUpdate(dt){
+ for(let i=artsFX.length-1;i>=0;i--){const a=artsFX[i],k=clamp((a.t+=dt)/a.duration,0,1);
+  if(a.orb){a.g.position.lerpVectors(a.start,a.end,k);a.g.rotation.z+=dt*8;a.g.scale.setScalar(1+.15*Math.sin(k*14));}
+  else{a.g.scale.setScalar(.38+.72*k);a.g.traverse(o=>{if(o.isMesh)o.material.opacity=.85*(1-k);});}
+  if(k>=1){if(a.orb)spark(a.end.x,a.end.y,a.end.z,qualityName==='potato'?4:9,a.color);removeArt(a);artsFX.splice(i,1);}
+ }
+}
 function slash(t){POL.synth("slash",.6);slO.position.set(P.x,P.y+1.15,P.z);slO.rotation.set(0,model.rotation.y,t);slM.opacity=.85}
 const SN=60,spP=new Float32Array(SN*3).fill(-999),spV=new Float32Array(SN*3),spL=new Float32Array(SN);let spC=0;
 const spG=new T.BufferGeometry();spG.setAttribute('position',new T.BufferAttribute(spP,3));
@@ -1372,7 +1458,8 @@ const spM=new T.PointsMaterial({size:.16,transparent:true,depthWrite:false}),spO
 function spark(x,y,z,n,col){if(Math.hypot(P.x-x,P.z-z)<8)POL.synth("hit",.5);spM.color.setHex(col);for(let i=0;i<n;i++){const k=spC++%SN;spP.set([x,y,z],k*3);spV.set([(Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6],k*3);spL[k]=.35}}
 function dmgNum(x,y,z,txt,k){V.set(x,y,z).project(camera);if(V.z>1||V.z<0||Math.hypot(x-P.x,z-P.z)>35||Math.abs(V.x)>1.1||Math.abs(V.y)>1.1)return;const d=document.createElement('div');d.className='dn k'+(k===true?'c':k||0);d.textContent=txt;
  d.style.left=(V.x*.5+.5)*innerWidth+'px';d.style.top=(-V.y*.5+.5)*innerHeight+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
-function fxUpdate(dt){$('bowCharge').hidden=paused||C.state!=='draw';if(C.state==='draw')$('bowFill').style.width=(drawCharge()*100)+'%';$('aimDot').classList.toggle('aiming',!paused&&hasStarted&&RPG.styleOf(progress)==='archer');arrowsUpdate(dt);slM.opacity=Math.max(0,slM.opacity-dt*5);
+let nextArtHud=0;
+function fxUpdate(dt){$('bowCharge').hidden=paused||C.state!=='draw';if(C.state==='draw')$('bowFill').style.width=(drawCharge()*100)+'%';$('aimDot').classList.toggle('aiming',!paused&&hasStarted&&['archer','mage'].includes(RPG.styleOf(progress)));arrowsUpdate(dt);artsUpdate(dt);if(performance.now()>=nextArtHud){nextArtHud=performance.now()+80;updateSkillHud();}slM.opacity=Math.max(0,slM.opacity-dt*5);
  for(let k=0;k<SN;k++){if(spL[k]>0){spL[k]-=dt;spV[k*3+1]-=12*dt;for(let a=0;a<3;a++)spP[k*3+a]+=spV[k*3+a]*dt}else spP[k*3+1]=-999}
  spG.attributes.position.needsUpdate=true;
  $('hpi').style.width=clamp(C.hp/maxHp()*100,0,100)+'%';$('sti').style.width=clamp(C.st/maxStamina()*100,0,100)+'%';$('hptext').textContent=Math.ceil(C.hp)+' / '+maxHp();$('sttext').textContent=Math.round(C.st)+' / '+maxStamina();
@@ -1638,7 +1725,7 @@ for(const [slot,title] of [['weapon','Armas'],['armor','Armaduras']]){
  $('ownerItem').append(group);
 }
 const netMsg=t=>{$('net').textContent=t};
-function startSolo(){if(NET.on){notify('Você está online','Feche ou recarregue a página para trocar de modo.');return}clearTimeout(NET.retryTimer);NET.fatal=true;if(NET.ws){NET.ws.close();NET.ws=null}try{canvas.requestPointerLock()}catch(e){}if(!isSolo){isSolo=true;hasStarted=true;let data={};try{data=JSON.parse(localStorage.getItem('aetherion-solo-v04'))||{}}catch(e){}populateSolo();unlocked=RPG.unlockValue(data.unlocked);worldCompleted=data.completed===true;trackedQuest=typeof data.trackedQuest==='string'?data.trackedQuest:null;const x=Number.isFinite(data.x)?data.x:0,z=Number.isFinite(data.z)?data.z:0;teleport(...RPG.restorePosition(x,z,unlocked));P.vx=P.vz=P.vy=0;P.gr=true;C.state='free';applyProfile(data.profile,Number.isFinite(data.hp)?Math.max(1,data.hp):RPG.stats(RPG.profile(data.profile)).maxHp,RPG.stats(RPG.profile(data.profile)).maxStamina);lastPotion=-100;$('mode').textContent='Modo solo · save local';$('chat').style.display='none';}netMsg('');setPaused(false)}
+function startSolo(){if(NET.on){notify('Você está online','Feche ou recarregue a página para trocar de modo.');return}clearTimeout(NET.retryTimer);NET.fatal=true;if(NET.ws){NET.ws.close();NET.ws=null}try{canvas.requestPointerLock()}catch(e){}if(!isSolo){isSolo=true;hasStarted=true;let data={};try{data=JSON.parse(localStorage.getItem('aetherion-solo-v04'))||{}}catch(e){}populateSolo();unlocked=RPG.unlockValue(data.unlocked);worldCompleted=data.completed===true;trackedQuest=typeof data.trackedQuest==='string'?data.trackedQuest:null;const x=Number.isFinite(data.x)?data.x:0,z=Number.isFinite(data.z)?data.z:0;teleport(...RPG.restorePosition(x,z,unlocked));P.vx=P.vz=P.vy=0;P.gr=true;C.state='free';C.pendingCast=null;applyProfile(data.profile,Number.isFinite(data.hp)?Math.max(1,data.hp):RPG.stats(RPG.profile(data.profile)).maxHp,RPG.stats(RPG.profile(data.profile)).maxStamina);C.mp=RPG.restoreMana(progress,data.mana);C.cooldowns=RPG.restoreCooldowns(data.cooldowns);lastPotion=-100;$('mode').textContent='Modo solo · save local';$('chat').style.display='none';}netMsg('');setPaused(false)}
 function offlineError(msg){netMsg(msg);setPaused(true);try{document.exitPointerLock()}catch(e){}}
 function netStart(){clearTimeout(NET.retryTimer);if(NET.ws?.readyState===0)return;if(NET.on){setPaused(false);try{canvas.requestPointerLock()?.catch(()=>{})}catch(e){}return}
  const raw=$('serverAddr').value.trim(),cred={name:$('nm').value.trim(),pass:$('pw').value,world:$('wd').value.trim()||'publico'};
@@ -1680,7 +1767,7 @@ function remUpdate(dt){const f=1-Math.exp(-dt*12),ff=1-Math.exp(-dt*20);
   WEAP.restorePose(r.g);
   r.g.rotation.x+=((r.anim==='dead'?-1.45:0)-r.g.rotation.x)*Math.min(1,dt*8);
   const key=a==='idle'?(W.safe(r.x,r.z)?'idle':'armed'):a==='run'?(sp>5.4?'sprint':'run'):a==='heavy'&&motionData?.clips.mcoHeavy?'mcoHeavy':a==='jump'&&r.jumpCount===2?'doubleJump':a==='fall'&&r.jumpCount===2?'airFlip':a;
-  if(a!=='dead'&&a!=='draw'&&!(a==='guard'&&r.g.userData.hasShield)&&(!(a.startsWith('attack')||a==='heavy')||r.g.userData.combatStyle==='knight')&&motionApply(r.g,key,dt,sp,walking?null:r.attackPhase)){plantedGait(r.g,dist,sp,dt,walking,settle,guarding,direction);if(r.g.userData.combatStyle==='archer')archerCarry(r.g);weaponPose(r.g,a);continue;}
+  if(a!=='dead'&&a!=='draw'&&!(a==='guard'&&r.g.userData.hasShield)&&(!(a.startsWith('attack')||a==='heavy')||r.g.userData.combatStyle==='knight')&&motionApply(r.g,key,dt,sp,walking?null:r.attackPhase)){plantedGait(r.g,dist,sp,dt,walking,settle,guarding,direction);if(r.g.userData.combatStyle==='archer')archerCarry(r.g);weaponPose(r.g,a,0,r.attackPhase??0);continue;}
   const z={aL:.05,aR:-.12,zL:.1,zR:-.1,eL:-.15,eR:-.5},k=clamp((sp-1.5)/4.5,0,1);let hy=0;
   if(a==='walk'||a==='run'){r.ph+=6.2832*sp*dt/lerp(1.2,2.9,k);const s=Math.sin(r.ph),c=Math.cos(r.ph),A=lerp(.35,.95,k),B=lerp(.45,1.35,k);
    Object.assign(z,{tL:-A*s,tR:A*s,kL:B*Math.max(0,c),kR:B*Math.max(0,-c),aL:A*.9*s,aR:-A*.45*s-.1,eL:-lerp(.2,1,k),eR:-lerp(.5,1,k),tx:.24*k,ty:s*.14*k});hy=-.05*k*Math.abs(s)}
@@ -1690,7 +1777,7 @@ function remUpdate(dt){const f=1-Math.exp(-dt*12),ff=1-Math.exp(-dt*20);
   else if(a==='dodge'||a==='land'){Object.assign(z,{tx:.5,kL:1.1,kR:1.1,tL:-.7,tR:-.5});hy=-.25}
   else if(a==='hit')Object.assign(z,{tx:-.3,hx:.3,aL:-.5,aR:.3});
   resetProceduralAxes(r.g,r.jm,r.rot);for(const j of r.jm){const v=r.rot[j[2]]||0;r.rot[j[2]]=v+((z[j[2]]||0)-v)*ff;j[0].rotation[j[1]]=r.rot[j[2]]}
-  r.hipN.position.y=.92+hy;plantedGait(r.g,dist,sp,dt,walking,settle,guarding,direction);weaponPose(r.g,a,a==='draw'?r.draw:0)}}
+  r.hipN.position.y=.92+hy;plantedGait(r.g,dist,sp,dt,walking,settle,guarding,direction);weaponPose(r.g,a,a==='draw'?r.draw:0,r.attackPhase??0)}}
 function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.length){const e=ENS.pop();disposeEnemy(e)}
  NET.en.forEach((s,i)=>{const type=RPG.MONSTERS[s[6]]?s[6]:'boar';if(!ENS[i]||ENS[i].type!==type){if(ENS[i])disposeEnemy(ENS[i]);ENS[i]=makeEnemy(type,s[0],s[1],true)}const e=ENS[i];const reset=(e.state==='dead'||e.state==='return')&&s[3]!=='dead'&&s[3]!=='return';if(!e.init||reset||Math.hypot(s[0]-e.x,s[1]-e.z)>12){e.x=s[0];e.z=s[1];e.yaw=s[2];e.init=true}
   const ox=e.x,oz=e.z;e.x+=(s[0]-e.x)*f;e.z+=(s[1]-e.z)*f;e.yaw+=wrapA(s[2]-e.yaw)*f;e.state=s[3];e.hp=s[4];e.mhp=s[5];e.pattern=s[7]||'charge';
@@ -1706,9 +1793,9 @@ function netTick(dt,st){if(!NET.on)return;remUpdate(dt);NET.acc+=dt;if(NET.acc<.
  const r=n=>Math.round(n*100)/100;if(C.state==='guard'&&!paused)NET.send({t:'guard',on:true,yaw:r(model.rotation.y)});NET.send({t:'mv',x:P.x,y:r(P.y),z:P.z,yaw:r(model.rotation.y),a:st,sp:r(P.spd)})}
 function syncJump(j){P.jump={height:Math.max(0,j.height||0),count:clamp(j.count||0,0,2),vy:j.vy||0,air:j.air||0};P.y=walkHeight(P.x,P.z)+P.jump.height;P.vy=P.jump.vy;P.gr=!P.jump.count;P.buf=0;}
 function onMsg(m){switch(m.t){
- case'welcome':NET.ownerAvailable=m.ownerAvailable===true;NET.ownerUnlocked=false;NET.ownerPending=false;unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';applyProfile(m.profile,m.hp,m.stamina??RPG.stats(RPG.profile(m.profile)).maxStamina);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
+ case'welcome':NET.ownerAvailable=m.ownerAvailable===true;NET.ownerUnlocked=false;NET.ownerPending=false;unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.pendingCast=null;applyProfile(m.profile,m.hp,m.stamina??RPG.stats(RPG.profile(m.profile)).maxStamina);syncArts(m.mana,m.cooldowns);$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
  case'shutdown':NET.fatal=true;setPaused(true);netMsg('O anfitrião encerrou o servidor. Seu progresso foi salvo.');break;
- case'profile':applyProfile(m.profile,m.hp,m.stamina);rewardNotice(m.reward);if(NET.ownerAvailable)ownerRender();break;
+ case'profile':applyProfile(m.profile,m.hp,m.stamina);syncArts(m.mana,m.cooldowns);rewardNotice(m.reward);if(NET.ownerAvailable)ownerRender();break;
  case'ownerState':NET.ownerPending=false;NET.ownerUnlocked=m.unlocked===true&&NET.ownerAvailable;ownerRender();$('ownerStatus').textContent=m.message;break;
  case'ownerRoster':if(NET.ownerUnlocked&&Array.isArray(m.players)){NET.ownerPlayers=m.players.filter(p=>Number.isSafeInteger(p.id)&&typeof p.name==='string'&&Number.isFinite(p.gold));ownerRender();}break;
  case'ownerResult':NET.ownerPending=false;ownerRender();$('ownerStatus').textContent=m.message;break;
@@ -1720,9 +1807,11 @@ function onMsg(m){switch(m.t){
  case'conquest':conquest(m.unlocked,m.completed);break;
  case'travel':conquest(m.unlocked,m.completed);teleport(m.x,m.z);notify('Andar '+m.floor,W.FLOORS[m.floor].name);break;
  case's':if(m.unlocked>unlocked||(m.completed&&!worldCompleted))conquest(m.unlocked,m.completed);for(const p of m.p){if(p[0]===NET.id)continue;let r=NET.rem.get(p[0]);if(!r)continue;if(W.floor(r.tx,r.tz)!==W.floor(p[1],p[3]))r.init=false;r.tx=p[1];r.ty=p[2];r.tz=p[3];r.tyaw=p[4];r.anim=p[5];r.sp=p[6];r.draw=p[12]||0;r.attackPhase=p[13]??null;r.hp=p[7];r.level=p[8];r.jumpCount=p[14]||0;applyLook(r.g,p[11],p[10],p[9])}
-  NET.en=m.e;C.hp=m.me[0];C.st=clamp(m.me[1],0,maxStamina());if(paused&&m.me.length>=7)syncJump({height:m.me[3],count:m.me[4],vy:m.me[5],air:m.me[6]});break;
+  NET.en=m.e;C.hp=m.me[0];C.st=clamp(m.me[1],0,maxStamina());if(m.me.length>=10)syncArts(m.me[7],m.me.slice(8,10));if(paused&&m.me.length>=7)syncJump({height:m.me[3],count:m.me[4],vy:m.me[5],air:m.me[6]});break;
  case'jumpAck':if(m.denied&&m.jump)syncJump(m.jump);break;
  case'tp':if(W.floor(P.x,P.z)!==W.floor(m.x,m.z)){teleport(m.x,m.z);break;}const correction=Math.hypot(m.x-P.x,m.z-P.z);P.x=m.x;P.z=m.z;if(correction>.08)P.vx=P.vz=0;syncJump(m.jump||RPG.jumpState());break;
+ case'castResult':if(m.req===C.pendingCast){C.pendingCast=null;syncArts(m.mana,m.cooldowns);if(Number.isFinite(m.stamina))C.st=clamp(m.stamina,0,maxStamina());if(!m.ok){if(C.state==='atk'&&(C.def?.skill||C.def?.mana)){C.state='free';C.q=false;}notify('Arte cancelada',m.message);}}break;
+ case'castFx':if(W.floor(m.x,m.z)===activeFloor&&Math.hypot(P.x-m.x,P.z-m.z)<45)castVisual(m);break;
  case'arrow':if(W.floor(m.x,m.z)===activeFloor&&Math.hypot(P.x-m.x,P.z-m.z)<45)shootArrow({rg:m.range,style:'archer',arc:.967,targets:1},m.x,m.z,m.yaw,H(m.x,m.z),m.target);break;
  case'hit':{if(Math.hypot(P.x-m.x,P.z-m.z)>35)break;const ey=H(m.x,m.z);spark(m.x,ey+.8,m.z,m.crit?18:10,m.crit?0xffd060:0xffffff);dmgNum(m.x,ey+1.5,m.z,m.dmg,m.crit);
   if(m.k==='dead')dmgNum(m.x,ey+2.2,m.z,'Derrotado',1);else if(m.k==='stun')dmgNum(m.x,ey+2.2,m.z,'Postura quebrada',1);
@@ -1734,7 +1823,7 @@ function onMsg(m){switch(m.t){
     if(C.state!=='dead'){if(C.state==='draw')cancelDraw();C.state='hit';C.t=0;C.q=false;P.vx-=dx/l*5;P.vz-=dz/l*5}}}
   else{const r=NET.rem.get(m.id);if(r)dmgNum(r.x,r.y+2,r.z,m.r==='parry'?'PARRY!':m.r==='block'?'Bloqueado':m.dmg,m.r==='hit'?2:1)}break}
  case'died':if(m.id===NET.id){C.state='dead';C.t=0;showScreen('dead');}break;
- case'rez':if(m.id===NET.id){C.hp=maxHp();C.st=maxStamina();C.state='free';C.t=0;C.inv=1;teleport(m.x,m.z);setPaused(false)}break}}
+ case'rez':if(m.id===NET.id){C.hp=maxHp();C.st=maxStamina();C.mp=maxMana();C.state='free';C.t=0;C.inv=1;teleport(m.x,m.z);setPaused(false)}break}}
 const beaconTex=tex(64,64,(g)=>{g.clearRect(0,0,64,64);g.translate(32,32);g.rotate(Math.PI/4);g.fillStyle='#efca83';g.fillRect(-13,-13,26,26);g.strokeStyle='#fff0bc';g.lineWidth=3;g.strokeRect(-13,-13,26,26);g.fillStyle='#263947';g.fillRect(-6,-6,12,12);});
 const questBeacon=new T.Sprite(new T.SpriteMaterial({map:beaconTex,transparent:true,depthWrite:false,depthTest:true}));questBeacon.scale.set(.65,.65,1);questBeacon.visible=false;scene.add(questBeacon);
 /* ---------- partículas ambientais ---------- */
@@ -1768,7 +1857,7 @@ function frame(now){
  if(!paused||NET.on)enemiesUpdate(dt);fxUpdate(dt);const moved=Math.hypot(P.x-startX,P.z-startZ);P.animDistance=!paused&&moved<2?moved:0;P.animDX=P.animDistance?P.x-startX:0;P.animDZ=P.animDistance?P.z-startZ:0;P.noStep=P.animDistance>.0005?0:(P.noStep||0)+dt;
  P.visualSpeed=lerp(P.visualSpeed||0,P.animDistance/Math.max(.001,dt),1-Math.exp(-dt*14));P.spd=P.noStep>.09||paused?0:P.visualSpeed;const sp=P.spd;if(!paused)POL.foot(sp,safe(),P.gr);
  if(!paused&&(C.state==='guard'||C.state==='draw')){model.rotation.y=camYaw()}else if(!paused&&sp>.08&&(C.state==='free'||C.state==='dodge')){const ty=Math.atan2(P.x-startX,P.z-startZ);model.rotation.y+=wrapA(ty-model.rotation.y)*(1-Math.exp(-dt*18));}
- setFloor(W.floor(P.x,P.z)||1);root.position.set(P.x,P.y,P.z);for(const p of portals){p.a.material.uniforms.t.value=time;p.a.material.uniforms.enabled.value=p.to<=unlocked?1:0;}updateHallLight(dt);npcUpdate(dt);const st=animate(dt);weaponPose(model,st,C.state==='draw'?drawCharge():0);updateCam(dt);for(const p of portals){const across=(P.z-p.z)*(camera.position.z-p.z)<0;const close=Math.abs(P.x-p.x)<2.6&&Math.abs(camera.position.x-p.x)<2.8;p.a.material.uniforms.fade.value=across&&close?.12:1;}netTick(dt,st);
+ setFloor(W.floor(P.x,P.z)||1);root.position.set(P.x,P.y,P.z);for(const p of portals){p.a.material.uniforms.t.value=time;p.a.material.uniforms.enabled.value=p.to<=unlocked?1:0;}updateHallLight(dt);npcUpdate(dt);const st=animate(dt);weaponPose(model,st,C.state==='draw'?drawCharge():0,C.state==='atk'?clamp(C.t/(C.def.w+C.def.a+C.def.r),0,1):0);updateCam(dt);for(const p of portals){const across=(P.z-p.z)*(camera.position.z-p.z)<0;const close=Math.abs(P.x-p.x)<2.6&&Math.abs(camera.position.x-p.x)<2.8;p.a.material.uniforms.fade.value=across&&close?.12:1;}netTick(dt,st);
  if(PERF.renderDue(now,drawLast,fpsCap,paused)){
   drawLast=now;const q=qualityName,budget=qualityBudget;syncCheapUpper();updateAtmosphere(activeFloor,budget,now);
   camera.updateMatrixWorld();viewFrustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
