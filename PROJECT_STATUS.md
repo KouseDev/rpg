@@ -1,3 +1,8 @@
+## 0.8.3 Beta — Guarda em Movimento
+- Caminhada em defesa separa pernas e tronco: marcha direcional pelo deslocamento real, com passos curtos à frente, atrás, aos lados e diagonais, sem mudar a direção da guarda nem balançar os braços.
+- O mesmo ajuste vale para o personagem local e para os avatares remotos interpolados. Parar ou pular interrompe os passos em guarda.
+- Nenhuma mudança de regras de dano, escudo, velocidade, stamina ou saves. Clientes 0.8.2 continuam compatíveis, mas devem recarregar o jogo para corrigir a animação.
+
 # 0.8.2 Beta — Movimento e Vigor
 
 Ornamentos pequenos atravessáveis, cobertura de pele nos trajes, transições de marcha e stamina +5 por nível. Compatibilidade com clientes recentes e saves existentes. Playtest visual com GPU e vários jogadores ainda necessário.

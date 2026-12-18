@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.8.2 Beta — Movimento e Vigor</title>
+<title>Aetherion Online — 0.8.3 Beta — Guarda em Movimento</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.8.2 Beta — Movimento e Vigor</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.8.3 Beta — Guarda em Movimento</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Expedição dos Reinos</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -883,30 +883,31 @@ function wrapA(a){return((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}
 
 // Clipes CC0 retargetados para os pivôs do avatar e o rig da Lyra. Sem root motion.
 const gaitController=new WeakMap(),GAIT=window.AetherionGait,gaitQuat=new T.Quaternion(),gaitEuler=new T.Euler(),gaitIdentity=new T.Quaternion();
-function plantedGait(g,distance,speed,dt=.016,walking=true,settle=false){
+function plantedGait(g,distance,speed,dt=.016,walking=true,settle=false,guarding=false,direction=null){
  let st=gaitController.get(g);
  if(!walking&&!settle){clearGait(g);return;}
  if(!st){if(!walking)return;st=GAIT.state();st.weight=0;st.lastSpeed=speed;gaitController.set(g,st);}
  st.weight=lerp(st.weight,walking?1:0,1-Math.exp(-dt*(walking?12:11)));
  if(!walking&&st.weight<.015){clearGait(g);return;}
  if(walking)st.lastSpeed=speed;
- const p=GAIT.advance(st,walking?distance:0,st.lastSpeed),hip=g.getObjectByName('motion_hips'),w=st.weight;if(!hip)return;
+ const p=guarding?GAIT.advanceGuard(st,walking?distance:0,st.lastSpeed,walking?direction:null):GAIT.advance(st,walking?distance:0,st.lastSpeed),hip=g.getObjectByName('motion_hips'),w=st.weight;if(!hip)return;
  hip.quaternion.slerp(gaitIdentity,w);hip.position.y=lerp(hip.position.y,p.hip,w);
- const blendJoint=(joint,x,y,z,amount=w)=>{if(joint)joint.quaternion.slerp(gaitQuat.setFromEuler(gaitEuler.set(x,y,z)),amount)};
+ const blendJoint=(joint,x,y,z,amount=w,order='XYZ')=>{if(joint)joint.quaternion.slerp(gaitQuat.setFromEuler(gaitEuler.set(x,y,z,order)),amount)};
  for(const [side,pose] of [['L',p.leftLeg],['R',p.rightLeg]]){
-  blendJoint(g.getObjectByName('motion_t'+side),pose.thigh,0,0);
+  blendJoint(g.getObjectByName('motion_t'+side),pose.thigh,0,pose.roll||0,w,'ZXY');
   blendJoint(g.getObjectByName('motion_k'+side),pose.knee,0,0);
-  blendJoint(g.getObjectByName('motion_f'+side),pose.ankle,0,0);
+  blendJoint(g.getObjectByName('motion_f'+side),pose.ankle,0,-(pose.roll||0));
  }
  // Arms and upper torso now follow the very same stride, not a second
  // independent animation clock. Weapon sockets are still solved afterward.
- const amp=.25+.35*p.fast;
+ if(!guarding){const amp=.25+.35*p.fast;
  blendJoint(g.getObjectByName('motion_torso'),.035+.13*p.fast,-p.swing*.11,p.swing*.025,w*.72);
  for(const [side,sign] of [['L',1],['R',-1]]){
   blendJoint(g.getObjectByName('motion_a'+side),p.swing*sign*amp,0,sign*.075,w*.82);
   blendJoint(g.getObjectByName('motion_e'+side),-.20-.40*p.fast-Math.max(0,-sign*p.swing)*.14,0,0,w*.7);
  }
- g.userData.gaitPhase=p.phase;g.userData.gaitSwing=p.swing*w;g.userData.gaitDistance=(g.userData.gaitDistance||0)+(walking?distance:0);
+ }
+ g.userData.gaitPhase=p.phase;g.userData.gaitSwing=guarding?0:p.swing*w;g.userData.gaitDistance=(g.userData.gaitDistance||0)+(walking?distance:0);
 }
 function clearGait(g){gaitController.delete(g);g.userData.gaitSwing=0;}
 let motionData=null;const poseMode=new WeakMap(),motionState=new WeakMap(),mq1=new T.Quaternion(),mq2=new T.Quaternion();
@@ -962,10 +963,10 @@ function animate(dt){
  let key=st==='idle'?(safe()?'idle':'armed'):st==='run'?(sp>5.4?'sprint':'run'):st,normalized=null;
  if(st==='attack'){key=C.def.hv?(motionData?.clips.mcoHeavy?'mcoHeavy':'heavy'):'attack'+C.combo;st=C.def.hv?'heavy':key;normalized=C.t/(C.def.w+C.def.a+C.def.r);if(key==='heavy')normalized*=.33;}
  if(st==='jump'&&P.jump.count===2&&motionData?.clips.doubleJump)key='doubleJump';if(st==='fall'&&P.jump.count===2&&motionData?.clips.airFlip)key='airFlip';if(st==='land')normalized=1-P.land/.18;if(st==='dodge')normalized=clamp(C.t/.52,0,1);if(st==='jump')normalized=clamp(1-P.vy/7.6,0,1);if(st==='hit')normalized=clamp(C.t/.28,0,1);
- const walking=st==='walk'||st==='run',settle=st==='idle';
- if(st!=='dead'&&C.state!=='draw'&&((C.state!=='atk'&&C.state!=='guard')||(RPG.styleOf(progress)==='knight'&&!(C.state==='guard'&&RPG.ITEMS[progress.equipment.weapon]?.shield)))&&motionApply(model,key,dt,sp,normalized)){plantedGait(model,P.animDistance||0,sp,dt,walking,settle);if(RPG.styleOf(progress)==='archer')archerCarry(model);return st;}
+ const guarding=st==='guard',groundGuard=guarding&&P.gr&&P.land<=0,walking=st==='walk'||st==='run'||(groundGuard&&sp>.08),settle=st==='idle'||groundGuard,direction=groundGuard?GAIT.localDirection(P.animDX||0,P.animDZ||0,model.rotation.y):null;
+ if(st!=='dead'&&C.state!=='draw'&&((C.state!=='atk'&&C.state!=='guard')||(RPG.styleOf(progress)==='knight'&&!(C.state==='guard'&&RPG.ITEMS[progress.equipment.weapon]?.shield)))&&motionApply(model,key,dt,sp,normalized)){plantedGait(model,P.animDistance||0,sp,dt,walking,settle,guarding,direction);if(RPG.styleOf(progress)==='archer')archerCarry(model);return st;}
  const f=1-Math.exp(-dt*(C.state==='atk'?48:24));resetProceduralAxes(model,J,rot);for(const j of J){rot[j[2]]+=(z[j[2]]-rot[j[2]])*f;j[0].rotation[j[1]]=rot[j[2]]}
- hyv+=(hy-hyv)*f;hips.position.y=.92+hyv;plantedGait(model,P.animDistance||0,sp,dt,walking,settle);return st}
+ hyv+=(hy-hyv)*f;hips.position.y=.92+hyv;plantedGait(model,P.animDistance||0,sp,dt,walking,settle,guarding,direction);return st}
 
 
 /* ---------- combate (Fase 2) ---------- */
@@ -1500,21 +1501,22 @@ function delRem(id){const r=NET.rem.get(id);if(r){scene.remove(r.grp);NET.rem.de
 function clearRem(){for(const id of [...NET.rem.keys()])delRem(id)}
 function remUpdate(dt){const f=1-Math.exp(-dt*12),ff=1-Math.exp(-dt*20);
  for(const r of NET.rem.values()){if(!r.init){r.x=r.tx;r.y=r.ty;r.z=r.tz;r.yaw=r.tyaw;r.init=true}
-  const ox=r.x,oz=r.z;r.x+=(r.tx-r.x)*f;r.y+=(r.ty-r.y)*f;r.z+=(r.tz-r.z)*f;r.yaw+=wrapA(r.tyaw-r.yaw)*f;r.grp.position.set(r.x,r.y,r.z);r.grp.visible=W.floor(r.x,r.z)===W.floor(P.x,P.z)&&Math.hypot(r.x-P.x,r.z-P.z)<Math.max(qualityBudget.enemyRange,60);if(!r.grp.visible)continue;const dist=Math.hypot(r.x-ox,r.z-oz),sp=dist/Math.max(.001,dt),a=['idle','walk','run'].includes(r.anim)?(sp>.08?(sp>4.5?'run':'walk'):'idle'):r.anim,walking=a==='walk'||a==='run';const targetYaw=walking?Math.atan2(r.x-ox,r.z-oz):r.yaw;r.g.rotation.y+=wrapA(targetYaw-r.g.rotation.y)*(1-Math.exp(-dt*15));
+  const ox=r.x,oz=r.z;r.x+=(r.tx-r.x)*f;r.y+=(r.ty-r.y)*f;r.z+=(r.tz-r.z)*f;r.yaw+=wrapA(r.tyaw-r.yaw)*f;r.grp.position.set(r.x,r.y,r.z);r.grp.visible=W.floor(r.x,r.z)===W.floor(P.x,P.z)&&Math.hypot(r.x-P.x,r.z-P.z)<Math.max(qualityBudget.enemyRange,60);if(!r.grp.visible)continue;const dist=Math.hypot(r.x-ox,r.z-oz),sp=dist/Math.max(.001,dt),a=['idle','walk','run'].includes(r.anim)?(sp>.08?(sp>4.5?'run':'walk'):'idle'):r.anim,guarding=a==='guard',groundGuard=guarding&&!r.jumpCount,walking=a==='walk'||a==='run'||(groundGuard&&sp>.08),settle=a==='idle'||groundGuard;const targetYaw=walking&&!guarding?Math.atan2(r.x-ox,r.z-oz):r.yaw;r.g.rotation.y+=wrapA(targetYaw-r.g.rotation.y)*(1-Math.exp(-dt*15));
+  const direction=groundGuard?GAIT.localDirection(r.x-ox,r.z-oz,r.g.rotation.y):null;
   WEAP.restorePose(r.g);
   r.g.rotation.x+=((r.anim==='dead'?-1.45:0)-r.g.rotation.x)*Math.min(1,dt*8);
   const key=a==='idle'?(W.safe(r.x,r.z)?'idle':'armed'):a==='run'?(sp>5.4?'sprint':'run'):a==='heavy'&&motionData?.clips.mcoHeavy?'mcoHeavy':a==='jump'&&r.jumpCount===2?'doubleJump':a==='fall'&&r.jumpCount===2?'airFlip':a;
-  if(a!=='dead'&&a!=='draw'&&!(a==='guard'&&r.g.userData.hasShield)&&(!(a.startsWith('attack')||a==='heavy')||r.g.userData.combatStyle==='knight')&&motionApply(r.g,key,dt,sp,walking?null:r.attackPhase)){plantedGait(r.g,dist,sp,dt,walking,a==='idle');if(r.g.userData.combatStyle==='archer')archerCarry(r.g);weaponPose(r.g,a);continue;}
+  if(a!=='dead'&&a!=='draw'&&!(a==='guard'&&r.g.userData.hasShield)&&(!(a.startsWith('attack')||a==='heavy')||r.g.userData.combatStyle==='knight')&&motionApply(r.g,key,dt,sp,walking?null:r.attackPhase)){plantedGait(r.g,dist,sp,dt,walking,settle,guarding,direction);if(r.g.userData.combatStyle==='archer')archerCarry(r.g);weaponPose(r.g,a);continue;}
   const z={aL:.05,aR:-.12,zL:.1,zR:-.1,eL:-.15,eR:-.5},k=clamp((sp-1.5)/4.5,0,1);let hy=0;
   if(a==='walk'||a==='run'){r.ph+=6.2832*sp*dt/lerp(1.2,2.9,k);const s=Math.sin(r.ph),c=Math.cos(r.ph),A=lerp(.35,.95,k),B=lerp(.45,1.35,k);
    Object.assign(z,{tL:-A*s,tR:A*s,kL:B*Math.max(0,c),kR:B*Math.max(0,-c),aL:A*.9*s,aR:-A*.45*s-.1,eL:-lerp(.2,1,k),eR:-lerp(.5,1,k),tx:.24*k,ty:s*.14*k});hy=-.05*k*Math.abs(s)}
   else if(a==='draw'||a.startsWith('attack')||a==='heavy'){const s=Math.sin(Math.PI*(r.attackPhase??0)*2),style=r.g.userData.combatStyle;Object.assign(z,{aR:-1.5+s*1.3,ty:s*.7,tx:.2,tL:-.35,tR:.35,kL:.4,kR:.3});if(style==='archer')Object.assign(z,{aL:-1.48,zL:.1,eL:-.04,aR:-1.25,zR:-.45,eR:-1.6,ty:-.24,tx:0});if(style==='dual'||style==='assassin')Object.assign(z,{aL:-1.5-s*1.25,zL:.35,zR:-.35,eL:-.7,eR:-.7});if(style==='great')Object.assign(z,{aL:z.aR+.09,zL:.18,eL:-.6,zR:-.18})}
-  else if(a==='guard')Object.assign(z,{aR:-1.3,eR:-1.7,aL:-.4,zL:.4,tx:.12,tL:-.25,tR:.2,kL:.3,kR:.4});
+  else if(a==='guard'){Object.assign(z,{aR:-1.3,zR:-.1,eR:-1.7,aL:-.4,zL:.4,tx:.12,tL:-.25,tR:.2,kL:.3,kR:.4});hy=-.05;}
   else if(a==='jump'||a==='fall')Object.assign(z,{tL:-.4,tR:.2,kL:.8,kR:.4,aL:-.5,aR:-.5,zL:.7,zR:-.7});
   else if(a==='dodge'||a==='land'){Object.assign(z,{tx:.5,kL:1.1,kR:1.1,tL:-.7,tR:-.5});hy=-.25}
   else if(a==='hit')Object.assign(z,{tx:-.3,hx:.3,aL:-.5,aR:.3});
   resetProceduralAxes(r.g,r.jm,r.rot);for(const j of r.jm){const v=r.rot[j[2]]||0;r.rot[j[2]]=v+((z[j[2]]||0)-v)*ff;j[0].rotation[j[1]]=r.rot[j[2]]}
-  r.hipN.position.y=.92+hy;plantedGait(r.g,dist,sp,dt,walking,a==='idle');weaponPose(r.g,a,a==='draw'?r.draw:0)}}
+  r.hipN.position.y=.92+hy;plantedGait(r.g,dist,sp,dt,walking,settle,guarding,direction);weaponPose(r.g,a,a==='draw'?r.draw:0)}}
 function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.length){const e=ENS.pop();disposeEnemy(e)}
  NET.en.forEach((s,i)=>{const type=RPG.MONSTERS[s[6]]?s[6]:'boar';if(!ENS[i]||ENS[i].type!==type){if(ENS[i])disposeEnemy(ENS[i]);ENS[i]=makeEnemy(type,s[0],s[1],true)}const e=ENS[i];const reset=(e.state==='dead'||e.state==='return')&&s[3]!=='dead'&&s[3]!=='return';if(!e.init||reset||Math.hypot(s[0]-e.x,s[1]-e.z)>12){e.x=s[0];e.z=s[1];e.yaw=s[2];e.init=true}
   const ox=e.x,oz=e.z;e.x+=(s[0]-e.x)*f;e.z+=(s[1]-e.z)*f;e.yaw+=wrapA(s[2]-e.yaw)*f;e.state=s[3];e.hp=s[4];e.mhp=s[5];e.pattern=s[7]||'charge';
@@ -1589,7 +1591,7 @@ function frame(now){
  requestAnimationFrame(frame);
  const wallDt=Math.max(0,(now-last)/1000);let dt=Math.min(wallDt,.1);last=now;time+=dt;if(C.hs>0){C.hs-=dt;dt*=.08}
  const startX=P.x,startZ=P.z;if(!paused){acc+=dt;let n=0;while(acc>=1/120&&n++<12){step(1/120);acc-=1/120}if(n>=12)acc=0}
- if(!paused||NET.on)enemiesUpdate(dt);fxUpdate(dt);const moved=Math.hypot(P.x-startX,P.z-startZ);P.animDistance=!paused&&moved<2?moved:0;P.noStep=P.animDistance>.0005?0:(P.noStep||0)+dt;
+ if(!paused||NET.on)enemiesUpdate(dt);fxUpdate(dt);const moved=Math.hypot(P.x-startX,P.z-startZ);P.animDistance=!paused&&moved<2?moved:0;P.animDX=P.animDistance?P.x-startX:0;P.animDZ=P.animDistance?P.z-startZ:0;P.noStep=P.animDistance>.0005?0:(P.noStep||0)+dt;
  P.visualSpeed=lerp(P.visualSpeed||0,P.animDistance/Math.max(.001,dt),1-Math.exp(-dt*14));P.spd=P.noStep>.09||paused?0:P.visualSpeed;const sp=P.spd;if(!paused)POL.foot(sp,safe(),P.gr);
  if(!paused&&(C.state==='guard'||C.state==='draw')){model.rotation.y=camYaw()}else if(!paused&&sp>.08&&(C.state==='free'||C.state==='dodge')){const ty=Math.atan2(P.x-startX,P.z-startZ);model.rotation.y+=wrapA(ty-model.rotation.y)*(1-Math.exp(-dt*18));}
  setFloor(W.floor(P.x,P.z)||1);root.position.set(P.x,P.y,P.z);for(const p of portals){p.a.material.uniforms.t.value=time;p.a.material.uniforms.enabled.value=p.to<=unlocked?1:0;}updateHallLight(dt);npcUpdate(dt);const st=animate(dt);weaponPose(model,st,C.state==='draw'?drawCharge():0);updateCam(dt);for(const p of portals){const across=(P.z-p.z)*(camera.position.z-p.z)<0;const close=Math.abs(P.x-p.x)<2.6&&Math.abs(camera.position.x-p.x)<2.8;p.a.material.uniforms.fade.value=across&&close?.12:1;}netTick(dt,st);

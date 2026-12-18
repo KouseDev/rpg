@@ -1,4 +1,4 @@
-# Aetherion Online — 0.8.2 Beta Movimento e Vigor
+# Aetherion Online — 0.8.3 Beta Guarda em Movimento
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
@@ -36,7 +36,7 @@ Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona se
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e do cliente web é 0.8.2. Clientes 0.8.0 e 0.8.1 ainda conectam, mas mantêm o HUD antigo de stamina (até 100), colisões e gráficos próprios; prefira a versão web atualizada. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e do cliente web é 0.8.3. Clientes 0.8.2 ainda conectam com stamina progressiva, mas precisam atualizar a página para receber a animação corrigida. Clientes 0.8.0 e 0.8.1 ainda conectam, mas mantêm o HUD antigo de stamina (até 100), colisões e gráficos próprios; prefira a versão web atualizada. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
@@ -349,3 +349,8 @@ Esses arquivos não são baixados automaticamente de serviços externos. Utilize
 - Camada articulada de pele cobre antebraços expostos dos trajes importados, preservando roupas e mãos. Transições de marcha, comprimento do passo, balanço de braços e rotação do corpo suavizados de acordo com o deslocamento real.
 - Stamina máxima de 100 + 5 por nível acima do primeiro (145 no nível 10, 345 no nível 50). A diferença de capacidade é acrescentada ao subir de nível; regeneração, renascimento e HUD respeitam o novo máximo. Aplicável a solo, recompensas de combate/missões e alterações autorizadas de nível.
 - Saves preservados; servidor aceita 0.8.0 e 0.8.1 para compatibilidade, mas clientes antigos continuam exibindo até 100 de stamina e têm animações/colisões próprias. Atualize o navegador para os novos ajustes. Sem reset desta versão.
+
+## 0.8.3 Beta — Guarda em Movimento
+- Caminhada em defesa separa pernas e tronco: marcha direcional pelo deslocamento real, com passos curtos à frente, atrás, aos lados e diagonais, sem mudar a direção da guarda nem balançar os braços.
+- O mesmo ajuste vale para o personagem local e para os avatares remotos interpolados. Parar ou pular interrompe os passos em guarda.
+- Nenhuma mudança de regras de dano, escudo, velocidade, stamina ou saves. Clientes 0.8.2 continuam compatíveis, mas devem recarregar o jogo para corrigir a animação.

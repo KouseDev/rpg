@@ -30,5 +30,30 @@ function advance(s,distance,speed){
  const hip=Math.min(.915,reach(left),reach(right))-.004*(1+Math.cos(s.phase*TAU*2));
  return {phase:s.phase,hip,left,right,leftLeg:leg(left.z,left.y,hip),rightLeg:leg(right.z,right.y,hip),swing:Math.cos(s.phase*TAU),fast};
 }
-return {state,advance,foot,leg};
+// Defensive movement uses the player's actual direction relative to the shield.
+function localDirection(dx,dz,yaw){
+ const d=Math.hypot(dx,dz);if(d<1e-8)return null;
+ const c=Math.cos(yaw),s=Math.sin(yaw);return {x:(dx*c-dz*s)/d,z:(dx*s+dz*c)/d};
+}
+function guardLeg(x,z,y,hip,L=.43){
+ const down=hip-.018-.042-y,roll=Math.atan2(x,down);
+ const p=leg(z,y,.018+.042+y+Math.hypot(x,down),L);
+ return {...p,roll};
+}
+function advanceGuard(s,distance,speed,direction){
+ if(!Number.isFinite(distance)||distance<0||distance>2)distance=0;
+ if(direction)s.guardDirection=direction;
+ const dir=s.guardDirection||{x:0,z:1},side=Math.abs(dir.x),fast=clamp((speed-.35)/2.65,0,1);
+ // Short, stable steps for a raised shield, with a wider sideways stance.
+ const wanted=(.65+.43*fast)*(1-.49*side),duty=.59,f=Math.min(1,distance*3);
+ // Clamp stride when entering defense so the feet never cross on a quick turn.
+ s.stride=Math.min(s.stride+(wanted-s.stride)*f,1.1-.53*side);
+ s.duty+=(duty-s.duty)*f;s.phase=(s.phase+distance/s.stride)%1;
+ const project=(p,sign)=>({...p,x:p.z*dir.x+sign*.085*side,z:p.z*dir.z});
+ const left=project(foot(s.phase,s.stride,.085+.055*fast,s.duty),1),right=project(foot(s.phase+.5,s.stride,.085+.055*fast,s.duty),-1);
+ const reach=p=>.06+p.y+Math.sqrt(Math.max(.05,.859*.859-p.z*p.z-p.x*p.x))-.009;
+ const hip=Math.min(.88,reach(left),reach(right))-.005*(1+Math.cos(s.phase*TAU*2));
+ return {phase:s.phase,hip,left,right,leftLeg:guardLeg(left.x,left.z,left.y,hip),rightLeg:guardLeg(right.x,right.z,right.y,hip),swing:Math.cos(s.phase*TAU),fast};
+}
+return {state,advance,advanceGuard,localDirection,foot,leg};
 });
