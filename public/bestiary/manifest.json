@@ -1,0 +1,58 @@
+[
+  {
+    "asset": "beast-boar.glb",
+    "bytes": 70928,
+    "compressed": 59822,
+    "sha256": "9d6b1f15a267fa628ed07cd750e836b2a9cf698f252994320c65991401d62bdc",
+    "chunks": 1
+  },
+  {
+    "asset": "beast-centaur.glb",
+    "bytes": 609900,
+    "compressed": 556161,
+    "sha256": "8ccb0ebc447212543d899e7b78052f0e6d786920d3ab6a07ded8dafdd1a0d9bc",
+    "chunks": 3
+  },
+  {
+    "asset": "beast-centipede.glb",
+    "bytes": 1604544,
+    "compressed": 1273955,
+    "sha256": "1941bffbb32f65937ccdc3579fc88e8c917d466cd90a45c10052cdfc4bf58181",
+    "chunks": 7
+  },
+  {
+    "asset": "beast-dragon.glb",
+    "bytes": 591040,
+    "compressed": 434012,
+    "sha256": "1fc3511b6f0e97337cdf0cafd0d94aa7e7fe32fdf160d60d28cb91ffa3e19664",
+    "chunks": 3
+  },
+  {
+    "asset": "beast-forest.glb",
+    "bytes": 955352,
+    "compressed": 789872,
+    "sha256": "efd4e9f0006576dfa2aa44e92bba2c4eb416026cbfeffa2bc89c91fc8c135c23",
+    "chunks": 5
+  },
+  {
+    "asset": "beast-noxariel.glb",
+    "bytes": 610180,
+    "compressed": 557461,
+    "sha256": "6c9eb229c0262798b9bfa2e5e821631c2c679b409befc59defb3256fa612862d",
+    "chunks": 3
+  },
+  {
+    "asset": "beast-sentinel.glb",
+    "bytes": 564012,
+    "compressed": 518720,
+    "sha256": "65799e7e12320ed348a3a218df7199694ee2ffd05154370ab7c9ab5275e2c2aa",
+    "chunks": 3
+  },
+  {
+    "asset": "beast-slime.glb",
+    "bytes": 375276,
+    "compressed": 332808,
+    "sha256": "6487b8f3995e970d1f56e481c051a2d050a0d0b1328af62f73bd4859249e8a6d",
+    "chunks": 2
+  }
+]

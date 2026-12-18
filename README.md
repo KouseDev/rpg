@@ -1,6 +1,13 @@
-# Aetherion Online — 0.9.1 Beta Aliança Arcana
+# Aetherion Online — 0.10.0 Beta Ascensão de Vesper
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
+
+## 0.10.0 Beta — Ascensão de Vesper (18/12/2026)
+- Oito novos modelos texturizados, otimizados e animados proceduralmente, para 20 variantes de criaturas nos quatro andares. Vhaldrak, o dragão de Vesper, é o novo chefe do quarto andar; os IDs e conquistas anteriores continuam válidos. Veja ASSET_PROVENANCE.md.
+- Chefes têm padrões distintos, com áreas de perigo visíveis, investidas, varreduras, ondas, anéis e sopro direcional. A validação de colisão/dano e o crédito por participação continuam no servidor; aparar um golpe não cancela a área para outros jogadores.
+- Dez novos contratos (69 missões ao todo), novo troféu Escama de Vhaldrak; progressão de especialização Valor, Bastião e Espírito. A cada cinco níveis, um ponto de talento, até cinco níveis por ramo; alocação e redefinição na zona segura, no inventário. Pontos são calculados a partir do nível existente sem resetar personagens.
+- Capa com cena original, retratos de criaturas no bestiário e no alvo, HUD reorganizado, contraste e indicadores atualizados; círculos de arena sem novas barreiras. Modelos reaproveitados via cache e descartados visualmente fora do alcance; fallback simplificado para máquinas fracas, sem dependência de CDN.
+- Nenhum reset de contas, itens, níveis, ouro ou conquistas; quatro andares já existentes. Não foi gerado novo EXE nesta entrega web. Os novos modelos têm animações procedurais, não clipes autorais completos. A renderização em GPU, desempenho em PCs dos amigos e ajuste fino do combate em partida real exigem playtest.
 
 ## 0.9.1 Beta — Aliança Arcana
 - Sete estilos e 28 artes originais: teclas 1–4 equipadas automaticamente conforme a arma, requisito de nível, mana/stamina e recarga por slot. Maestria de cada estilo (rank 1–10) sobe com abates válidos, preservada no save; bônus de até 9% de potência de ataque/cura. A maestria corresponde ao último estilo com contribuição válida no encontro; sem XP por PvP ou por repetir recompensa de monstros.
@@ -61,7 +68,7 @@ Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona se
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e cliente web é 0.9.1. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar para as quatro artes, grupos e maestrias. O progresso anterior continua válido. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e cliente web é 0.10.0. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar para os novos modelos, talentos e padrões dos chefes. O progresso anterior continua válido. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.

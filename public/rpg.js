@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.9.1', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.10.0', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -41,7 +41,7 @@
   sunstone:{name:'Pedra solar',rarity:'raro'},
   ember:{name:'Brasa eterna',rarity:'raro'},
   royalSeal:{name:'Selo de Solária',rarity:'épico'},
-  vesperSeal:{name:'Selo de Vesper',rarity:'épico'}
+  vesperSeal:{name:'Selo de Vesper',rarity:'épico'}, dragonScale:{name:'Escama do dragão ancestral',rarity:'lendário'}
  });
  // Combat styles are inferred from the equipped weapon, not from a client-claimed class.
  const STYLES=Object.freeze({
@@ -129,7 +129,23 @@
  const castKind=d=>d.support==='heal'?'heal':d.support==='ward'?'ward':d.projectile==='arcane'?'orb':d.projectile==='pulse'?'pulse':d.projectile==='lightning'?'lightning':d.projectile==='volley'?'volley':d.style==='archer'?'flash':'slash';
  
  const skillInfo=(p,key)=>SKILLS[styleOf(p)]?.[SKILL_KEYS.indexOf(key)]||null;
- const maxMana=p=>80+4*(p.level-1);
+ // Shared talent allocation: existing saves start with every earned point unspent.
+ const TALENTS=Object.freeze({
+  valor:{name:'Valor',desc:'Golpes e feitiços mais fortes',stat:'+3 poder por ponto',color:'#ffbd85'},
+  bulwark:{name:'Bastião',desc:'Resistência para proteger a equipe',stat:'+12 vida e +2 defesa por ponto',color:'#8bd9d2'},
+  spirit:{name:'Espírito',desc:'Energia para artes e conjurações',stat:'+6 stamina e +6 mana por ponto',color:'#aeb6ff'}
+ });
+ const talentBudget=p=>Math.floor(Math.max(1,Math.min(MAX_LEVEL,p.level))/5);
+ const talentRank=(p,id)=>Object.hasOwn(TALENTS,id)&&Number.isSafeInteger(p.talents?.[id])?Math.min(5,Math.max(0,p.talents[id])):0;
+ function restoreTalents(p,raw){let budget=talentBudget(p);const out={};for(const id of Object.keys(TALENTS)){const n=Math.min(budget,talentRank({talents:raw},id));if(n)out[id]=n;budget-=n;}return out;}
+ const talentPoints=p=>Math.max(0,talentBudget(p)-Object.keys(TALENTS).reduce((n,id)=>n+talentRank(p,id),0));
+ function talentAction(p,id,action){
+  if(action==='reset'){p.talents={};return {ok:true,message:'Talentos redistribuídos.'};}
+  if(action!=='learn'||typeof id!=='string'||!Object.hasOwn(TALENTS,id))return {ok:false,message:'Talento inválido.'};
+  if(talentRank(p,id)>=5||talentPoints(p)<1)return {ok:false,message:'Sem pontos disponíveis ou talento no máximo.'};
+  p.talents??={};p.talents[id]=talentRank(p,id)+1;return {ok:true,message:TALENTS[id].name+' · grau '+p.talents[id]};
+ }
+ const maxMana=p=>80+4*(p.level-1)+6*talentRank(p,'spirit');
  const manaRate=safe=>safe?18:8;
  function restoreCooldowns(raw,stamp=Date.now()){
   return Object.fromEntries(SKILL_KEYS.map(k=>[k,Number.isFinite(raw?.[k])?Math.max(0,Math.min(stamp+MAX_COOLDOWN*1000,raw[k])):0]));
@@ -194,14 +210,14 @@
  function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
  const MONSTERS={
   boar:{name:'Javali selvagem',level:1,hp:60,posture:40,r:.60,damage:18,speed:4.6,charge:10,aggro:13,range:6.8,windup:.75,active:.65,recover:1.1,respawn:18,xp:26,gold:8,loot:[['meat',1],['potion',.35],['iron',.16],['leather',.20]]},
-  slime:{name:'Gota musgosa',level:2,hp:75,posture:28,r:.65,damage:14,speed:2.8,charge:6,aggro:11,range:3.6,windup:.6,active:.48,recover:.8,respawn:20,xp:35,gold:10,loot:[['gel',1],['potion',.45],['iron',.20],['leather',.22]]},
+  slime:{name:'Gelatina musgosa',level:2,hp:75,posture:28,r:.65,damage:14,speed:2.8,charge:6,aggro:11,range:3.6,windup:.6,active:.48,recover:.8,respawn:20,xp:35,gold:10,loot:[['gel',1],['potion',.45],['iron',.20],['leather',.22]]},
   wolf:{name:'Lobo cinzento',level:4,hp:125,posture:55,r:.65,damage:28,speed:6.4,charge:13,aggro:17,range:5.8,windup:.42,active:.5,recover:.85,respawn:23,xp:75,gold:22,loot:[['pelt',1],['potion',.40],['fang',.13],['hide',.18]]},
   golem:{name:'Sentinela de pedra',level:8,hp:290,posture:115,r:1.05,damage:43,speed:2.7,charge:5.3,aggro:12,range:3.8,windup:1.15,active:.58,recover:1.7,respawn:36,xp:190,gold:55,loot:[['shard',1],['potion',.55],['eclipse',.11],['stone',.15]]}
  };
  MONSTERS.direwolf={...MONSTERS.wolf,name:'Wendigo da geada',level:12,hp:345,posture:105,damage:47,speed:7,charge:14,xp:280,gold:80,respawn:28};
  MONSTERS.guardian={...MONSTERS.golem,name:'Devorador ancestral',level:16,hp:620,posture:170,damage:66,xp:470,gold:130,respawn:42};
  MONSTERS.warden={...MONSTERS.golem,name:'Arauto de Âmbar',level:18,hp:1050,posture:190,r:1.65,damage:58,speed:3.15,charge:7.8,aggro:21,range:5.4,windup:1.12,active:.65,recover:1.55,respawn:100,xp:950,gold:340,loot:[['shard',1],['potion',1],['eclipse',.45],['stone',.45]]};
- MONSTERS.lumina={...MONSTERS.slime,name:'Esporo de Lúmina',level:18,hp:350,damage:41,posture:75,speed:3.2,xp:320,gold:85,loot:[['gel',1],['potion',.6],['luminaBlade',.07]]};
+ MONSTERS.lumina={...MONSTERS.slime,name:'Gelatina de Lúmina',level:18,hp:350,damage:41,posture:75,speed:3.2,xp:320,gold:85,loot:[['gel',1],['potion',.6],['luminaBlade',.07]]};
  MONSTERS.luminaWolf={...MONSTERS.wolf,name:'Fera de Safira',level:20,hp:510,damage:55,posture:120,speed:6.5,xp:455,gold:120,loot:[['pelt',1],['potion',.6],['luminaBlade',.19]]};
  MONSTERS.luminaSentinel={...MONSTERS.golem,name:'Colosso de Ametista',level:22,hp:850,damage:70,posture:190,xp:680,gold:185,loot:[['shard',1],['potion',.65],['luminaArmor',.24],['luminaBlade',.20]]};
  // Visual families retain calibrated assets; variants have distinct palettes and stats.
@@ -217,13 +233,18 @@
   ['redWolf','moonStalker','Lobo rubro',28,1120,87,1100,300,{loot:[['sunstone',1],['solarArmor',.20],['solarBlade',.15],['potion',.7]]}],
   ['solarKnight','crystalKnight','Sentinela do Sol',30,1560,102,1450,410,{loot:[['sunstone',1],['royalBlade',.15],['solarArmor',.25],['potion',.8]]}],
   ['royalGuard','solarKnight','Guardião da Coroa',32,1930,116,1850,490,{loot:[['sunstone',1],['royalArmor',.22],['royalBlade',.18],['potion',.8]]}],
-  ['solarBoss','luminaBoss','Leão da Aurora',34,3900,135,4200,1250,{boss:true,loot:[['royalSeal',1],['royalBlade',.75],['royalArmor',.75],['potion',1]]}],
+  ['solarBoss','luminaBoss','Arconte da Aurora',34,3900,135,4200,1250,{boss:true,loot:[['royalSeal',1],['royalBlade',.75],['royalArmor',.75],['potion',1]]}],
   ['ashHound','redWolf','Cão de cinzas',34,1700,121,1800,470,{loot:[['ember',1],['emberBlade',.14],['potion',.8]]}],
   ['obsidianGolem','royalGuard','Colosso de Obsidiana',37,2400,148,2450,640,{loot:[['ember',1],['emberArmor',.23],['emberBlade',.2],['potion',.8]]}],
   ['emberWraith','obsidianGolem','Carrasco das Brasas',40,3000,166,3100,830,{loot:[['ember',1],['vesperBlade',.17],['vesperArmor',.14],['potion',.9]]}],
-  ['vesperBoss','solarBoss','Soberano do Crepúsculo',45,6800,205,8800,2500,{boss:true,r:2.05,loot:[['vesperSeal',1],['vesperBlade',.85],['vesperArmor',.85],['potion',1]]}]
+  ['vesperBoss','solarBoss','Vhaldrak, Dragão do Crepúsculo',45,6800,205,8800,2500,{boss:true,r:2.05,loot:[['vesperSeal',1],['dragonScale',1],['vesperBlade',.85],['vesperArmor',.85],['potion',1]]}]
  ]){const b=MONSTERS[base];MONSTERS[id]={...b,name,level,hp,damage,xp,gold,posture:Math.round(40+level*6),family:b.family||base,boss:false,...extra}}
  MONSTERS.warden.boss=true;
+ // Dedicated mechanics with a consistent ID for former saves, quests and conquest.
+ Object.assign(MONSTERS.warden,{patternSet:['charge','sweep','pulse'],pulse:true});
+ Object.assign(MONSTERS.luminaBoss,{patternSet:['charge','ring','pulse']});
+ Object.assign(MONSTERS.solarBoss,{patternSet:['charge','sweep','ring']});
+ Object.assign(MONSTERS.vesperBoss,{patternSet:['breath','sweep','pulse','ring'],r:2.05,range:9.2,aggro:28,windup:1.45,recover:1.7,charge:7.0,respawn:130});
  for(const id of ['luminaBoss','solarBoss','vesperBoss'])MONSTERS[id].pulse=true;
  MONSTERS.lumina.loot.push(['crystal',.4]);MONSTERS.luminaWolf.loot.push(['crystal',.7]);MONSTERS.luminaSentinel.loot.push(['crystal',1]);
  // Alternative class gear can also be found during the normal adventure.
@@ -334,7 +355,7 @@
   herbalist:{name:'Mira',role:'Boticária',x:-10,z:5,dialog:'Preciso dos materiais que encontrar fora dos muros. Podemos negociar provisões.'},
   luminaKeeper:{name:'Selene',role:'Guardiã de Lúmina',x:1075,z:49,dialog:'Os cristais perderam seu brilho. Investigue os santuários e liberte os Jardins.'},
   luminaTrader:{name:'Aren',role:'Armeiro lunar',x:1085,z:46,dialog:'Equipamentos encantados para enfrentar as feras de cristal.'},
-  solarCaptain:{name:'Darian',role:'Comandante de Solária',x:2154,z:50,dialog:'Bem-vindo às muralhas solares! As patrulhas precisam de reforços. O Leão aguarda no norte.'},
+  solarCaptain:{name:'Darian',role:'Comandante de Solária',x:2154,z:50,dialog:'Bem-vindo às muralhas solares! As patrulhas precisam de reforços. O Arconte aguarda no norte.'},
   solarSmith:{name:'Helia',role:'Mestra da forja solar',x:2167,z:49,dialog:'A forja de Solária usa pedra solar. Meu melhor aço vem das ruínas do norte.'},
   solarTrader:{name:'Ravi',role:'Intendente real',x:2154,z:63,dialog:'Comerciamos provisões e pedra solar. Ajude a abastecer o reino.'},
   vesperKeeper:{name:'Nyra',role:'Vigia do Crepúsculo',x:3235,z:68,dialog:'Vesper nunca dorme. Devemos extinguir o soberano e restaurar a passagem.'},
@@ -401,13 +422,13 @@
   red_hunt:hunt('Uivos rubros','redWolf',6,28,3500,2050,'solarCaptain','redwood','solar_intro'),
   solar_ruins:hunt('Estandartes perdidos','solarKnight',5,30,4300,2500,'solarCaptain','citadelruins','red_hunt'),
   royal_hunt:hunt('O círculo da coroa','royalGuard',4,32,5100,2900,'solarCaptain','solarspike','solar_ruins'),
-  solar_conquest:hunt('O Leão da Aurora','solarBoss',1,32,6500,3600,'solarCaptain','solarspike','royal_hunt'),
+  solar_conquest:hunt('O Arconte da Aurora','solarBoss',1,32,6500,3600,'solarCaptain','solarspike','royal_hunt'),
   ashes_hunt:hunt('Nos campos de cinza','ashHound',6,34,5200,3000,'vesperKeeper','ashes'),
   vesper_route:explore('A trilha do crepúsculo',['ashes','obsidian','ember','spire'],34,5600,3250,'vesperKeeper'),
   ember_supply:gather('A forja que não apaga','ember',12,35,4600,2800,'vesperSmith','ashes'),
   obsidian_hunt:hunt('O peso da obsidiana','obsidianGolem',5,37,6500,3900,'vesperKeeper','obsidian','ashes_hunt'),
   wraith_hunt:hunt('Carrascos de Vesper','emberWraith',5,40,8500,5000,'vesperKeeper','ember','obsidian_hunt'),
-  vesper_conquest:hunt('O último soberano','vesperBoss',1,43,12000,6800,'vesperKeeper','spire','wraith_hunt')
+  vesper_conquest:hunt('O dragão do Crepúsculo','vesperBoss',1,43,12000,6800,'vesperKeeper','spire','wraith_hunt')
  });
  // Eight local contracts give the new scenery a gameplay purpose. The points
  // are on accessible ground just outside buildings or along the water's bank.
@@ -435,7 +456,17 @@
   solar_temper:gather('A liga da aurora','sunstone',7,28,2700,1920,'solarSmith','solar'),
   solar_watch:hunt('A guarda da estrada dourada','solarKnight',4,30,3650,2350,'solarCaptain','citadelruins','solar_temper'),
   vesper_forge:gather('Brasas para o mestre','ember',8,36,4400,2730,'vesperSmith','ember'),
-  vesper_watch:explore('O último correio',[site(11),site(13),pool(4,0)],40,6900,4050,'vesperKeeper','living_vesper_camps')
+  vesper_watch:explore('O último correio',[site(11),site(13),pool(4,0)],40,6900,4050,'vesperKeeper','living_vesper_camps'),
+  guild_scout:hunt('Proteger os viajantes','mossBoar',4,3,205,110,'scout','valen'),
+  guild_forest:hunt('A ameaça sob as raízes','woodStalker',4,6,440,220,'scout','eldryn','guild_scout'),
+  guild_winter:hunt('Vigília nas neves','direwolf',4,12,850,420,'captain','nivara'),
+  guild_amber:hunt('Cerco ao devorador','amberBeast',3,16,1500,750,'captain','amber','guild_winter'),
+  guild_lumina:hunt('Sementes da lua','lumina',5,18,1460,740,'luminaKeeper','glade'),
+  guild_crystal:hunt('Cavaleiros do santuário','crystalKnight',4,24,3100,1650,'luminaKeeper','amethyst','guild_lumina'),
+  guild_solar:hunt('Patrulha da coroa','royalGuard',4,32,4300,2300,'solarCaptain','solarspike'),
+  guild_vesper:hunt('A legião da caldeira','emberWraith',4,40,6100,3650,'vesperKeeper','ember'),
+  dragon_trial:hunt('O despertar de Vhaldrak','vesperBoss',1,43,13600,7200,'vesperKeeper','spire','guild_vesper'),
+  dragon_scale:gather('Relíquia do Crepúsculo','dragonScale',1,43,6900,3900,'vesperSmith','spire')
  });
  for(const [id,q] of Object.entries(QUESTS)){q.giver=q.giver||'captain';q.kind=q.kind||'hunt';q.where=q.where||({first_hunt:'valen',marsh:'lumen',wolf_pack:'eldryn',ruins:'eclipse',frost:'nivara',ancient:'amber'}[id]);q.floor=WORLD.floor(NPCS[q.giver].x,NPCS[q.giver].z);q.repeatable=true;}
  const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,bronze:120,fang:160,hide:140,rangerArmor:300,eclipse:450,stone:390,frostBlade:850,amberArmor:1100,luminaBlade:1450,luminaArmor:1600},sell:{}},
@@ -475,7 +506,7 @@
   if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active',completed:int(saved.completed,0,999999,saved.state==='claimed'?1:0)};}}
   const upgrades={};if(r.upgrades&&typeof r.upgrades==='object')for(const id of Object.keys(inv)){if(ITEMS[id].slot&&own(r.upgrades,id)){const rank=int(r.upgrades[id],0,5,0);if(rank)upgrades[id]=rank;}}
   const mastery={};for(const style of Object.keys(STYLES)){const xp=int(r.mastery?.[style],0,900,0);if(xp)mastery[style]=xp;}
-  const result={mastery,upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
+  const talents=restoreTalents({level},r.talents);const result={talents,mastery,upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
  }
  const FORGE_NPCS=Object.freeze({smith:1,luminaTrader:2,solarSmith:3,vesperSmith:4});
  const forgeTier=level=>level<18?1:level<26?2:level<34?3:4;
@@ -499,7 +530,7 @@
   p.gold-=q.cost;p.inventory[q.material]-=q.count;p.upgrades??={};p.upgrades[id]=q.next;
   refreshQuestItems(p);return {ok:true,message:itemName(p,id)+' aprimorado com sucesso.'};
  }
- function stats(p){const w=p.equipment.weapon,a=p.equipment.armor;return {maxHp:100+12*(p.level-1),maxStamina:100+5*(p.level-1),maxMana:maxMana(p),power:(p.level-1)*2+ITEMS[w].power+upgradeBonus(w,upgradeRank(p,w)),armor:(p.level-1)+ITEMS[a].armor+upgradeBonus(a,upgradeRank(p,a))};}
+ function stats(p){const w=p.equipment.weapon,a=p.equipment.armor;return {maxHp:100+12*(p.level-1)+12*talentRank(p,'bulwark'),maxStamina:100+5*(p.level-1)+6*talentRank(p,'spirit'),maxMana:maxMana(p),power:(p.level-1)*2+ITEMS[w].power+upgradeBonus(w,upgradeRank(p,w))+3*talentRank(p,'valor'),armor:(p.level-1)+ITEMS[a].armor+upgradeBonus(a,upgradeRank(p,a))+2*talentRank(p,'bulwark')};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
  // Level-up preserves existing depletion while filling the newly earned capacity.
  function resizeResource(current,before,after){return Math.max(0,Math.min(after,(Number.isFinite(current)?current:before)+Math.max(0,after-before)));}
@@ -573,7 +604,7 @@
   if(!enemyCanBeHit(e)||!Number.isFinite(damage)||damage<=0)return null;
   e.hp=Math.max(0,e.hp-damage);e.pst-=posture;
   if(e.hp===0){e.state='dead';e.t=0;e.defeated=true;e.kx=e.kz=0;e.stuck=0;return 'dead';}
-  e.kx=kx;e.kz=kz;
+  e.kx=e.def.boss?0:kx;e.kz=e.def.boss?0:kz;
   if(e.pst<=0){e.pst=e.def.posture;e.state='stun';e.t=0;return 'stun';}
   if(e.state!=='charge'&&e.state!=='windup'){e.state='hurt';e.t=0;}
   return 'dmg';
@@ -588,7 +619,38 @@
  }
  // Patrolling uses a reproducible home-relative route and never crosses the
  // safe-zone boundary. Idle mobs outside a player's vicinity do no path work.
- function enemyWindup(e){e.turns=(e.turns||0)+1;e.pattern=e.def.pulse&&(e.turns%3===0||(e.hp<e.mhp*.5&&e.turns%2===0))?'pulse':'charge';e.state='windup';e.t=0;}
+ function enemyWindup(e,dist=0){e.turns=(e.turns||0)+1;
+  const set=e.def.patternSet;
+  e.pattern=set?set[(e.turns-1)%set.length]:e.def.pulse&&e.turns%3===0?'pulse':'charge';
+  if(set&&dist>0&&!enemyAttackShape(e).travel&&dist>enemyAttackShape(e).range+.3)e.pattern=e.def.patternSet.includes('breath')?'breath':'charge';
+  e.state='windup';e.t=0;
+ }
+ // Every visible attack shape is the same mathematical area tested by the server.
+ const ATTACK_PATTERNS=Object.freeze({
+  charge:{name:'Investida',tip:'Esquive para o lado',color:0xffb66a},
+  pulse:{name:'Onda de choque',tip:'Afaste-se do círculo',color:0xff7657},
+  sweep:{name:'Golpe amplo',tip:'Saia do cone frontal',color:0xffa454},
+  breath:{name:'Sopro de Vhaldrak',tip:'Corra para os flancos',color:0xff613f},
+  ring:{name:'Ruptura arcana',tip:'Entre no centro ou saia do anel',color:0xd9a4ff}
+ });
+ function enemyAttackShape(e){
+  const pattern=e.pattern||'charge',def=e.def;
+  if(pattern==='charge')return {pattern,range:def.range,inner:0,arc:1,travel:true,damage:1,active:def.active};
+  if(pattern==='breath')return {pattern,range:13,inner:0,arc:Math.PI*.24,travel:false,damage:1.22,active:.45};
+  if(pattern==='sweep')return {pattern,range:Math.max(5.2,def.r+3),inner:0,arc:Math.PI*.43,travel:false,damage:1.05,active:.32};
+  if(pattern==='ring')return {pattern,range:8.5,inner:3.2,arc:Math.PI,travel:false,damage:.95,active:.35};
+  return {pattern:'pulse',range:pulseRadius(e),inner:0,arc:Math.PI,travel:false,damage:.8,active:.35};
+ }
+ function enemyAttackHits(e,x,z,playerRadius=.45){
+  const shape=enemyAttackShape(e),dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz);
+  if(shape.travel)return d<e.r+playerRadius;
+  if(d>shape.range+playerRadius||d<shape.inner-playerRadius)return false;
+  if(shape.arc>=Math.PI||d<playerRadius)return true;
+  const aim=(dx*Math.sin(e.yaw)+dz*Math.cos(e.yaw))/d;
+  return aim>=Math.cos(shape.arc+Math.asin(Math.min(1,playerRadius/d)));
+ }
+ function enemyWindupTime(e,def){const base=def.windup;if(!def.boss)return base;return Math.max(e.pattern==='breath'?1.35:e.pattern==='ring'?1.18:.65,base*(e.pattern==='breath'?1.23:e.pattern==='ring'?1.15:1));}
+
  function pulseRadius(e){return e.def.pulse?Math.min(6.5,4.6+e.def.r*.7):0;}
  function enemyPatrol(e,dt,dist){
   if(e.def.boss||dist>45||e.state!=='idle')return 0;
@@ -684,5 +746,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,STYLES,SKILL_KEYS,MAX_COOLDOWN,SKILLS,magicStyle,sameParty,masteryRank,masteryAward,healAmount,supportTargets,wardCapacity,absorbWard,slowFactor,applySlow,castKind,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,consumeMana,manaPotionHeal,restoreManaPotionUntil,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
+ return {VERSION,TALENTS,talentRank,talentBudget,talentPoints,talentAction,ATTACK_PATTERNS,enemyAttackShape,enemyAttackHits,enemyWindupTime,STYLES,SKILL_KEYS,MAX_COOLDOWN,SKILLS,magicStyle,sameParty,masteryRank,masteryAward,healAmount,supportTargets,wardCapacity,absorbWard,slowFactor,applySlow,castKind,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,consumeMana,manaPotionHeal,restoreManaPotionUntil,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

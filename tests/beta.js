@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../public/rpg'),W=R.WORLD;
 test('beta: all four floors, safe spawns, blocked cross-floor movement, gated portals and routes',()=>{
- assert.equal(Object.keys(W.FLOORS).length,4);assert.equal(R.ALL_SPAWNS.length,161);assert.equal(Object.keys(R.MONSTERS).length,26);assert.equal(Object.keys(R.QUESTS).length,59);
+ assert.equal(Object.keys(W.FLOORS).length,4);assert.equal(R.ALL_SPAWNS.length,161);assert.equal(Object.keys(R.MONSTERS).length,26);assert.equal(Object.keys(R.QUESTS).length,69);
  for(const f of Object.values(W.FLOORS)){assert.equal(W.floor(...f.landing),f.id);assert.ok(W.safe(...f.landing));assert.ok(W.free(...f.landing));assert.equal(W.floor(...f.boss),f.id);}
  for(const p of W.PORTALS){assert.ok(W.free(...p.point));assert.equal(R.portalInfo(...p.point).from,p.from);assert.equal(R.travel(...p.point,4).to,p.to);if(p.to>p.from)assert.equal(R.travel(...p.point,p.from).ok,false);assert.ok(W.free(...R.travel(...p.point,4).position));assert.ok(W.safe(...R.travel(...p.point,4).position));}
  for(const [id,n] of Object.entries(R.NPCS)){assert.ok(W.safe(n.x,n.z),id);assert.ok(W.free(n.x,n.z),id);}
@@ -37,7 +37,7 @@ test('beta: exploration requires physical checkpoints in order and resets on rep
 });
 test('beta: scaled gear tiers, highest level and healing, boss patterns alternate and reset',()=>{
  const p=R.profile({level:45,inventory:{vesperBlade:1,vesperArmor:1,potion:2}});assert.ok(R.equip(p,'vesperBlade'));assert.ok(R.equip(p,'vesperArmor'));assert.ok(R.potionHeal(p)>45);assert.ok(R.consume(p,'potion',100)>145);
- for(const type of ['luminaBoss','solarBoss','vesperBoss']){const d=R.MONSTERS[type],e={def:d,hp:d.hp,mhp:d.hp};R.enemyWindup(e);assert.equal(e.pattern,'charge');R.enemyWindup(e);assert.equal(e.pattern,'charge');R.enemyWindup(e);assert.equal(e.pattern,'pulse');assert.ok(R.pulseRadius(e)>d.r+1);assert.ok(R.tempo(type,d.hp*.5).damage>d.damage);}
+ for(const type of ['luminaBoss','solarBoss','vesperBoss']){const d=R.MONSTERS[type],e={def:d,hp:d.hp,mhp:d.hp};for(const pattern of d.patternSet){R.enemyWindup(e);assert.equal(e.pattern,pattern);}R.enemyWindup(e);assert.equal(e.pattern,d.patternSet[0]);assert.ok(R.pulseRadius(e)>d.r+1);assert.ok(R.tempo(type,d.hp*.5).damage>d.damage);}
 });
 test('beta: patrol stays outside safe areas, never penetrates colliders or awards loot',()=>{
  const d=R.MONSTERS.boar,[x,z]=R.spawnPoint(0,33,d.r,W.cir,W.box),e={def:d,r:d.r,x,z,hx:x,hz:z,state:'idle',t:0};

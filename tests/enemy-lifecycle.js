@@ -52,7 +52,8 @@ test('solo real: mesmo golpe e IA por 150 passos, sem duplicar XP/ouro',()=>{
  const src=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8'),hit=src.slice(src.indexOf('function hitEnemies('),src.indexOf('function hurtPlayer(')),ai=src.slice(src.indexOf('function enemiesUpdate('),src.indexOf('/* ---------- multiplayer (Fase 3)'));
  const ctx={$:()=>({value:'balanced'}),RPG,W,C,P,HV,progress,ENS:[e],NET:{on:false},isSolo:true,safe:()=>W.safe(P.x,P.z),H:W.H,fwd:()=>[-1,0],maxHp:()=>RPG.stats(progress).maxHp,saveSolo(){},applyProfile(){},rewardNotice(){count++},dmgNum(){},spark(){},conquest(){},pushPlayer(){},attachCreature(){},creaturePose(){},proceduralCreatureMotion(){},PERF:require('../public/performance'),releaseEnemyVisual(){},POL:{enemy(){}},time:0,wrapA:a=>a};
  const resize=src.slice(src.indexOf('function resizeSoloVitals('),src.indexOf('function notify('));
- vm.runInNewContext(resize+'\n'+hit+'\n'+ai+'\nthis.hitEnemies=hitEnemies;this.enemiesUpdate=enemiesUpdate;',ctx);
+ const warn=src.slice(src.indexOf('function updateCreatureWarnings('),src.indexOf('function enemyRange('));
+ vm.runInNewContext(resize+'\n'+hit+'\n'+warn+'\n'+ai+'\nthis.hitEnemies=hitEnemies;this.enemiesUpdate=enemiesUpdate;',ctx);
  ctx.hitEnemies(HV);assert.equal(e.state,'dead');
  for(let i=0;i<150;i++){ctx.enemiesUpdate(1/30);C.hit.clear();ctx.hitEnemies(HV);}
  assert.equal(count,1);assert.equal(progress.kills,1);assert.equal(progress.gold,def.gold);assert.equal(e.hp,0);assert.equal(e.state,'dead');

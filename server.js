@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.9.1 Beta Aliança Arcana.
+/* Aetherion Online — servidor 0.10.0 Beta Ascensão de Vesper.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -187,13 +187,13 @@ function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt,w.players.values()))return;
   const tx = tp ? (tp.x - e.x) / Math.max(dist,.01) : 0, tz = tp ? (tp.z - e.z) / Math.max(dist,.01) : 1, face = (a, b, r = 8) => { e.yaw += wrapA(Math.atan2(a, b) - e.yaw) * (1 - Math.exp(-dt * r)); };
   switch (e.state) {
     case 'idle': if (tp && dist < def.aggro && RPG.canAggro(e,tp.x,tp.z)&&RPG.canEngage(e,w.ens,tp.id,tp.rpg?.level||1)) { e.state = 'chase';e.targetId=tp.id; e.t = 0; } else {RPG.enemyPatrol(e,dt,dist);return;} break;
-    case 'chase': if (!tp || dist > (def.boss?44:32) || home > (def.boss?47:38)) { RPG.enemyReturn(e); break; } e.targetId=tp.id;face(tx, tz);sp=dist<Math.max(e.r+.8,def.range*.68)?0:def.speed*RPG.slowFactor(e); if (dist < def.range && e.t > .4 && RPG.canWindup(e,w.ens,tp.id)&&!wallBetween(e.x,e.z,tp.x,tp.z)) { RPG.enemyWindup(e);sp=0; } break;
-    case 'windup': if (!tp||dist>def.range+5){e.state='recover';e.t=0;break;} if (tp&&e.t<def.windup*.74) face(tx, tz, 12); if (e.t > def.windup) { e.state = 'charge'; e.t = 0; e.dx = Math.sin(e.yaw); e.dz = Math.cos(e.yaw); e.hs = new Set(); } break;
-    case 'charge': {charged=true;const pulse=e.pattern==='pulse';sp=pulse?0:def.charge;e.x += e.dx * sp * dt; e.z += e.dz * sp * dt;
-      for (const p of w.players.values()) { if (p.dead || e.hs.has(p.id) || e.state !== 'charge') continue;
-        if (Math.hypot(p.x - e.x, p.z - e.z) < (pulse?RPG.pulseRadius(e):e.r+.6) && W.clearSegment(prevX,prevZ,e.x,e.z,e.r) && !wallBetween(e.x,e.z,p.x,p.z)) { e.hs.add(p.id); const r = hurt(w, p, pulse?Math.round(def.damage*.8):def.damage, pulse?e.x:prevX, pulse?e.z:prevZ,null,e);
-          if(e.def.boss&&(r==='parry'||r==='block'))e.contributors.add(p.id); if (r === 'parry') { e.state = 'stun'; e.t = 0; e.pst = def.posture; } else if (r === 'block') { e.state = 'recover'; e.t = 0; } } }
-      if (e.t > (pulse?.35:def.active) && e.state === 'charge') { e.state = 'recover'; e.t = 0; } break;}
+    case 'chase': if (!tp || dist > (def.boss?44:32) || home > (def.boss?47:38)) { RPG.enemyReturn(e); break; } e.targetId=tp.id;face(tx, tz);sp=dist<Math.max(e.r+.8,def.range*.68)?0:def.speed*RPG.slowFactor(e); if (dist < def.range && e.t > .4 && RPG.canWindup(e,w.ens,tp.id)&&!wallBetween(e.x,e.z,tp.x,tp.z)) { RPG.enemyWindup(e,dist);sp=0; } break;
+    case 'windup': if (!tp||dist>def.range+5){e.state='recover';e.t=0;break;} const windup=RPG.enemyWindupTime(e,def);if (tp&&e.t<windup*.58) face(tx, tz, 12); if (e.t > windup) { e.state = 'charge'; e.t = 0; e.dx = Math.sin(e.yaw); e.dz = Math.cos(e.yaw); e.hs = new Set(); } break;
+    case 'charge': {charged=true;const shape=RPG.enemyAttackShape(e);sp=shape.travel?def.charge:0;e.x += e.dx * sp * dt; e.z += e.dz * sp * dt;
+      for (const p of w.players.values()) { if (p.dead || e.hs.has(p.id) || e.state !== 'charge'||W.floor(p.x,p.z)!==W.floor(e.x,e.z)) continue;
+        if (RPG.enemyAttackHits(e,p.x,p.z,.45) && W.clearSegment(prevX,prevZ,e.x,e.z,e.r) && !wallBetween(e.x,e.z,p.x,p.z)) { e.hs.add(p.id); const r = hurt(w, p, Math.round(def.damage*shape.damage), shape.travel?prevX:e.x, shape.travel?prevZ:e.z,null,e);
+          if(e.def.boss&&(r==='parry'||r==='block'))e.contributors.add(p.id); if (shape.travel&&r === 'parry') { e.state = 'stun'; e.t = 0; e.pst = def.posture; } else if (shape.travel&&r === 'block') { e.state = 'recover'; e.t = 0; } } }
+      if (e.t > shape.active && e.state === 'charge') { e.state = 'recover'; e.t = 0; } break;}
     case 'recover': if (e.t > def.recover) { e.state = 'chase'; e.t = 0; } break;
     case 'hurt': if (e.t > .25) { e.state = 'chase'; e.t = 0; } break;
     case 'stun': if (e.t > 1.5) { e.state = 'chase'; e.t = 0; } break;
@@ -214,7 +214,7 @@ function stepWorld(w, dt) { const t = now();
       if(elapsed>=d.w+d.a+d.r)p.atk=null;
     } }
   for (const e of w.ens) ai(w, e, dt, t); w.spaceClock=(w.spaceClock||0)+dt;if(w.spaceClock>=.10){RPG.separateEnemies(w.ens);w.spaceClock=0;} }
-function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.atk?(p.atk.d.hv?'heavy':'attack'+(Number(p.atk.d.key?.[1])||0)):p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0,p.atk?clamp((now()-p.atk.t0)/(p.atk.d.w+p.atk.d.a+p.atk.d.r),0,1):null,p.jump?.count||0]);
+function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.atk?(p.atk.d.hv?'heavy':'attack'+(Number(p.atk.d.key?.[1])||0)):p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0,p.atk?clamp((now()-p.atk.t0)/(p.atk.d.w+p.atk.d.a+p.atk.d.r),0,1):null,p.jump?.count||0,p.rpg.talents||{}]);
   const es = w.ens.map(e => [r2(e.x), r2(e.z), r2(e.yaw), e.state, e.hp, e.mhp,e.type,e.pattern||'charge']);
   for (const p of w.players.values()) {send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(staminaForClient(p)),RPG.stats(p.rpg).maxHp,r2(p.jump?.height||0),p.jump?.count||0,r2(p.jump?.vy||0),r2(p.jump?.air||0),r2(RPG.restoreMana(p.rpg,p.mana)),...remainingArts(p),p.ward?.until>now()?Math.max(0,p.ward.capacity):0] });if(p.ownerUnlocked&&now()-(p.lastRoster??-10)>1){p.lastRoster=now();ownerRoster(p);}} }
 
@@ -370,6 +370,11 @@ function handle(p, m) { const t = now(), w = p.w;
       if(result.ok){if(result.reward?.levels)resizeVitals(p,before);persist(p);syncProfile(p,result.reward);save();}
       send(p.ws,{t:'notice',message:result.message});break;
     }
+    case 'talent':{
+      if(p.dead||!safe(p.x,p.z)||t-(p.lastTalent||-10)<.25)return;
+      p.lastTalent=t;const before=RPG.stats(p.rpg),result=RPG.talentAction(p.rpg,m.id,m.action);
+      if(result.ok){resizeVitals(p,before);persist(p);syncProfile(p);save();}
+      send(p.ws,{t:'notice',message:result.message});break;}
     case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
     case 'equip': if(!p.dead&&!p.draw&&(!p.atk||(!p.atk.d.skill&&!RPG.magicStyle(p.atk.d.style))||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'manaPotion': {if(p.dead||Date.now()<(p.manaPotionUntil||0))return;const mp=RPG.consumeMana(p.rpg,RPG.restoreMana(p.rpg,p.mana));if(mp===null)return;p.mana=mp;p.manaPotionUntil=Date.now()+12000;persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Elixir de mana utilizado.'});break;}
@@ -377,6 +382,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'rez': if (!p.dead) return; p.dead = false;p.wound=null;p.ward=null; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
 const ASSETS={
+ ...Object.fromEntries(['cover','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon'].map(n=>['/bestiary/'+n+'.webp',['bestiary/'+n+'.webp','public/bestiary/'+n+'.webp','image/webp']])),
  '/media-manifest.js':['media-manifest.js','public/media-manifest.js','application/javascript; charset=utf-8'],
  '/polish.js':['polish.js','public/polish.js','application/javascript; charset=utf-8'],
  '/polish.css':['polish.css','public/polish.css','text/css; charset=utf-8'],
@@ -393,8 +399,9 @@ const ASSETS={
  '/motion.json':['motion.json','public/assets/motion.json','application/json'],
   '/rpg.js':['rpg.js','public/rpg.js','application/javascript; charset=utf-8'],
   '/weapons.js':['weapons.js','public/weapons.js','application/javascript; charset=utf-8'],
+  '/creatures.js':['creatures.js','public/creatures.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
-  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits','avatar-outfits','twin-weapon-models'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
+  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits','avatar-outfits','twin-weapon-models','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
 };
 const srv=http.createServer((req,res)=>{
@@ -413,9 +420,9 @@ const srv=http.createServer((req,res)=>{
  if(u==='/health'){res.writeHead(cloudConflict?503:200,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end(cloudConflict?'save conflict':'ok')}
  if(u==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-cache'});return res.end(JSON.stringify({name:'Aetherion Online',version:RPG.VERSION}))}
  if(!Object.prototype.hasOwnProperty.call(ASSETS,u)){res.writeHead(404);return res.end()}
- const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead((asset.endsWith('.glb')||asset==='motion.json'||asset.startsWith('media/'))?404:500);return res.end('erro')}const tag='"'+RPG.VERSION+'-'+asset+'-'+bin.length+'"';
+ const [asset,file,type]=ASSETS[u],done=(err,bin)=>{if(err){res.writeHead((asset.endsWith('.glb')||asset==='motion.json'||asset.startsWith('media/')||asset.startsWith('bestiary/'))?404:500);return res.end('erro')}const tag='"'+RPG.VERSION+'-'+asset+'-'+bin.length+'"';
  if(req.headers['if-none-match']===tag){res.writeHead(304,{'ETag':tag,'Cache-Control':'no-cache'});return res.end();}
- res.writeHead(200,{'Content-Type':type,'Content-Length':bin.length,'ETag':tag,'Cache-Control':asset==='three.min.js'||asset.startsWith('media/')?'public, max-age=3600':'no-cache','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bin)};
+ res.writeHead(200,{'Content-Type':type,'Content-Length':bin.length,'ETag':tag,'Cache-Control':asset==='three.min.js'||asset.startsWith('media/')||asset.startsWith('bestiary/')?'public, max-age=3600':'no-cache','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:bin)};
  if(sea?.isSea()){try{done(null,Buffer.from(sea.getAsset(asset)))}catch(err){done(err)}}else if(process.env.AETHERION_WEB_ASSETS==='1'&&(asset.endsWith('.glb')||asset==='motion.json'))browserAsset(asset).then(bin=>done(null,bin),done);else fs.readFile(path.join(__dirname,file),(err,bin)=>{if(err&&(asset.endsWith('.glb')||asset==='motion.json'))browserAsset(asset).then(v=>done(null,v),()=>done(err));else done(err,bin)});
 });
 const wss = new WebSocketServer({ server: srv, maxPayload: 2048 });

@@ -48,16 +48,16 @@ function initAtlas(RPG){
   grid.replaceChildren();for(const b of tabs.querySelectorAll('button'))b.classList.toggle('selected',b.dataset.tab===tab);
   $('atlasIntro').textContent=tab==='field'?'Criaturas que já habitam Aetherion. Estude os níveis e as recompensas antes da próxima caça.':'Ilustrações do arquivo de criaturas: inspirações para futuras regiões, ainda não são inimigos jogáveis.';
   panel.classList.toggle('concept',tab==='archive');
-  function card(name,detail,img,bg){const c=document.createElement('article');c.className='atlasCard';const pic=document.createElement('div');pic.className='atlasPic';if(bg)pic.style.backgroundImage='linear-gradient(0deg,#09121dec,#101b2240),url("'+path('bg-'+bg+'.webp')+'")';if(img){const i=new Image();i.loading='lazy';i.src=path(img);i.alt='';i.onerror=()=>i.remove();pic.append(i)}else{const icon=document.createElement('span');icon.textContent='✦';pic.append(icon);}const body=document.createElement('div');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=detail;body.append(h,p);c.append(pic,body);grid.append(c)}
-  if(tab==='field')for(const [id,m] of Object.entries(RPG.MONSTERS)){const sprite=['golem','luminaSentinel'].includes(id)?'ice-idle.webp':null;
-   card(m.name,'Nv. '+m.level+'  •  '+m.hp+' PV  •  '+m.xp+' XP  •  '+m.gold+' ouro',sprite,id.startsWith('lumina')?'beach':m.level>=12?'grave':'ranch');}
+  function card(name,detail,img,bg){const c=document.createElement('article');c.className='atlasCard';const pic=document.createElement('div');pic.className='atlasPic';if(bg)pic.style.backgroundImage='linear-gradient(0deg,#09121dec,#101b2240),url("'+path('bg-'+bg+'.webp')+'")';if(img){const i=new Image();i.loading='lazy';i.src=img.startsWith('bestiary/')?'/'+img:path(img);i.alt='';i.onerror=()=>i.remove();pic.append(i)}else{const icon=document.createElement('span');icon.textContent='✦';pic.append(icon);}const body=document.createElement('div');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=detail;body.append(h,p);c.append(pic,body);grid.append(c)}
+  if(tab==='field')for(const [id,m] of Object.entries(RPG.MONSTERS)){const entry=window.AetherionCreatures?.CATALOG[id];const sprite=entry?'bestiary/'+entry.file+'.webp':['golem','luminaSentinel'].includes(id)?'ice-idle.webp':null;
+   card(m.name,(m.boss?'CHEFE · ':'')+'Nv. '+m.level+'  •  '+m.hp+' PV  •  '+m.xp+' XP  •  '+m.gold+' ouro',sprite,id.startsWith('lumina')?'beach':m.level>=12?'grave':'ranch');}
   else atlasNames.forEach((name,i)=>card(name,'Arquivo de criaturas', 'creature-'+(i+1)+'.webp',['ranch','grave','beach','throne'][Math.floor(i/8)]));
  }
  tabs.onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}};render();
 }
 let lastPortrait='';
 function target(e){
- const type=e?.type;if(!type||!['golem','luminaSentinel'].includes(type)){if(lastPortrait){$('enemyArt').hidden=true;$('enemyArt').removeAttribute('src');lastPortrait='';}return;}
+ const type=e?.type,entry=window.AetherionCreatures?.CATALOG[type];if(entry){const img='bestiary/'+entry.file+'.webp';if(lastPortrait!==img){lastPortrait=img;$('enemyArt').src='/'+img;$('enemyArt').hidden=false;}return;}if(!type||!['golem','luminaSentinel'].includes(type)){if(lastPortrait){$('enemyArt').hidden=true;$('enemyArt').removeAttribute('src');lastPortrait='';}return;}
  const clip={windup:'battlecry',charge:'attack_01',hurt:'hit',stun:'hit',chase:'run',return:'walk_forward',dead:'death'}[e.state]||'idle';
  if(clip!==lastPortrait){lastPortrait=clip;$('enemyArt').src=path('ice-'+clip+'.webp');$('enemyArt').hidden=false;}
 }

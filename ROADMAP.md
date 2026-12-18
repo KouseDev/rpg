@@ -4,6 +4,7 @@
 Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
+- **0.10.0 — Ascensão de Vesper:** oito modelos otimizados, 20 variantes, dragão no quarto andar, chefes com áreas de ataque, 69 missões, talentos e nova apresentação. Próximo: medir FPS e latência em hardware real, polir poses e telegráficos, criar dungeons de grupo.
 - **0.9.1 — Aliança Arcana:** sete estilos, 28 artes, efeitos elementais, maestria 1–10, curandeiro, grupos por convite, elixir de mana, proteção e progressão cooperativa. Próximo: balanceamento de chefes em grupo, visual de conjurações em GPU, árvores de especialização e dungeons.
 - **0.9.0 — Artes de Combate e Arcana:** correção visual do fio, seis estilos, doze artes originais, mana, cajados progressivos, recarga persistida por slot e efeitos limitados. Próximo: playtest de poses/latência, balancear artes e custo.
 - **0.8.5 — Ofícios e Empunhaduras:** postos de trabalho fixos, golpe de martelo na bigorna, serviços em localizações sincronizadas e correção das mãos/armas. Próximo: validar cidade, ofícios e combate com o grupo online.
