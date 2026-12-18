@@ -8,8 +8,8 @@ const exits=[
  {name:'Portão Leste',short:'L',x:36,z:-9.5,turn:Math.PI/2,desc:'Brejo de Lúmen'},
  {name:'Portão Oeste',short:'O',x:-36,z:-9.5,turn:Math.PI/2,desc:'Floresta de Eldryn'}
 ];
-// Closed, decorative dwellings from the provided modular house, with distinct roofs.
-// Their ground-level body and bay are colliders; upper eaves are not solid floor.
+// Residências com base retangular; dimensões idênticas no cliente e servidor.
+const HOUSE={w:4.14,d:6.16,h:2.77,roof:1.65};
 const houses=[
  {x:-25,z:10,s:1.42,turn:Math.PI,variant:'Red'},
  {x:-12,z:14,s:1.25,turn:Math.PI,variant:'Moss'},
@@ -87,7 +87,7 @@ const towers=[-36,36].flatMap(x=>[-41.5,22.5].map(z=>({model:'Tower_Castle_Corne
 const blocks=[];
 function worldPoint(d,x,z){const s=d.s||1,c=Math.cos(d.turn||0),t=Math.sin(d.turn||0);return [d.x+s*(x*c+z*t),d.z+s*(-x*t+z*c)]}
 function rect(d,x0,z0,x1,z1,h){const v=[[x0,z0],[x0,z1],[x1,z0],[x1,z1]].map(p=>worldPoint(d,...p));blocks.push([Math.min(...v.map(p=>p[0])),Math.min(...v.map(p=>p[1])),Math.max(...v.map(p=>p[0])),Math.max(...v.map(p=>p[1])),h*(d.s||1)])}
-for(const d of houses){rect(d,-2.07,-3.08,2.07,3.08,3.25);rect(d,2.07,-.66,2.84,.95,2.1)}
+for(const d of houses)rect(d,-HOUSE.w/2,-HOUSE.d/2,HOUSE.w/2,HOUSE.d/2,HOUSE.h+HOUSE.roof);
 for(const d of halls){
  const a=d.w/2,b=d.d/2,t=.34,e=d.door/2;
  rect(d,-a,-b,-a+t,b,d.h);rect(d,a-t,-b,a,b,d.h);rect(d,-a,-b,a,-b+t,d.h);
@@ -112,5 +112,5 @@ const safe=(x,z)=>x>=bounds.x0+1.5&&x<=bounds.x1-1.5&&z>=bounds.z0+1.5&&z<=bound
 // Flat ground under every modular building and gate. The world beyond is unchanged.
 const terrainDistance=(x,z)=>Math.max(bounds.x0-2-x,x-bounds.x1-2,bounds.z0-2-z,z-bounds.z1-2);
 function channel(x,z){const a=Math.max(0,1-Math.abs(z-27.5)/3),b=Math.max(0,Math.min(1,(15-Math.abs(x))/2)),c=Math.max(0,Math.min(1,(Math.abs(x)-2.65)/.7));return -.82*a*b*c;}
-return {bounds,houses,halls,stations,stationSolids,plaza,roads,walls,towers,blocks,cameraBounds,worldPoint,safe,terrainDistance,channel,blocked,clearSegment,exits,cell,rawHeight,floorHeight};
+return {bounds,HOUSE,houses,halls,stations,stationSolids,plaza,roads,walls,towers,blocks,cameraBounds,worldPoint,safe,terrainDistance,channel,blocked,clearSegment,exits,cell,rawHeight,floorHeight};
 });

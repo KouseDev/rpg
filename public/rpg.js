@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.11.0', MAX_LEVEL=85, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.11.1', MAX_LEVEL=85, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -584,8 +584,27 @@
   if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active',completed:int(saved.completed,0,999999,saved.state==='claimed'?1:0)};}}
   const upgrades={};if(r.upgrades&&typeof r.upgrades==='object')for(const id of Object.keys(inv)){if(ITEMS[id].slot&&own(r.upgrades,id)){const rank=int(r.upgrades[id],0,5,0);if(rank)upgrades[id]=rank;}}
   const mastery={};for(const style of Object.keys(STYLES)){const xp=int(r.mastery?.[style],0,900,0);if(xp)mastery[style]=xp;}
-  const talents=restoreTalents({level},r.talents);const secretUnlocked=r.secretUnlocked===true;const result={secretUnlocked,talents,mastery,upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance,secretUnlocked)};refreshQuestItems(result);return result;
+  const talents=restoreTalents({level},r.talents);const secretUnlocked=r.secretUnlocked===true;const homes=Array.isArray(r.homes)?[...new Set(r.homes.filter(id=>WORLD.homeAt(id)))]:[];const home=homes.includes(r.home)&&WORLD.homeAt(r.home)?.safe?r.home:null;const homeRestUntil=Number.isFinite(r.homeRestUntil)?Math.max(0,Math.min(r.homeRestUntil,Date.now()+60000)):0;const result={homes,home,homeRestUntil,secretUnlocked,talents,mastery,upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance,secretUnlocked)};refreshQuestItems(result);return result;
  }
+ function houseAction(p,id,action,ctx={}){
+  const fail=message=>({ok:false,message}),h=WORLD.homeAt(id);
+  if(!h||!WORLD.homeNear(id,ctx.x,ctx.z)||h.floor>unlockValue(ctx.unlocked))return fail('Aproxime-se da porta do imóvel.');
+  const mine=p.homes.includes(id);
+  if(action==='buy'){
+   if(mine||ctx.occupied)return fail('Este imóvel já tem proprietário.');
+   if(p.gold<h.price)return fail('Ouro insuficiente.');
+   p.gold-=h.price;p.homes.push(id);return {ok:true,message:'Casa comprada! A propriedade foi registrada.'};
+  }
+  if(!mine)return fail('Esta casa não pertence a você.');
+  if(action==='bind'){if(!h.safe)return fail('Apenas moradias em zonas seguras podem ser pontos de renascimento.');p.home=id;return {ok:true,message:'Ponto de renascimento definido.'};}
+  if(action==='rest'){
+   if(ctx.danger)return fail('Afaste as ameaças antes de descansar.');
+   if(!Number.isFinite(ctx.now)||ctx.now<p.homeRestUntil)return fail('Aguarde o intervalo de descanso.');
+   p.homeRestUntil=ctx.now+60000;return {ok:true,message:'Descanso concluído. Vida, stamina e mana restauradas.'};
+  }
+  return fail('Ação inválida.');
+ }
+ function homeSpawn(p,unlocked){const h=WORLD.homeAt(p.home);return h&&p.homes.includes(h.id)&&h.safe&&h.floor<=unlockValue(unlocked)&&WORLD.free(h.doorX,h.doorZ)?[h.doorX,h.doorZ]:[0,0];}
  const FORGE_NPCS=Object.freeze({smith:1,luminaTrader:2,solarSmith:3,vesperSmith:4,thalorSmith:5,nharisSmith:6,noctharSmith:7});
  const forgeTier=level=>level<18?1:level<26?2:level<34?3:level<48?4:level<59?5:level<71?6:7;
  const forgeMaterial=level=>level<6?'gel':level<18?'shard':level<26?'crystal':level<34?'sunstone':level<48?'ember':level<59?'amberSap':level<71?'soulFragment':'onyxScale';
@@ -824,5 +843,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,MAX_FLOORS,FINAL_BOSS,TALENTS,talentRank,talentBudget,talentPoints,talentAction,ATTACK_PATTERNS,enemyAttackShape,enemyAttackHits,enemyWindupTime,STYLES,SKILL_KEYS,MAX_COOLDOWN,SKILLS,magicStyle,sameParty,masteryRank,masteryAward,healAmount,supportTargets,wardCapacity,absorbWard,slowFactor,applySlow,castKind,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,consumeMana,manaPotionHeal,restoreManaPotionUntil,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
+ return {VERSION,houseAction,homeSpawn,MAX_FLOORS,FINAL_BOSS,TALENTS,talentRank,talentBudget,talentPoints,talentAction,ATTACK_PATTERNS,enemyAttackShape,enemyAttackHits,enemyWindupTime,STYLES,SKILL_KEYS,MAX_COOLDOWN,SKILLS,magicStyle,sameParty,masteryRank,masteryAward,healAmount,supportTargets,wardCapacity,absorbWard,slowFactor,applySlow,castKind,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,consumeMana,manaPotionHeal,restoreManaPotionUntil,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

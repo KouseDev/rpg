@@ -14,7 +14,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
  function cyl(g,m,x,y,z,w,h,d){return mesh(g,cylGeo,m,x,y,z,w,h,d)}
  function cone(g,m,x,y,z,w,h,d){return mesh(g,coneGeo,m,x,y,z,w,h,d)}
  // Consolidate prototype parts using equal material and geometry, not one draw per object.
- function normalize(group){group.updateMatrixWorld(true);const b=new T.Box3().setFromObject(group),s=b.getSize(v3(0,0,0)),c=b.getCenter(v3(0,0,0));const result=new T.Group();group.position.set(-c.x/Math.max(s.x,.001),-b.min.y/Math.max(s.y,.001),-c.z/Math.max(s.z,.001));group.scale.set(1/Math.max(s.x,.001),1/Math.max(s.y,.001),1/Math.max(s.z,.001));result.add(group);return result;}
+ function normalize(group){const result=new T.Group(),pivot=new T.Group();result.add(pivot);pivot.add(group);result.updateMatrixWorld(true);const b=new T.Box3().setFromObject(group),s=b.getSize(v3(0,0,0)),c=b.getCenter(v3(0,0,0));pivot.scale.set(1/Math.max(s.x,.001),1/Math.max(s.y,.001),1/Math.max(s.z,.001));pivot.position.set(-c.x*pivot.scale.x,-b.min.y*pivot.scale.y,-c.z*pivot.scale.z);result.updateMatrixWorld(true);return result;}
  function tree(kind,floor){
   const g=new T.Group(),pine=kind==='pine',silver=kind==='silverTree',ash=kind==='emberTree',l=ash?emberLeaf:silver?silverLeaf:floor===3?goldLeaf:leaf;
   if(pine){cyl(g,bark,0,.40,0,.12,.8,.12);for(let i=0;i<5;i++)cone(g,l,0,.38+i*.124,0,1-i*.14,.42,1-i*.14);}
@@ -63,10 +63,20 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
    else{box(g,floor===2?silverLeaf:cream,0,.48,0,.56,.65,.49);}
    cyl(g,wood,0,.06,0,.84,.12,.80);cyl(g,wood,0,.45,0,.12,.8,.12);if(kind==='peasantoutfit')sphere(g,wood,0,.96,0,.24,.22,.36);
   }else if(kind.startsWith('house')){
-   box(g,stone,0,.09,0,.94,.18,.94);box(g,cream,0,.39,0,.86,.67,.86);
-   const roof=cone(g,mat(floor===4?0x6e4a4c:0x9b5743),0,.83,0,1.41,.40,1.41);roof.rotation.y=Math.PI/4;
-   box(g,wood,0,.26,.445,.22,.46,.035);for(const x of [-.29,.29])box(g,glass,x,.49,.45,.17,.20,.035);
-  }else if(kind==='streetlamp'){
+   const color={1:0x945039,2:0x466e85,3:0x95623d,4:0x66505d,5:0x46684a,6:0x51566f,7:0x53758d}[floor];
+   const roofing=mat(color,{side:T.DoubleSide}),wall=mat(floor===6?0xa2a0b0:0xdbc69c),trim=wood;
+   // Exact 1×1 foundation; everything is modeled within that footprint.
+   box(g,s,0,.065,0,1,.13,1);box(g,wall,0,.39,0,.98,.54,.98);
+   const roofGeo=new T.BufferGeometry(),verts=[-.5,.66,-.5,.5,.66,-.5,0,1,-.5,-.5,.66,.5,.5,.66,.5,0,1,.5],idx=[0,3,2,2,3,5,1,2,4,2,5,4,0,2,1,3,4,5];
+   roofGeo.setAttribute('position',new T.Float32BufferAttribute(verts,3));roofGeo.setIndex(idx);roofGeo.computeVertexNormals();
+   mesh(g,roofGeo,roofing);
+   for(const z of [-.492,.492]){box(g,trim,0,.64,z,.99,.045,.014);box(g,trim,0,.14,z,.99,.035,.014);
+    for(const x of [-.46,.46])box(g,trim,x,.38,z,.065,.51,.014);}
+   box(g,trim,0,.288,.493,.25,.38,.014);box(g,dark,0,.286,.5,.19,.33,.013);
+   for(const x of [-.30,.30]){box(g,trim,x,.435,.494,.18,.22,.012);box(g,glass,x,.435,.499,.13,.17,.006);box(g,trim,x,.435,.503,.022,.17,.006);box(g,trim,x,.435,.503,.13,.020,.006);}
+   for(const side of [-1,1]){box(g,trim,side*.492,.64,0,.014,.045,.99);box(g,glass,side*.498,.43,-.14,.008,.16,.25);}
+   // Keep normalized dimensions exact and avoid stretching imported root transforms.
+  }else if(kind==='bench'){box(g,wood,0,.74,0,1,.18,1);for(const z of [-.35,.35]){box(g,wood,0,.34,z,.80,.68,.10);box(g,dark,0,.10,z,.95,.12,.17);}}else if(kind==='streetlamp'){
    cyl(g,stone,0,.07,0,.42,.14,.42);cyl(g,wood,0,.45,0,.15,.85,.15);box(g,wood,0,.87,0,.45,.12,.45);sphere(g,glass,0,.79,0,.37,.19,.37);
   }else if(kind==='well'){
    cyl(g,stone,0,.23,0,.94,.46,.94);for(const x of [-.38,.38])box(g,wood,x,.57,0,.09,.74,.10);cone(g,wood,0,.88,0,1.25,.30,1.1);
@@ -98,10 +108,10 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   }
   for(const c of chunks.values())for(const [key,placements] of c.buckets){
    const first=placements[0];let source=cache.get(key);
-   if(!source){source=villageFurniture[first.kind]||(!moreAuthored.has(first.kind)&&templates[first.kind]?templates[first.kind]:generated(first.kind,first.floor));source.updateMatrixWorld(true);cache.set(key,source);}
+   if(!source){source=isHouse(first)?generated(first.kind,first.floor):villageFurniture[first.kind]||(!moreAuthored.has(first.kind)&&templates[first.kind]?normalize(templates[first.kind].clone(true)):generated(first.kind,first.floor));source.updateMatrixWorld(true);cache.set(key,source);}
    if(isHouse(first)){
     const foundation=new T.InstancedMesh(boxGeo,stone,placements.length);foundation.castShadow=foundation.receiveShadow=true;foundation.frustumCulled=false;
-    for(let i=0;i<placements.length;i++){const p=placements[i],base=support(p);foundation.setMatrixAt(i,placeMatrix.compose(pos.set(p.x,(base.top+base.bottom)/2,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set((p.baseW||p.w)*.98,base.height+.08,(p.baseD||p.d)*.98)));}
+    for(let i=0;i<placements.length;i++){const p=placements[i],base=support(p);foundation.setMatrixAt(i,placeMatrix.compose(pos.set(p.x,(base.top+base.bottom)/2,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set((p.baseW||p.w),base.height+.08,(p.baseD||p.d))));}
     foundation.instanceMatrix.needsUpdate=true;c.group.add(foundation);if(PERF){const bounds=PERF.instanceBounds(T,foundation);c.bounds.push({mesh:foundation,bounds});c.box.union(bounds);PERF.pruneHidden(foundation);}
    }
    // Combine duplicate prototype meshes that share one geometry/material, e.g. tree foliage.
@@ -143,7 +153,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   for(const p of W.livingProps){if(p.floor!==floor)continue;
    if(!cache.has(p.kind))cache.set(p.kind,cheapPrototype(p.kind,floor));
    const base=support(p),o=cache.get(p.kind).clone(true);o.position.set(p.x,base.top-.04,p.z);
-   if(isHouse(p))box(root,stone,p.x,(base.top+base.bottom)/2,p.z,(p.baseW||p.w)*.98,base.height+.08,(p.baseD||p.d)*.98,p.turn);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
+   if(isHouse(p))box(root,stone,p.x,(base.top+base.bottom)/2,p.z,(p.baseW||p.w),base.height+.08,(p.baseD||p.d),p.turn);o.rotation.y=p.turn;o.scale.set(p.w,p.h,p.d);root.add(o);
   }
   const batch=PERF.bakeStatic(T,root,28);batch.name='Lightweight scenery '+floor;world.add(batch);cheapFloors.set(floor,batch);return batch;
  }
@@ -152,7 +162,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
  function enqueue(){if(!rebuildQueued){rebuildQueued=true;setTimeout(()=>{rebuildQueued=false;rebuild();},0)}}
  function ensureDetailed(){
   if(detailedRequested)return;detailedRequested=true;rebuild();
-  getAsset('village-furniture').then(g=>{if(!g)return;for(const o of g.children){if(['bench','crate','barrel','bucket'].includes(o.name))villageFurniture[o.name]=normalize(o.clone(true));}assetStatus.villageFurniture=Object.keys(villageFurniture).length;enqueue()});
+  getAsset('village-furniture').then(g=>{if(!g)return;for(const o of g.children){if(['bench','crate','barrel','bucket'].includes(o.name)){const clone=o.clone(true);if(o.name==='bench')clone.rotation.y+=Math.PI/2;villageFurniture[o.name]=normalize(clone);}}assetStatus.villageFurniture=Object.keys(villageFurniture).length;enqueue()});
   getAsset('living-props').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.props=true;for(const add of boatRequests)add(g);enqueue()});
   getAsset('living-outfits').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.outfits=true;enqueue()});
   getAsset('living-people').then(g=>{if(g)addResidents(g)});
@@ -183,8 +193,8 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   waterMaterial.vertexShader=waterMaterial.vertexShader.replace('; #include',';\n#include');
   const surface=new T.Mesh(new T.CircleGeometry(p.r,64),waterMaterial);const simpleWater=new T.MeshBasicMaterial({color:p.lava?0xac4d25:p.floor===2?0x4a929e:0x397b99});surface.rotation.x=-Math.PI/2;g.add(surface);waterUniforms.push(uniforms);
   const rocks=new T.InstancedMesh(ballGeo,p.lava?dark:stone,34);rocks.receiveShadow=true;rocks.frustumCulled=false;const rand=W.rng(Math.floor(p.x*17+p.z));
-  for(let i=0;i<34;i++){const a=i/34*Math.PI*2,rr=p.r+.05+rand()*.18,x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=.70+rand()*.46,y=Math.max(p.y+.03,W.H(p.x+x,p.z+z));
-   rocks.setMatrixAt(i,placeMatrix.compose(pos.set(x,y-p.y+.04,z),quat.setFromAxisAngle(yawAxis,a),scale.set(s,.48+rand()*.31,s*.85)));}
+  for(let i=0;i<34;i++){const a=i/34*Math.PI*2,rr=p.r+.05+rand()*.18,x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=.70+rand()*.46,y=W.H(p.x+x,p.z+z);
+   rocks.setMatrixAt(i,placeMatrix.compose(pos.set(x,y-p.y-.08,z),quat.setFromAxisAngle(yawAxis,a),scale.set(s,.48+rand()*.31,s*.85)));}
   g.add(rocks);
   if(!p.lava){const angle=rand()*6.28;for(let i=0;i<12;i++){const a=i*2.39996,rr=p.r*(.80+rand()*.08),x=Math.cos(a)*rr,z=Math.sin(a)*rr;const reed=cyl(g,leaf,x,.17,z,.08,.34,.08);reed.rotation.z=(i%3-1)*.19;const top=sphere(g,goldLeaf,x,.34,z,.12,.10,.12);if(i%3===0)sphere(g,p.floor===2?silverLeaf:leaf,x*.88,.035,z*.88,.46,.045,.37);}
    boatRequests.push(asset=>{const source=asset?.getObjectByName('boat');if(!source)return;const boat=source.clone(true);boat.scale.set(1.2,.58,2.25);boat.position.set(Math.cos(angle)*p.r*.63,-.10,Math.sin(angle)*p.r*.63);boat.rotation.y=angle+Math.PI/2;g.add(boat);});

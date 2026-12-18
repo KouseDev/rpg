@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.1 Beta — Moradas dos Reinos (18/12/2026)
+- 40 propriedades com portas acessíveis: Aetheria, Solária e aldeias de exploração. Pressione E junto à porta para consultar o preço, comprar com ouro, descansar ou definir o renascimento em uma residência segura. Y (ou Inventário → Casas) abre as propriedades pessoais. O mapa completo destaca imóveis em amarelo e os próprios em verde. A compra é exclusiva por mundo e persiste inclusive quando o proprietário está offline. O solo tem save separado.
+- Propriedades são residências fechadas com serviços na porta; interiores mobiliáveis e visitas privadas ficam para uma etapa futura. Os salões públicos continuam acessíveis.
+- Casas substituídas por módulos coerentes, telhados unidos aos corpos, fundações e colisores retangulares com a mesma dimensão e rotação do modelo. Correção de normalização de modelos importados e eixo do banco; ornamentação pequena atravessável. Água rasa atravessável, pedras da margem assentadas; lava continua sólida.
+- E sem alvo não exibe avisos. Compra, descanso, renascimento e acesso ao andar conferidos no servidor; temporada 0.11.0 permanece arquivada e o procedimento automático de reset foi removido da inicialização. Nenhum novo reset.
+- Testes de geometria, UI, compra simultânea/exclusiva, persistência offline e reinício do servidor. Playtest visual em GPU e Render ainda necessário.
+
 ## 0.11.0 Beta — Sete Reinos (18/12/2026)
 - Expansão a sete andares: Thalor (bosque), Nharis (necrópole) e Nocthar (céus de gelo). 218 pontos de spawn, 38 variantes, 88 missões, nível 85. Primeira ilha povoada exclusivamente por javalis, lobos e slimes, incluindo variantes de elite e seu chefe. As outras ilhas têm espécies e faixas de dificuldade próprias.
 - Novas armas dos sete estilos, armaduras, materiais, forjas, mercados, refúgios, portais, missões e três chefes. O dragão de Nocthar usa o modelo fornecido, otimizado e articulado; o dragão de Vesper permanece em seu próprio andar, com área de batalha nivelada e correção vertical. Cada participante ainda conquista o andar individualmente.

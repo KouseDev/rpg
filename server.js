@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.11.0 Beta Sete Reinos.
+/* Aetherion Online — servidor 0.11.1 Beta Moradas dos Reinos.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -25,7 +25,6 @@ const ANIMS = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'attack', 
 /* ---- persistência (arquivo JSON, escrita atômica; senhas com scrypt + salt) ---- */
 const {cloudStore,SaveConflict}=require('./cloud-store');
 const cloud=cloudStore();
-const {resetSeason,shouldReset}=require('./reset-season');
 let DB = {}, dirty = false, saveFlight=null, cloudUnavailable=false, cloudConflict=false;
 if(!cloud){try { DB = JSON.parse(fs.readFileSync(DATA, 'utf8')); if (!DB || typeof DB !== 'object' || Array.isArray(DB)) throw new Error('Formato inválido'); } catch (e) { if (e.code !== 'ENOENT') throw new Error('Não foi possível ler o save; arquivo preservado: ' + e.message); }}
 function save() {
@@ -88,6 +87,25 @@ function partyAction(p,m,t){
  }
 }
 function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,stamina:staminaForClient(p),mana:RPG.restoreMana(p.rpg,p.mana),cooldowns:remainingArts(p),manaPotionCooldown:Math.max(0,((p.manaPotionUntil||0)-Date.now())/1000),reward}); }
+function houseOwner(w,id){
+ // Each record is authenticated and persisted per character/world. Offline owners count.
+ const prefix=w.code+'/';
+ for(const [key,record] of Object.entries(DB))if(key.startsWith(prefix)&&Array.isArray(record?.rpg?.homes)&&record.rpg.homes.includes(id))return key;
+ return null;
+}
+function housingAction(p,m,t){
+ const h=W.homeAt(m.id);
+ if(p.dead||!h||!W.homeNear(h.id,p.x,p.z)||h.floor>p.unlocked)return;
+ const status=(message='')=>{const owner=houseOwner(p.w,h.id);send(p.ws,{t:'housing',id:h.id,state:owner===p.key?'mine':owner?'taken':'available',message});};
+ if(m.action==='view'){status();return;}
+ if(!['buy','rest','bind'].includes(m.action))return;
+ if(t-(p.lastHousing??-10)<.25){status('Aguarde um instante.');return;}p.lastHousing=t;
+ if(cloudUnavailable||cloudConflict){status('Salvamento indisponível. Tente novamente.');return;}
+ const owner=houseOwner(p.w,h.id),danger=!safe(p.x,p.z)&&(t-(p.lastHurt??-100)<12||p.w.ens.some(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<15)||[...p.w.players.values()].some(q=>q!==p&&!q.dead&&!RPG.sameParty(p,q)&&Math.hypot(q.x-p.x,q.z-p.z)<8));
+ const result=RPG.houseAction(p.rpg,h.id,m.action,{x:p.x,z:p.z,unlocked:p.unlocked,occupied:!!owner,now:Date.now(),danger});
+ if(result.ok){if(m.action==='rest'){const v=RPG.stats(p.rpg);p.hp=v.maxHp;p.stm=v.maxStamina;p.mana=v.maxMana;p.wound=null;}persist(p);syncProfile(p);Promise.resolve(save()).then(ok=>status(ok?result.message:'Registro pendente: o armazenamento está indisponível.'));return;}
+ status(result.message);
+}
 function resizeVitals(p,before){const after=RPG.stats(p.rpg);if(!p.dead){p.hp=clamp(RPG.resizeResource(p.hp,before.maxHp,after.maxHp),1,after.maxHp);p.stm=RPG.resizeResource(p.stm,before.maxStamina,after.maxStamina);p.mana=RPG.resizeResource(p.mana,before.maxMana,after.maxMana);}}
 function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg;r.unlocked=p.unlocked;r.completed=p.completed===true; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp;r.mana=RPG.restoreMana(p.rpg,p.mana);r.cooldowns=RPG.restoreCooldowns(p.cooldowns);r.manaPotionUntil=RPG.restoreManaPotionUntil(p.manaPotionUntil); dirty=true; }
 function award(w,e,killer) {
@@ -123,7 +141,7 @@ function hurt(w, p, dmg, ex, ez, attacker=null,enemy=null) { const t = now(); if
    if(shield.absorbed){const supporter=w.players.get(p.ward?.by);if(supporter&&!supporter.dead&&supporter!==p&&RPG.sameParty(supporter,p)&&W.floor(supporter.x,supporter.z)===W.floor(enemy.x,enemy.z)&&enemy.contributors.has(p.id)&&Math.hypot(supporter.x-enemy.x,supporter.z-enemy.z)<=35){enemy.contributors.add(supporter.id);enemy.combatStyles??=new Map();enemy.combatStyles.set(supporter.id,'healer');}}
   }
   const loss=Math.min(p.hp,dmg);if(enemy&&loss>0){const old=p.wound,epoch=enemy.epoch||0;p.wound={enemy,epoch,until:t+18,amount:loss+(old?.enemy===enemy&&old.epoch===epoch&&old.until>t?old.amount:0)};}
-  p.hp = Math.max(0, p.hp - dmg); if (r === 'hit' || r === 'gbreak') {p.inv=t+.4;p.atk=null;p.draw=null;p.guard=false;}
+  if(dmg>0)p.lastHurt=t;p.hp = Math.max(0, p.hp - dmg); if (r === 'hit' || r === 'gbreak') {p.inv=t+.4;p.atk=null;p.draw=null;p.guard=false;}
   bc(w, { t: 'hurt', id: p.id, r, dmg, x: ex, z: ez, ...(attacker?{by:attacker.id,pvp:true}:{}) });
   if (p.hp <= 0) { p.dead = true; p.wound=null;p.ward=null;p.guard = false; p.atk = null;p.draw=null;p.jump=RPG.jumpState();p.y=H(p.x,p.z); bc(w, { t: 'died', id: p.id });if(attacker){send(attacker.ws,{t:'notice',message:'PvP: você derrotou '+p.name+'. Sem XP ou ouro.'});send(p.ws,{t:'notice',message:'PvP: você foi derrotado por '+attacker.name+'.'});} persist(p); save(); }
   return r; }
@@ -365,6 +383,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'portal': {if(p.dead||t-(p.lastPortal||-10)<1.25)return;const a=RPG.travel(p.x,p.z,p.unlocked);if(!a.ok){send(p.ws,{t:'notice',message:a.message});return;}
       p.lastPortal=t;p.ward=null;p.wound=null;[p.x,p.z]=a.position;p.jump=RPG.jumpState();p.y=H(p.x,p.z);p.atk=null;p.draw=null;p.guard=false;p.anim='idle';p.sp=0;p.inv=t+1;p.lastMv=t;persist(p);save();
       send(p.ws,{t:'travel',x:p.x,z:p.z,unlocked:p.unlocked,completed:p.completed,floor:a.to});break;}
+    case 'housing':housingAction(p,m,t);break;
     case 'npc': {
       if(p.dead||!RPG.npcNear(m.npc,p.x,p.z)){send(p.ws,{t:'notice',message:'Aproxime-se do NPC para interagir.'});break;}
       const before=RPG.stats(p.rpg);
@@ -381,7 +400,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'equip': if(!p.dead&&!p.draw&&(!p.atk||(!p.atk.d.skill&&!RPG.magicStyle(p.atk.d.style))||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'manaPotion': {if(p.dead||Date.now()<(p.manaPotionUntil||0))return;const mp=RPG.consumeMana(p.rpg,RPG.restoreMana(p.rpg,p.mana));if(mp===null)return;p.mana=mp;p.manaPotionUntil=Date.now()+12000;persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Elixir de mana utilizado.'});break;}
     case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;if(p.wound)p.wound.amount=Math.max(0,p.wound.amount-(hp-p.hp));p.hp=hp;persist(p);syncProfile(p);save();break; }
-    case 'rez': if (!p.dead) return; p.dead = false;p.wound=null;p.ward=null; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
+    case 'rez': if (!p.dead) return; p.dead = false;p.wound=null;p.ward=null; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); [p.x,p.z]=RPG.homeSpawn(p.rpg,p.unlocked); p.jump=RPG.jumpState();p.y=H(p.x,p.z); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: p.x, z: p.z }); persist(p);save();break; } }
 
 const ASSETS={
  ...Object.fromEntries(['cover','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon','beast-black-dragon'].map(n=>['/bestiary/'+n+'.webp',['bestiary/'+n+'.webp','public/bestiary/'+n+'.webp','image/webp']])),
@@ -445,7 +464,7 @@ let tick = 0;
 setInterval(() => { if(shuttingDown||cloudConflict)return;tick++; for (const w of worlds.values()) { if (!w.players.size) continue; stepWorld(w, 1 / 30); if (tick % 2 === 0) snapshot(w); } }, 1000 / 30);
 setInterval(() => { if(shuttingDown)return;for (const w of worlds.values()) for (const p of w.players.values()) { persist(p); } save(); }, 20000);
 async function startServer(port=PORT,host='0.0.0.0'){
- if(cloud){DB=await cloud.load();if(shouldReset(process.env)){const reset=resetSeason(DB);if(reset.changed){await cloud.write(reset.payload);DB=reset.payload;console.log('Temporada 0.11.0: '+reset.characters+' personagens reiniciados; cópia de segurança preservada.');}}console.log('Save cloud carregado.');}
+ if(cloud){DB=await cloud.load();console.log('Save cloud carregado.');}
  return new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(port,host,()=>{srv.removeListener('error',reject);console.log('Aetherion Online em http://localhost:'+srv.address().port);resolve(srv.address().port)});});
 }
 let shuttingDown=false;async function stopServer(){if(shuttingDown)return;shuttingDown=true;for(const w of worlds.values()){for(const p of w.players.values())persist(p);bc(w,{t:'shutdown'});}let ok=await save();if(cloud&&!ok&&!cloudConflict)ok=await save();setTimeout(()=>process.exit(ok?0:1),250);}

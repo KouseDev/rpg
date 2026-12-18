@@ -80,7 +80,7 @@ function baseHeight(x,z){if(x>1600){const f=FLOORS[Math.max(3,Math.min(7,Math.ro
 function bridgeHeight(x,z){return .13*sstep(23.9,24.6,z)*(1-sstep(30.4,31.1,z))*(1-sstep(2.45,2.75,Math.abs(x)));}
 
 // Small bounded basins: the terrain itself is lowered within the shoreline.
-function H(x,z){let h=baseHeight(x,z);for(const p of livingPools){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>p.r+2||Math.abs(dz)>p.r+2)continue;const d=Math.hypot(dx,dz);h=lerp(p.y-.75,h,sstep(p.r*.68,p.r+1.6,d));}return h;}
+function H(x,z){let h=baseHeight(x,z);for(const p of livingPools){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)>p.r+2||Math.abs(dz)>p.r+2)continue;const d=Math.hypot(dx,dz);h=lerp(p.y-(p.lava?.75:.36),h,sstep(p.r*.60,p.r+1.6,d));}return h;}
 // Original terrain stays unchanged. Elevated city surfaces only affect feet.
 function walkHeight(x,z){const h=Math.max(CITY.floorHeight(x,z),bridgeHeight(x,z)),ground=H(x,z);return h>0?Math.max(ground,CITY_BASE+h):ground}
 const nearHouse=(x,z,r)=>Math.hypot(x-HX,z-HZ)<r;
@@ -93,8 +93,8 @@ const rr=rng(60121);for(let i=0,n=0;i<14000&&n<650;i++){const x=(rr()-.5)*588,z=
 trees.forEach(t=>cir.push([t[0],t[1],.36*t[2],3*t[2]]));
 for(let t=0;t<108;t++){const cx=(R()-.5)*560,cz=(R()-.5)*560;if(Math.hypot(cx,cz)>RADIUS-5||CITY.terrainDistance(cx,cz)<5||nearHouse(cx,cz,12)||nearDecor(cx,cz))continue;for(let j=0,n=1+(R()*3|0);j<n;j++){const x=cx+(R()-.5)*5,z=cz+(R()-.5)*5;if(pathDist(x,z)<2.4||CITY.terrainDistance(x,z)<3||nearDecor(x,z))continue;rocks.push([x,z,.6+R()*1.5,R()*6.28,R()])}}
 rocks.forEach(r=>cir.push([r[0],r[1],r[2]*Math.min(.90+r[4]*.5,1.20-r[4]*.3)*.93,r[2]*(.65+r[4]*.4)]));
-const cosmeticCottageProps=[[HX+3.6,HZ+3.2],[HX+4.5,HZ+2.7],[HX-3.8,HZ+3.4]].map(([x,z])=>[x,z,.5,1]);cir.push(...cosmeticCottageProps);
-box.push([HX-3.25,HZ-2.75,HX+3.25,HZ+2.75,6]); // Solid footprint of the woodland cottage.
+const cosmeticCottageProps=[[HX+3.6,HZ+3.2],[HX+4.5,HZ+2.7],[HX-3.8,HZ+3.4]].map(([x,z])=>[x,z,.5,1]);cir.push(...cosmeticCottageProps); // reservadas apenas durante a geração
+box.push([HX-3.15,HZ-2.65,HX+3.15,HZ+2.65,5.8]); // Solid footprint of the woodland cottage.
 // OBB (local footprint + broad-phase AABB), measured at walking height in GLBs.
 function orientedBox(x,z,w,d,h,turn=0){
  const c=Math.cos(turn),s=Math.sin(turn),hw=w/2,hd=d/2,rx=Math.abs(c)*hw+Math.abs(s)*hd,rz=Math.abs(s)*hw+Math.abs(c)*hd;
@@ -179,7 +179,7 @@ function free(x,z,r=PLAYER_RADIUS){return clearSegment(x,z,x,z,r)}
 function recover(x,z,r=PLAYER_RADIUS){if(!Number.isFinite(x)||!Number.isFinite(z)||!floor(x,z))return [0,0];if(free(x,z,r))return [x,z];for(let d=.5;d<=12;d+=.5)for(let a=0;a<32;a++){const xx=x+Math.cos(a*Math.PI/16)*d,zz=z+Math.sin(a*Math.PI/16)*d;if(floor(xx,zz)===floor(x,z)&&free(xx,zz,r))return [xx,zz]}return (FLOORS[floor(x,z)]?.landing||[0,0]).slice()}
 // Extra scenery is generated only once, after the RPG has supplied its immutable
 // spawn/NPC positions. Same deterministic manifest and grid on host and clients.
-const livingProps=[],livingSites=[];
+const livingProps=[],livingSites=[],homes=[];
 // Small scenery is purely visual. Keep its footprint during procedural
 // placement so existing towns, spawns and quest landmarks stay in place.
 const passableProps=new Set(['garden','box','crate','barrel','hay','woodpile','pot','bucket','basin','bag','chest','bench','trough','stump','campfire','beacon','sign','rack','peasantoutfit','rangeroutfit']);
@@ -217,10 +217,10 @@ function populateLiving(protectedPoints=[]){
   const isTree=['pine','oak','silverTree','emberTree'].includes(kind);
   const ratios={house1:[.94,.99],house3:[.94,.94],house6:[.94,.94],house9:[.97,.94],house12:[.96,.95],house17:[.95,.99],box:[.98,1],crate:[1,1],hay:[.94,.99],woodpile:[.96,.98],trough:[1,.72],chest:[.98,1],bench:[.84,.93],cart:[.95,.88],cartbarrels:[.95,.88],fence:[.83,.68],peasantoutfit:[.84,.80],rangeroutfit:[.84,.80],rack:[.99,.94],canopy:[.94,.94],ruin:[1,1],sign:[.44,.46],streetlamp:[.42,.42]};
   const profile=ratios[kind],isBox=!!profile,rot=yaw;
-  const bw=w*(profile?.[0]||1),bd=d*(profile?.[1]||1);
+  const bw=w*(kind.startsWith('house')?1:profile?.[0]||1),bd=d*(kind.startsWith('house')?1:profile?.[1]||1);
   const footRadius=isTree?Math.min(w,d)*(kind==='emberTree'?.12:.075):kind==='pot'?Math.min(w,d)*.41:kind==='bucket'?Math.min(w,d)*.39:kind==='basin'?Math.min(w,d)*.45:kind==='well'?Math.min(w,d)*.47:Math.min(w,d)*.49;
   const col=isBox?orientedBox(x,z,bw,bd,h,rot):[x,z,footRadius,isTree?h*.74:h];
-  const solid=!passableProps.has(kind);livingProps.push({kind,x,z,floor:f,w,h,d,baseW:bw,baseD:bd,turn:rot,solid});
+  const solid=!passableProps.has(kind);livingProps.push({kind,x,z,floor:f,w,h,d,baseW:kind.startsWith('house')?w:bw,baseD:kind.startsWith('house')?d:bd,turn:rot,solid});
   (isBox?box:cir).push(col);insertCollider(col,isBox);if(!solid)placementOnly.add(col);
   return true;
  }
@@ -232,7 +232,7 @@ function populateLiving(protectedPoints=[]){
   if(floor(x+r+2,z)!==id||floor(x-r-2,z)!==id||floor(x,z+r+2)!==id||floor(x,z-r-2)!==id)continue;
   const y=baseHeight(x,z)-.12,range=Math.max(Math.abs(baseHeight(x+r,z)-baseHeight(x-r,z)),Math.abs(baseHeight(x,z+r)-baseHeight(x,z-r)));
   if(range>2.1)continue;
-  livingPools.push({floor:id,x,z,r,y,lava:id===4});const c=[x,z,r,.55];cir.push(c);insertCollider(c,false);break;
+  livingPools.push({floor:id,x,z,r,y,lava:id===4});const c=[x,z,r,.55];cir.push(c);insertCollider(c,false);if(id!==4)placementOnly.add(c);break;
  }}
  // Hand-selected placements first, for points in view on entry and along streets.
  const townPlans={
@@ -299,6 +299,28 @@ function populateLiving(protectedPoints=[]){
  // AI, combat, player movement, camera and server validation agree.
  for(const list of [cir,box])for(let i=list.length-1;i>=0;i--)if(placementOnly.has(list[i]))list.splice(i,1);
  grid.clear();cir.forEach(c=>insertCollider(c,false));box.forEach(c=>insertCollider(c,true));
+ function register(id,name,x,z,w,d,turn=0){
+  const f=floor(x,z),c=Math.cos(turn),s=Math.sin(turn),px=x+s*(d/2+.75),pz=z+c*(d/2+.75);
+  // A property is offered only if its visible front door has a reachable apron.
+  if(!free(px,pz,.34))return;
+  const price=Math.round((170+w*d*7)*(1+(f-1)*.85)/10)*10;
+  homes.push(Object.freeze({id,name,x,z,w,d,turn,floor:f,doorX:px,doorZ:pz,price,safe:safe(px,pz)}));
+ }
+ CITY.houses.forEach((h,i)=>register('aetheria-'+(i+1),'Residência de Aetheria '+(i+1),h.x,h.z,CITY.HOUSE.w*h.s,CITY.HOUSE.d*h.s,h.turn));
+ upperHouses.forEach((h,i)=>register('solaria-'+(i+1),'Residência de Solária '+(i+1),h.x,h.z,h.w,h.d));
+ register('casa-valen','Casa de Valen',HX,HZ,6.3,5.3);
+ for(const p of livingProps.filter(p=>p.kind.startsWith('house'))){
+  const i=homes.filter(h=>h.floor===p.floor).length+1;
+  register('rural-'+p.floor+'-'+Math.round(p.x*100)+'-'+Math.round(p.z*100),'Morada de '+FLOORS[p.floor].short+' '+i,p.x,p.z,p.w,p.d,p.turn);
+ }
 }
-return {PLAYER_RADIUS,RADIUS,F2,F3,F4,F5,F6,F7,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,walkSegment,movementSegment,cameraDistance,buildingBase,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad};
+function homeAt(id){return typeof id==='string'?homes.find(h=>h.id===id):undefined}
+function homeNear(id,x,z){
+ const h=homeAt(id);if(!h||floor(x,z)!==h.floor||!Number.isFinite(x)||!Number.isFinite(z))return false;
+ const dx=x-h.x,dz=z-h.z,c=Math.cos(h.turn),s=Math.sin(h.turn);
+ return dx*s+dz*c>=h.d/2+.12&&Math.hypot(x-h.doorX,z-h.doorZ)<=2.5&&clearSegment(x,z,h.doorX,h.doorZ,.20);
+}
+function nearestHome(x,z){return homes.filter(h=>homeNear(h.id,x,z)).sort((a,b)=>Math.hypot(x-a.doorX,z-a.doorZ)-Math.hypot(x-b.doorX,z-b.doorZ))[0]||null}
+
+return {PLAYER_RADIUS,RADIUS,F2,F3,F4,F5,F6,F7,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,walkSegment,movementSegment,cameraDistance,buildingBase,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad,homes,homeAt,homeNear,nearestHome};
 });

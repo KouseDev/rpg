@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.11.0 Beta — Sete Reinos</title>
+<title>Aetherion Online — 0.11.1 Beta — Moradas dos Reinos</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.11.0 Beta — Sete Reinos</span><h1>Aetherion<br>Online</h1><p>Dos campos de Valen à caldeira de Vesper. Reúna seu grupo, desenvolva sua especialização e enfrente os guardiões dos quatro reinos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.11.1 Beta — Moradas dos Reinos</span><h1>Aetherion<br>Online</h1><p>Dos campos de Valen à caldeira de Vesper. Reúna seu grupo, desenvolva sua especialização e enfrente os guardiões dos quatro reinos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Ascensão de Vesper</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -66,8 +66,9 @@
 </div><small>As alterações são salvas no servidor, afetam apenas o jogador selecionado e só podem ser feitas em uma zona segura. Chefes e conquistas continuam com as regras normais.</small><button class="owner-lock" id="ownerLock">Bloquear painel</button></div>
 </div></section></div>
 <div id="npcpanel" class="screen" role="dialog" aria-label="Interagir com NPC" inert><section class="card" aria-label="Interagir com NPC"><header><div><span id="npcRole"></span><h2 id="npcName"></h2></div><button id="npcClose">Voltar [E]</button></header><p id="npcDialogue"></p><div id="npcBalance"></div><nav id="npcTabs" class="tabs" aria-label="Serviços"></nav><div id="npcContent" class="panel-scroll"></div></section></div>
+<div id="housingPanel" class="screen" role="dialog" aria-label="Moradias" inert><section class="card"><header><div><span>Propriedades dos Reinos</span><h2 id="housingTitle">Minhas casas</h2></div><button id="housingClose">Voltar [Esc]</button></header><p id="housingBalance"></p><div id="housingContent" class="panel-scroll"></div></section></div>
 <div id="rpgpanel" class="screen" role="dialog" aria-label="Personagem e inventário" inert><section class="card" aria-label="Inventário do personagem"><header><h2>Personagem e inventário</h2><button id="rpgclose">Voltar [I]</button></header>
-<div id="profileStats"></div><nav id="inventoryTabs" class="tabs" aria-label="Inventário"><button data-inventory="gear" class="selected">Equipamento e itens</button><button data-inventory="talents">Talentos</button><button data-inventory="look">Aparência</button></nav>
+<div id="profileStats"></div><nav id="inventoryTabs" class="tabs" aria-label="Inventário"><button data-inventory="gear" class="selected">Equipamento e itens</button><button data-inventory="talents">Talentos</button><button data-inventory="look">Aparência</button><button id="myHouses">Casas [Y]</button></nav>
 <div class="panel-scroll" id="inventoryScroll"><div id="talentPanel" hidden><div class="talent-heading"><div><h3>Especialização</h3><p id="talentBalance"></p></div><button id="talentReset" class="secondary">Redistribuir</button></div><div id="talentGrid"></div><small>Um ponto a cada cinco níveis. Aprenda ou redistribua gratuitamente em uma zona segura.</small></div><div id="inventoryLook" hidden><h3>Aparência</h3><div id="lookPanel"><canvas id="avatarPreview" width="300" height="360"></canvas><div id="lookOptions"></div></div></div><div id="inventoryGear"><h3>Estilo de combate</h3><div id="styleInfo" class="style-info"></div><div id="masteryGuide"></div><div id="skillGuide"></div><div id="equipSlots"></div><h3>Itens</h3><div id="items"></div></div></div><small class="panel-foot">Em multiplayer, o mundo continua enquanto o inventário está aberto. Poções têm 8 s de recarga.</small></section></div>
 <div id="atlasPanel" class="screen" role="dialog" aria-label="Bestiário" inert><section class="card" aria-label="Bestiário"><header><h2>Bestiário de Aetherion</h2><button id="atlasClose">Voltar [B]</button></header><div id="atlasTabs"><button data-tab="field">Criaturas do mundo</button><button data-tab="archive">Arquivo de ilustrações</button></div><p id="atlasIntro"></p><div id="atlasGrid" class="panel-scroll"></div></section></div>
 <div id="expeditionPanel" class="screen" role="dialog" inert aria-label="Atlas e diário de missões"><section class="expedition-card"><header class="expedition-header"><div><small>EXPLORAÇÃO E PROGRESSÃO</small><h2 id="expeditionTitle">Atlas dos Reinos</h2></div><button id="expeditionClose">Fechar · Esc</button></header><nav id="expeditionTabs"><button data-view="map" class="selected">Mapa [M]</button><button data-view="journal">Diário [U]</button></nav><div class="panel-scroll" id="expeditionScroll"><div id="mapView"><div id="floorTabs"></div><div class="map-layout"><div class="mapCanvasWrap"><canvas id="worldMap" width="760" height="660"></canvas></div><aside id="mapDetails"></aside></div><div class="mapLegend"><span>● Você</span><span>◆ Quest</span><span>✦ NPC</span><span>▣ Portal</span><span>☠ Chefe</span><span>· Criaturas</span></div></div><div id="journalView" hidden><div id="journalSummary"></div><div id="journalFilters"><button data-filter="active" class="selected">Em andamento</button><button data-filter="available">Disponíveis</button><button data-filter="completed">Concluídas</button></div><div id="journalList"></div></div></div><small class="expedition-foot">No modo online, o mundo continua enquanto este painel estiver aberto.</small></section></div>
@@ -238,8 +239,8 @@ let cottageLight;{const W=6,D=5,WH=2.8,B=.6,hy=FL[1][4],house=new T.Group();hous
  for(const sx of[-1,1])for(const sz of[-1,1])bx(.22,WH,.22,sx*W/2,B+WH/2,sz*D/2,wood);
  for(const z of[-1,1]){bx(W+.2,.2,.24,0,B+WH-.1,z*D/2,wood);bx(W+.2,.14,.24,0,B+WH*.5,z*D/2,wood);bx(.14,WH,.22,0,B+WH/2,z*D/2,wood)}
  for(const x of[-1,1])bx(.24,.2,D+.2,x*W/2,B+WH-.1,0,wood);
- const rise=1.8,half=D/2+.45,ang=Math.atan2(rise,half),sl=Math.hypot(rise,half)+.1,roof=lm(0xffffff,{map:tRoof,side:T.DoubleSide});
- for(const s of[-1,1]){const r=bx(W+.8,.16,sl,0,B+WH+rise/2+.05,s*half/2,roof);r.rotation.x=s*ang}
+ const rise=1.8,half=D/2,ang=Math.atan2(rise,half),sl=Math.hypot(rise,half)+.1,roof=lm(0xffffff,{map:tRoof,side:T.DoubleSide});
+ for(const s of[-1,1]){const r=bx(W+.3,.16,sl,0,B+WH+rise/2+.05,s*half/2,roof);r.rotation.x=s*ang}
  for(const s of[-1,1]){const sh=new T.Shape();sh.moveTo(-D/2,0);sh.lineTo(D/2,0);sh.lineTo(0,rise);const g=new T.Mesh(new T.ShapeGeometry(sh),lm(0xd9cdb4,{side:T.DoubleSide}));g.rotation.y=Math.PI/2;g.position.set(s*(W/2-.02),B+WH,0);house.add(g)}
  bx(1.1,2,.12,0,B+1,D/2+.03,wood);bx(1.7,.3,.9,0,.15,D/2+.55,stone);
  const glow=new T.MeshBasicMaterial({color:0xffd98a});
@@ -592,17 +593,27 @@ for(const d of RPG.CITY.halls)timberHall(d);
  const crystalMat=new T.MeshPhongMaterial({color:0x32a8df,emissive:0x135b93,shininess:90,flatShading:true}),gem=new T.Mesh(new T.IcosahedronGeometry(.68,1),crystalMat);gem.scale.set(.92,2.05,.92);gem.position.y=upper+2.38;gem.rotation.z=.14;gem.castShadow=true;g.add(gem);
  for(let k=0;k<5;k++){const a=k*Math.PI*2/5,o=new T.Mesh(new T.IcosahedronGeometry(.23,0),crystalMat);o.position.set(Math.cos(a)*.83,upper+.93,Math.sin(a)*.83);o.scale.y=1.6;g.add(o);}
  }
-// Fallback houses are closed just like the imported residential models.
+// Residential shells share the exact footprint exported by CITY.HOUSE.
 let detailedHouses=null,cheapCity=null;const housesFallback=PERF.pruneHidden(new T.Group());cityRoot.add(housesFallback);
-for(const d of RPG.CITY.houses){const g=G(housesFallback,d.x,cityBase,d.z);g.scale.setScalar(d.s);g.rotation.y=d.turn;
- vbox(g,4.14,.55,6.16,0,.275,0,townStone);vbox(g,4.1,2.25,6.1,0,1.66,0,townPlaster);prismRoof(g,5.1,6.7,2.77,2.5,lm({Red:0x9b543c,Blue:0x4e688c,Moss:0x657a55}[d.variant],{map:tRoof,side:T.DoubleSide}),4.1,6.1);
- vbox(g,.7,1.02,.1,0,.51,3.09,townWood);for(const s of [-1,1]){vbox(g,.20,2.85,.20,s*1.96,1.42,3.07,townWood);windowPanel(g,s*1.16,1.72,3.11,0,.68,.8);}
+function residentialShell(g,w,d,wallH,rise,roof,foundation=.35){
+ vbox(g,w,foundation,d,0,foundation/2,0,townStone);
+ vbox(g,w,wallH-foundation,d,0,(foundation+wallH)/2,0,townPlaster);
+ prismRoof(g,w,d,wallH-.035,rise,roof,w,d);
+ const doorH=Math.min(2.1,wallH-foundation-.13),doorW=Math.min(1.12,w*.25);
+ vbox(g,doorW,doorH,.075,0,foundation+doorH/2,d/2+.018,townWood);
+ vbox(g,.10,.10,.035,doorW*.34,foundation+doorH*.48,d/2+.015,townIron);
+ for(const side of [-1,1]){
+  for(const z of [-1,1]){vbox(g,.18,wallH-foundation,.16,side*(w/2-.09),(wallH+foundation)/2,z*(d/2-.08),townWood);
+   windowPanel(g,side*w*.29,foundation+(wallH-foundation)*.57,z*(d/2-.095),z===1?0:Math.PI,Math.min(.78,w*.17),.84);}
+  vbox(g,w,.14,.14,0,wallH-.09,side*(d/2-.07),townWood);
+  for(const z of [-d*.23,d*.23])windowPanel(g,side*(w/2-.09),foundation+(wallH-foundation)*.57,z,side*Math.PI/2,.66,.75);
  }
-getAsset('city-houses-lod').then(g=>g||getAsset('city-houses')).then(g=>{if(!g)return;const source=g.getObjectByName('House');if(!source)return;
- const houses=new T.Group();detailedHouses=PERF.pruneHidden(houses);cityRoot.add(houses);const colors={Red:0xb96e4b,Blue:0x577caa,Moss:0x779661};
- const baseBounds=new T.Box3().setFromObject(source);for(const d of RPG.CITY.houses){const o=source.clone(true);o.position.set(d.x,cityBase-baseBounds.min.y*d.s,d.z);o.rotation.y=d.turn;o.scale.setScalar(d.s);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;if(m.material?.name==='Roof Tile'){m.material=m.material.clone();m.material.color.setHex(colors[d.variant]).convertSRGBToLinear()}}});houses.add(o)}
- housesFallback.visible=qualityName==='potato';houses.visible=qualityName!=='potato';PERF.freezeStatic(houses);assetState.city=true;
-});
+}
+for(const d of RPG.CITY.houses){const g=G(housesFallback,d.x,cityBase,d.z);g.scale.setScalar(d.s);g.rotation.y=d.turn;
+ const spec=RPG.CITY.HOUSE;
+ residentialShell(g,spec.w,spec.d,spec.h,spec.roof,lm({Red:0x9b543c,Blue:0x4e688c,Moss:0x657a55}[d.variant],{map:tRoof,side:T.DoubleSide}));
+}
+assetState.city=true;
 const weaponTemplates={},twinTemplates={},medievalTemplates={},npcGroups={},npcActors={};
 for(const [index,[id,n]] of Object.entries(RPG.NPCS).entries()){const g=new T.Group();g.position.set(n.x,walkHeight(n.x,n.z),n.z);const station=RPG.CITY.stations[id];g.rotation.y=station.turn;scene.add(g);npcGroups[id]=g;
  const hero=copyHero();hero.rotation.set(0,0,0);g.add(hero);hero.getObjectByName('avatarWeapon').visible=false;applyLook(hero,{body:['captain','herbalist','luminaKeeper','solarSmith','vesperKeeper'].includes(id)?1:0,outfit:id==='secret'?3:['merchant','smith','herbalist','luminaTrader','solarTrader','vesperSmith'].includes(id)?1:0,accessory:index%3,eyes:index%5,...({captain:{skin:1,hair:3,cloth:0,style:2},merchant:{skin:2,hair:1,cloth:1,style:1},smith:{skin:1,hair:4,cloth:2,style:3},solarCaptain:{skin:1,hair:1,cloth:2,style:3},vesperKeeper:{skin:2,hair:1,cloth:4,style:3},solarTrader:{skin:1,hair:0,cloth:1,style:3}}[id]||{skin:index%4,hair:(index+1)%6,cloth:index%8,style:index%6})},id==='captain'?'hide':id==='smith'?'leather':id==='solarCaptain'?'royalArmor':id==='solarSmith'?'solarArmor':id==='vesperKeeper'?'emberArmor':id==='luminaKeeper'?'luminaArmor':'cloth');
@@ -695,19 +706,9 @@ function makeUpperFloor(f){
  }
  // Roofs, stonework and warm windows: exact solid footprint on the server.
  if(solar){const stone=lm(0xc9b28e,{map:tStone}),plaster=lm(0xe8d4a8,{map:tPlaster}),wood=lm(0x6b4934,{map:tWood}),roofs=[0x7c3230,0x466477,0x6e7043].map(c=>lm(c,{map:tRoof})),warm=new T.MeshBasicMaterial({color:0xffd998});
-  for(const h of W.upperHouses){const floorSupport=W.buildingBase(h.x,h.z,h.w,h.d),o=G(g,h.x-f.x,floorSupport.top,h.z),wh=3.0;
-   vbox(o,h.w,floorSupport.height+.08,h.d,0,-floorSupport.height/2,0,stone);
-   vbox(o,h.w,.45,h.d,0,.225,0,stone);vbox(o,h.w,wh,h.d,0,wh/2+.45,0,plaster);
-   for(const side of [-1,1]){vbox(o,.16,wh,.20,side*(h.w/2-.08),wh/2+.45,h.d/2,wood);vbox(o,.16,wh,.20,side*(h.w/2-.08),wh/2+.45,-h.d/2,wood);vbox(o,h.w,.17,.20,0,2.76,side*h.d/2,wood);
-    const roof=vbox(o,h.w+.40,.16,Math.hypot(h.d/2,1.65)+.35,0,4.23,side*h.d/4,roofs[h.style]);roof.rotation.x=side*Math.atan2(1.65,h.d/2);
-    for(const x of [-h.w*.27,h.w*.27]){vbox(o,.65,.85,.045,x,2.05,side*(h.d/2+.015),warm);vbox(o,.08,.85,.065,x,2.05,side*(h.d/2+.04),wood);vbox(o,.65,.08,.065,x,2.05,side*(h.d/2+.04),wood);}
-    const sh=new T.Shape();sh.moveTo(-h.d/2,0);sh.lineTo(h.d/2,0);sh.lineTo(0,1.65);sh.closePath();const gem=new T.Mesh(new T.ShapeGeometry(sh),lm(0xd8c694,{side:T.DoubleSide}));gem.rotation.y=side*Math.PI/2;gem.position.set(side*h.w/2,3.45,0);o.add(gem);
-   }vbox(o,.85,1.95,.05,0,1.42,h.d/2+.04,wood);vbox(o,.65,1.75,.65,h.w*.25,4.45,-h.d*.15,stone);
-   getAsset(h.style===1?'pure3d-house':'city-houses-lod').then(asset=>asset||getAsset('city-houses')).then(asset=>{if(!asset)return;const source=h.style===1?asset:asset.getObjectByName('House');if(!source)return;const clone=source.clone(true),bounds=new T.Box3().setFromObject(clone),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-    if(size.x<.001||size.z<.001)return;const sx=h.w/size.x,sz=h.d/size.z,sy=h.style===1?4.9/Math.max(size.y,.001):Math.min(sx,sz)*1.10;const support=W.buildingBase(h.x,h.z,h.w,h.d),anchor=G(g,h.x-f.x,support.top,h.z),scaled=G(anchor,-center.x*sx,-bounds.min.y*sy,-center.z*sz);scaled.scale.set(sx,sy,sz);scaled.add(clone);
-    vbox(anchor,h.w,.10+support.height,h.d,0,-(.10+support.height)/2,0,stone);
-    clone.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;if(m.material?.name==='Roof Tile'){m.material=m.material.clone();m.material.color.setHex([0xa75b40,0x587a94,0x879458][h.style]).convertSRGBToLinear();}}});o.visible=false;if(h.style===1)assetState.pureHouse=true;
-   });
+  for(const h of W.upperHouses){const floorSupport=W.buildingBase(h.x,h.z,h.w,h.d),o=G(g,h.x-f.x,floorSupport.top,h.z);
+   vbox(o,h.w,floorSupport.height+.06,h.d,0,-floorSupport.height/2,0,stone);
+   residentialShell(o,h.w,h.d,3.45,1.65,lm([0x7c3230,0x466477,0x6e7043][h.style],{map:tRoof,side:T.DoubleSide}),.45);
   }
   for(const w of W.upperWalls){const o=G(g,w.x-f.x,H(w.x,w.z),w.z);vbox(o,w.w,w.h,w.d,0,w.h/2,0,stone);const long=w.w>w.d,n=Math.max(1,Math.floor((long?w.w:w.d)/2));for(let k=0;k<n;k++){let a=(k-(n-1)/2)*2;vbox(o,long?1:w.w,w.h*.22,long?w.d:1,long?a:0,w.h*1.1,long?0:a,stone);}}
   const castleStone=lm(0xd3b67b,{map:tStone}),darkStone=ruinMasonry,goldM=lm(0xc4a06a),roofM=lm(0xa74f35,{map:tRoof});
@@ -889,8 +890,8 @@ const K={},P={x:SPAWN[0],y:walkHeight(SPAWN[0],SPAWN[1]),z:SPAWN[1],vx:0,vz:0,vy
 const cam={yaw:0,pitch:.28,d:5.6,dd:5.6,cd:5.6,t:new T.Vector3(P.x,P.y+1.45,P.z)};
 const cfg={sens:1,inv:false};let paused=true,hadLock=false,drag=false,inventoryOpen=false,npcOpen=null,isSolo=false,hasStarted=false,expeditionOpen=false;
 const clearKeys=()=>{for(const k in K)K[k]=false;C.mr=false;if(C.state==='draw')cancelDraw();};
-const UI_SCREENS={menu:'menu',inventory:'rpgpanel',npc:'npcpanel',bestiary:'atlasPanel',expedition:'expeditionPanel',owner:'ownerPanel',dead:'dead'};
-const UI_FOCUS={menu:'play',inventory:'rpgclose',npc:'npcClose',bestiary:'atlasClose',expedition:'expeditionClose',owner:'ownerClose',dead:'rez'};
+const UI_SCREENS={menu:'menu',inventory:'rpgpanel',npc:'npcpanel',housing:'housingPanel',bestiary:'atlasPanel',expedition:'expeditionPanel',owner:'ownerPanel',dead:'dead'};
+const UI_FOCUS={menu:'play',inventory:'rpgclose',npc:'npcClose',housing:'housingClose',bestiary:'atlasClose',expedition:'expeditionClose',owner:'ownerClose',dead:'rez'};
 let uiScreen='menu',ignoreUnlock=false,atlasOpen=false;
 function showScreen(next,npcId=null){
  if(next!=='play'&&!UI_SCREENS[next])return;
@@ -914,14 +915,14 @@ function setPaused(p){
 }
 const locked=()=>document.pointerLockElement===canvas;
 $('play').onclick=()=>netStart();$('continueGame').onclick=resumeGame;$('pauseButton').onclick=()=>setPaused(true);
-$('soloPlay').onclick=()=>startSolo();$('rpgtoggle').onclick=()=>toggleInventory();$('rpgclose').onclick=()=>toggleInventory(false);$('npcClose').onclick=()=>closeNPC();
+$('soloPlay').onclick=()=>startSolo();$('rpgtoggle').onclick=()=>toggleInventory();$('rpgclose').onclick=()=>toggleInventory(false);$('npcClose').onclick=()=>closeNPC();$('housingClose').onclick=()=>resumeGame();
 canvas.addEventListener('click',()=>{if(!paused&&!locked()){try{canvas.requestPointerLock()}catch(e){}}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{if(!locked()&&e.button===0){drag=true;if(!paused&&hasStarted)try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}cmbDown(e.button)});window.addEventListener('mouseup',e=>{drag=false;cmbUp(e.button)});
 document.addEventListener('pointerlockchange',()=>{if(locked()){hadLock=true;ignoreUnlock=false;}else if(hadLock||ignoreUnlock){hadLock=false;const intentional=ignoreUnlock;ignoreUnlock=false;if(!intentional&&uiScreen==='play'&&C.state!=='dead')setPaused(true);}});
 window.addEventListener('keydown',e=>{
  if(document.activeElement===$('cin')){if(e.code==='Enter'){sendChat();$('cin').blur()}else if(e.code==='Escape')$('cin').blur();return}
- if(e.repeat&&['KeyI','KeyH','KeyT','KeyE','KeyB','KeyM','KeyU','Escape'].includes(e.code))return;
+ if(e.repeat&&['KeyI','KeyH','KeyT','KeyE','KeyY','KeyB','KeyM','KeyU','Escape'].includes(e.code))return;
  if(paused&&e.code==='Tab'){
   const active=$(UI_SCREENS[uiScreen]);if(active){const els=[...active.querySelectorAll('button,input,select,summary,[tabindex]')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&el.getClientRects().length);if(els.length&&(e.shiftKey&&document.activeElement===els[0]||!e.shiftKey&&document.activeElement===els.at(-1))){e.preventDefault();els[e.shiftKey?els.length-1:0].focus();}}return;
  }
@@ -940,8 +941,10 @@ window.addEventListener('keydown',e=>{
   if(action==='inventory')toggleInventory();else if(action==='bestiary')toggleAtlas();else if(expeditionOpen&&expeditionMode===action)toggleExpedition(false);else openExpedition(action);
   return;
  }
+ if(uiScreen==='housing'){if(e.code==='KeyE'||e.code==='KeyY'){e.preventDefault();resumeGame();}return;}
+ if(!paused&&hasStarted&&e.code==='KeyY'){e.preventDefault();openHousing(null);return;}
  if(npcOpen){if(e.code==='KeyE'){e.preventDefault();closeNPC();}return;}
- if(e.code==='KeyE'&&!paused&&hasStarted){e.preventDefault();if(RPG.portalAt(P.x,P.z))usePortal();else openNPC();return}
+ if(e.code==='KeyE'&&!paused&&hasStarted){e.preventDefault();if(C.state==='dead')return;if(RPG.portalAt(P.x,P.z))usePortal();else{const home=W.nearestHome(P.x,P.z);if(home)openHousing(home.id);else if(nearbyNPC())openNPC();}return}
  if(e.code==='KeyH'&&!paused){usePotion();return}if(e.code==='KeyT'&&!paused){useManaPotion();return}
  if(e.code==='Enter'&&NET.on&&!paused){$('cin').focus();clearKeys();e.preventDefault();return}
  if(paused)return;if(e.code==='Space'||e.code==='Tab')e.preventDefault();
@@ -1173,6 +1176,7 @@ function lookControls(){
 
 let inventoryTab='gear';
 function setInventoryTab(tab){inventoryTab=tab;$('inventoryGear').hidden=tab!=='gear';$('inventoryLook').hidden=tab!=='look';$('talentPanel').hidden=tab!=='talents';for(const b of $('inventoryTabs').querySelectorAll('button')){b.classList.toggle('selected',b.dataset.inventory===tab);b.setAttribute('aria-pressed',String(b.dataset.inventory===tab));}$('inventoryScroll').scrollTop=0;if(tab==='look')lookControls();if(tab==='talents')renderTalents();}
+$('myHouses').onclick=()=>openHousing(null);
 $('inventoryTabs').onclick=e=>{const btn=e.target.closest('[data-inventory]');if(btn)setInventoryTab(btn.dataset.inventory);};
 function changeTalent(action,id){
  if(!safe()||C.state==='dead'){notify('Talentos','Use uma zona segura.');return;}
@@ -1214,8 +1218,39 @@ function setFloor(f){if(f===activeFloor)return;activeFloor=f;aetheriaStatic.visi
 function teleport(x,z){const newFloor=W.floor(x,z)||1;if(newFloor!==activeFloor){cam.yaw=0;cam.pitch=.34;cam.cd=cam.dd;model.rotation.y=Math.PI;}P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=P.spd=P.visualSpeed=0;P.noStep=0;clearGait(model);P.jump=RPG.jumpState();P.gr=true;P.buf=0;C.state='free';C.t=0;C.inv=1;C.q=false;clearKeys();cam.t.set(x,P.y+1.45,z);cam.cd=cam.dd;setFloor(newFloor);root.position.set(x,P.y,z);for(const m of motes){m.x=x+(R()-.5)*50;m.z=z+(R()-.5)*50;}}
 function usePortal(){if(C.state==='dead'||time-lastTravel<1.25)return;lastTravel=time;if(NET.on){NET.send({t:'portal'});return;}if(!isSolo)return;const a=RPG.travel(P.x,P.z,unlocked);if(!a.ok){notify('Portal selado',a.message);return;}teleport(...a.position);C.ward=null;saveSolo();notify('Andar '+a.to,W.FLOORS[a.to].name);}
 function conquest(next,completed=false){if(completed&&!worldCompleted){worldCompleted=true;notify('Nocthar conquistado','Os sete andares foram conquistados! Continue explorando e colecionando equipamentos.');}if(next>unlocked){unlocked=RPG.unlockValue(next);notify('Andar '+unlocked+' liberado',W.FLOORS[unlocked].name+' · você participou da conquista!');}saveSolo();renderRPG();if(expeditionOpen)renderExpedition();}
+let housingId=null,housingStatus=null;
+function openHousing(id){housingId=id;housingStatus=null;showScreen('housing');renderHousing();if(id&&NET.on)NET.send({t:'housing',id,action:'view'});}
+function housingRow(title,detail,button,enabled,fn){
+ const row=document.createElement('div');row.className='item';const wrap=document.createElement('div');wrap.className='detail';
+ const name=document.createElement('strong'),sub=document.createElement('small');name.textContent=title;sub.textContent=detail;wrap.append(name,sub);row.append(wrap);
+ if(button){const b=document.createElement('button');b.textContent=button;b.disabled=!enabled;b.onclick=fn;row.append(b);} $('housingContent').append(row);
+}
+function renderHousing(){
+ if(uiScreen!=='housing')return;const h=W.homeAt(housingId),owned=progress.homes||[];const money=n=>n.toLocaleString('pt-BR')+' ouro';
+ $('housingTitle').textContent=h?h.name:'Minhas casas';$('housingBalance').textContent='Saldo: '+money(progress.gold);$('housingContent').replaceChildren();
+ if(h){
+  const mine=owned.includes(h.id),state=NET.on?housingStatus?.state:mine?'mine':'available',near=W.homeNear(h.id,P.x,P.z);
+  const description='Andar '+h.floor+' · '+W.FLOORS[h.floor].short+' · '+Math.round(h.w*h.d)+' m²';
+  if(mine||state==='mine'){
+   housingRow('Sua propriedade',description+(h.safe?' · Pode ser definida como renascimento':' · Refúgio de exploração'),progress.home===h.id?'Renascimento ativo':h.safe?'Definir renascimento':null,near&&h.safe&&progress.home!==h.id,()=>housingAction('bind'));
+   housingRow('Descansar','Recupere vida e mana fora de combate (60 s de intervalo).','Descansar',near&&Date.now()>=(progress.homeRestUntil||0),()=>housingAction('rest'));
+  }else if(state==='taken')housingRow('Imóvel ocupado','Pertence a outro aventureiro deste mundo.',null,false);
+  else if(state==='available')housingRow('À venda',description+' · '+money(h.price),'Comprar',near&&progress.gold>=h.price&&unlocked>=h.floor,()=>housingAction('buy'));
+  else housingRow('Consultando propriedade','Aguarde a confirmação do servidor.',null,false);
+  housingRow('Minhas casas','Veja os imóveis já adquiridos. No mapa, casas amarelas são imóveis e verdes são suas propriedades.','Abrir',true,()=>openHousing(null));return;
+ }
+ if(!owned.length)housingRow('Nenhuma propriedade','Aproxime-se da porta de uma casa e pressione E para consultar o preço.',null,false);
+ for(const id of owned){const p=W.homeAt(id);if(!p)continue;housingRow(p.name,'Andar '+p.floor+' · '+W.FLOORS[p.floor].short+(progress.home===id?' · Renascimento ativo':''),'Detalhes',W.homeNear(id,P.x,P.z),()=>openHousing(id));}
+}
+function housingAction(action){
+ const h=W.homeAt(housingId);if(!h||!W.homeNear(h.id,P.x,P.z))return;
+ if(NET.on){housingStatus=null;NET.send({t:'housing',id:h.id,action});renderHousing();return;}
+ if(!isSolo)return;const result=RPG.houseAction(progress,h.id,action,{x:P.x,z:P.z,unlocked,occupied:false,now:Date.now(),danger:ENS.some(e=>e.hp>0&&Math.hypot(e.x-P.x,e.z-P.z)<15)});
+ if(result.ok&&action==='rest'){C.hp=maxHp();C.mp=maxMana();C.st=maxStamina();}
+ if(result.ok){saveSolo();renderRPG();}renderHousing();notify(result.ok?'Moradias':'Não foi possível',result.message);
+}
 function nearbyNPC(){return Object.keys(RPG.NPCS).map(id=>[id,Math.hypot(P.x-RPG.NPCS[id].x,P.z-RPG.NPCS[id].z)]).filter(a=>RPG.npcNear(a[0],P.x,P.z)).sort((a,b)=>a[1]-b[1])[0]?.[0]}
-function openNPC(){const id=nearbyNPC();if(!id||C.state==='dead'){notify('Interagir','Aproxime-se de alguém da vila.');return}npcTab=null;showScreen('npc',id);renderNPC();if(id==='secret'&&!progress.secretUnlocked)npcAction('', 'discover');}
+function openNPC(){const id=nearbyNPC();if(!id||C.state==='dead')return;npcTab=null;showScreen('npc',id);renderNPC();if(id==='secret'&&!progress.secretUnlocked)npcAction('', 'discover');}
 function closeNPC(resume=true){if(resume)resumeGame();else if(npcOpen)showScreen('menu');}
 function npcAction(id,action,rank){if(!npcOpen)return;if(NET.on){NET.send({t:'npc',npc:npcOpen,id,action,rank});return}if(!isSolo)return;const before=RPG.stats(progress);if(!RPG.npcNear(npcOpen,P.x,P.z))return;const result=RPG.interact(progress,npcOpen,id,action,rank);if(result.ok){resizeSoloVitals(before);applyProfile(progress);saveSolo();rewardNotice(result.reward)}notify(result.ok?'Aetheria':'Não foi possível',result.message)}
 function npcRow(title,detail,button,enabled,action){const row=document.createElement('div');row.className='item';const d=document.createElement('div');d.className='detail';const b=document.createElement('strong'),c=document.createElement('small'),btn=document.createElement('button');b.textContent=title;c.textContent=detail;d.append(b,c);btn.textContent=button;btn.disabled=!enabled;btn.onclick=action;row.append(d,btn);(npcSection||$('npcContent')).append(row)}
@@ -1255,7 +1290,7 @@ function drawWorldMap(canvas,floorId,full=false){
  for(const r of [.25,.5,.75]){g.beginPath();g.arc(width/2,height/2,r*radius*scale,0,7);g.stroke();}
  if(floorId===1){for(const [x,z,r,c]of [[-60,-35,32,'#385744'],[32,-25,26,'#486b73'],[65,65,31,'#716556'],[-20,15,29,'#78874e'],[-110,-155,65,'#779da0'],[145,100,65,'#9a7751']]){g.fillStyle=c;g.beginPath();g.arc(px(x),pz(z),r*scale,0,7);g.fill()}
   g.strokeStyle=pal[2];g.lineWidth=full?2.8:1.5;g.beginPath();for(let z=-W.RADIUS;z<=W.RADIUS;z+=3){const x=W.PATHX(z);z===-W.RADIUS?g.moveTo(px(x),pz(z)):g.lineTo(px(x),pz(z))}g.stroke();
-  if(inside||full){const c=RPG.CITY.bounds;g.fillStyle='#9c9a7b';g.fillRect(px(c.x0),pz(c.z0),(c.x1-c.x0)*scale,(c.z1-c.z0)*scale);g.fillStyle='#5c594e';for(const h of RPG.CITY.houses)g.fillRect(px(h.x-2*h.s),pz(h.z-2.7*h.s),4*h.s*scale,5.4*h.s*scale);for(const h of RPG.CITY.halls)g.fillRect(px(h.x-h.w/2),pz(h.z-h.d/2),h.w*scale,h.d*scale);}
+  if(inside||full){const c=RPG.CITY.bounds;g.fillStyle='#9c9a7b';g.fillRect(px(c.x0),pz(c.z0),(c.x1-c.x0)*scale,(c.z1-c.z0)*scale);g.fillStyle='#5c594e';for(const h of RPG.CITY.houses){g.save();g.translate(px(h.x),pz(h.z));g.rotate(-h.turn);const w=RPG.CITY.HOUSE.w*h.s*scale,d=RPG.CITY.HOUSE.d*h.s*scale;g.fillRect(-w/2,-d/2,w,d);g.restore();}for(const h of RPG.CITY.halls)g.fillRect(px(h.x-h.w/2),pz(h.z-h.d/2),h.w*scale,h.d*scale);}
  }else{
   g.strokeStyle=pal[2];g.lineWidth=size;g.beginPath();g.moveTo(px(f.x),pz(-f.r));g.lineTo(px(f.x),pz(f.r));g.moveTo(px(f.x-f.r),pz(0));g.lineTo(px(f.x+f.r),pz(0));g.stroke();
   g.fillStyle='#a3c9a673';if(floorId===3){g.fillRect(px(f.x-22),pz(14),44*scale,64*scale);g.fillStyle='#e4c6a3';for(const h of [...W.upperHouses,W.upperKeep])g.fillRect(px(h.x-h.w/2),pz(h.z-h.d/2),h.w*scale,h.d*scale);g.fillStyle='#524739';for(const h of W.upperWalls)g.fillRect(px(h.x-h.w/2),pz(h.z-h.d/2),h.w*scale,h.d*scale);}else{g.beginPath();g.arc(px(f.landing[0]),pz(f.landing[1]),(floorId===2?16:17)*scale,0,7);g.fill();}
@@ -1265,6 +1300,7 @@ function drawWorldMap(canvas,floorId,full=false){
  for(const p of W.livingProps.filter(p=>p.floor===floorId&&(p.kind.startsWith('house')||p.kind==='canopy'||p.kind==='ruin'))){g.fillStyle='#c7ac7b95';g.fillRect(px(p.x-p.w/2),pz(p.z-p.d/2),p.w*scale,p.d*scale);}
  const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(px(x),pz(z),r,0,7);g.fill()};
  const diamond=(x,z,r,color)=>{g.save();g.translate(px(x),pz(z));g.rotate(Math.PI/4);g.fillStyle=color;g.fillRect(-r,-r,2*r,2*r);g.strokeStyle='#15232b';g.lineWidth=1;g.strokeRect(-r,-r,2*r,2*r);g.restore()};
+ if(full)for(const h of W.homes.filter(h=>h.floor===floorId)){const mine=progress.homes.includes(h.id);g.fillStyle=mine?'#81e4b1':'#dfbe7c';const x=px(h.doorX),z=pz(h.doorZ);g.beginPath();g.moveTo(x-3,z);g.lineTo(x,z-3);g.lineTo(x+3,z);g.lineTo(x+3,z+3);g.lineTo(x-3,z+3);g.closePath();g.fill();}
  const label=(name,x,z,color='#f4e0b6',font=full?18:8)=>{g.font='600 '+font+'px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#13252bd0';g.strokeText(name,px(x),pz(z));g.fillStyle=color;g.fillText(name,px(x),pz(z));};
  for(const poi of W.pointsOfInterest.filter(x=>x.floor===floorId)){if(full&&!inside){const short=poi.name.replace('Terras de ','').replace('Campos de ','').replace('Floresta de ','').replace('Ruínas do ','').replace('Brejo de ','');label(short,poi.x,poi.z-3,poi.living?'#d6c3a0':'#f4e0b6',poi.living?12:16)}}
  for(const e of ENS){if(e.state==='dead'||W.floor(e.x,e.z)!==floorId)continue;dot(e.x,e.z,(e.def.boss?2.6:.95)*size,e.def.boss?'#f2a55e':e.def.level>progress.level+3?'#be7766':'#d6ab78');}
@@ -1389,7 +1425,7 @@ function hurtPlayer(dmg,ex,ez){if(C.state==='dead'||C.inv>0||safe())return'miss'
  if(C.hp<=0){C.hp=0;C.ward=null;C.state='dead';C.t=0;showScreen('dead');}
  else{C.state='hit';C.t=0;C.q=false;P.vx-=dx/l*5;P.vz-=dz/l*5}
  return'hit'}
-$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=maxStamina();C.mp=maxMana();C.ward=null;C.wardPoints=0;C.state='free';C.t=0;C.inv=1;P.x=SPAWN[0];P.z=SPAWN[1];P.y=walkHeight(P.x,P.z);P.vx=P.vz=P.vy=0;P.jump=RPG.jumpState();P.gr=true;setPaused(false);requestGameLock();};
+$('rez').onclick=()=>{if(NET.on){requestGameLock();NET.send({t:'rez'});return}C.hp=maxHp();C.st=maxStamina();C.mp=maxMana();C.ward=null;C.wardPoints=0;C.state='free';C.t=0;C.inv=1;const h=RPG.homeSpawn(progress,unlocked);teleport(...h);saveSolo();setPaused(false);requestGameLock();};
 function archerCarry(g){const l=g.getObjectByName('motion_aL'),el=g.getObjectByName('motion_eL');if(l&&el){l.rotation.x=-.43;l.rotation.z=.12;el.rotation.x=-.5;}}
 function resetProceduralAxes(g,joints,state){
  if(poseMode.get(g)==='clip')for(const j of joints)state[j[2]]=j[0].rotation[j[1]];poseMode.set(g,'procedural');
@@ -1930,7 +1966,8 @@ function onMsg(m){switch(m.t){
  case'welcome':NET.ownerAvailable=m.ownerAvailable===true;NET.ownerUnlocked=false;NET.ownerPending=false;unlocked=RPG.unlockValue(m.unlocked);worldCompleted=m.completed===true;NET.id=m.id;NET.on=true;NET.tries=0;NET.ping=null;isSolo=false;hasStarted=true;lastPotion=-100;clearEnemies();NET.en=[];C.state='free';C.pendingCast=null;applyProfile(m.profile,m.hp,m.stamina??RPG.stats(RPG.profile(m.profile)).maxStamina);syncArts(m.mana,m.cooldowns);C.manaPotionUntil=Date.now()+clamp(Number(m.manaPotionCooldown)||0,0,12)*1000;$('mode').textContent='Online · '+NET.cred.world;teleport(m.x,m.z);m.players.forEach(addRem);renderPartyMenu();$('chat').style.display='block';netMsg('');setPaused(false);NET.send({t:'ping',stamp:performance.now()});break;
  case'shutdown':NET.fatal=true;setPaused(true);netMsg('O anfitrião encerrou o servidor. Seu progresso foi salvo.');break;
  case'partyState':{const old=NET.partyInvite;NET.partyMembers=Array.isArray(m.members)?m.members:[];NET.partyLeader=m.leader||0;NET.partyInvite=m.invite||null;if(m.invite&&old?.id!==m.invite.id)notify('Convite de grupo',m.invite.name+' · Esc > Grupo de aventura.');renderPartyMenu();lastPartySig=null;partyHUD();break;}
- case'profile':applyProfile(m.profile,m.hp,m.stamina);syncArts(m.mana,m.cooldowns);C.manaPotionUntil=Date.now()+clamp(Number(m.manaPotionCooldown)||0,0,12)*1000;rewardNotice(m.reward);if(NET.ownerAvailable)ownerRender();if(npcOpen)renderNPC();break;
+ case'housing':if(uiScreen==='housing'&&housingId===m.id){housingStatus=m;renderHousing();if(m.message)notify('Moradias',m.message);}break;
+ case'profile':applyProfile(m.profile,m.hp,m.stamina);syncArts(m.mana,m.cooldowns);C.manaPotionUntil=Date.now()+clamp(Number(m.manaPotionCooldown)||0,0,12)*1000;rewardNotice(m.reward);if(NET.ownerAvailable)ownerRender();if(npcOpen)renderNPC();if(uiScreen==='housing')renderHousing();break;
  case'ownerState':NET.ownerPending=false;NET.ownerUnlocked=m.unlocked===true&&NET.ownerAvailable;ownerRender();$('ownerStatus').textContent=m.message;break;
  case'ownerRoster':if(NET.ownerUnlocked&&Array.isArray(m.players)){NET.ownerPlayers=m.players.filter(p=>Number.isSafeInteger(p.id)&&typeof p.name==='string'&&Number.isFinite(p.gold));ownerRender();}break;
  case'ownerResult':NET.ownerPending=false;ownerRender();$('ownerStatus').textContent=m.message;break;
@@ -2018,8 +2055,8 @@ function frame(now){
  hudT+=Math.min(wallDt,.5);
  if(hudT>qualityBudget.hudInterval){hudT=0;$('aimDot').classList.toggle('locked',RPG.styleOf(progress)==='archer'&&RPG.attackTargets(ENS,P.x,P.z,camYaw(),(C.state==='draw'?RPG.bowShot(progress,C.def.key,(performance.now()-C.drawAt)/1000):RPG.attack(progress,'l0')),new Set()).length>0);for(const [id,n] of Object.entries(npcActors)){const states=Object.keys(RPG.QUESTS).filter(q=>RPG.QUESTS[q].giver===id).map(q=>RPG.questStatus(progress,q));const sig=states.includes('ready')?'?':states.includes('available')||Object.keys(RPG.QUESTS).some(q=>RPG.QUESTS[q].giver===id&&RPG.QUESTS[q].repeatable&&RPG.questStatus(progress,q)==='claimed')?'!':'';n.marker.visible=!!sig&&n.origin.visible&&Math.hypot(P.x-n.origin.position.x,P.z-n.origin.position.z)<17;if(n.sig!==sig){n.sig=sig;const c=n.markCanvas.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle='#102632e8';c.beginPath();c.arc(24,24,20,0,7);c.fill();c.strokeStyle='#e2c486';c.lineWidth=2;c.stroke();c.font='bold 32px Georgia';c.textAlign='center';c.fillStyle=sig==='?'?'#90e2c3':'#ffdd92';c.fillText(sig,24,35);n.marker.material.map.needsUpdate=true;}}if(!paused){renderMap();partyHUD();}if(expeditionOpen&&expeditionMode==='map')drawWorldMap($('worldMap'),mapFloor,true);
  if(isSolo&&!paused&&C.state!=='dead'){const q=RPG.visitQuests(progress,P.x,P.z);if(q.changed){renderRPG();saveSolo();for(const n of q.ready)notify('Objetivo concluído',n+' · Entregue ao responsável.');}}
- const usable=!paused&&hasStarted&&C.state!=='dead',portal=usable?RPG.portalInfo(P.x,P.z):null,npc=usable&&!portal?nearbyNPC():null;$('npcPrompt').style.display=npc||portal?'block':'none';
- if(portal)$('npcPrompt').textContent=portal.to<=unlocked?'[E] Viajar · '+W.FLOORS[portal.to].short:'[E] Portal selado · derrote o chefe';else if(npc)$('npcPrompt').textContent='[E] Falar com '+RPG.NPCS[npc].name+' · '+RPG.NPCS[npc].role;
+ const usable=!paused&&hasStarted&&C.state!=='dead',portal=usable?RPG.portalInfo(P.x,P.z):null,home=usable&&!portal?W.nearestHome(P.x,P.z):null,npc=usable&&!portal&&!home?nearbyNPC():null;$('npcPrompt').style.display=npc||portal||home?'block':'none';
+ if(portal)$('npcPrompt').textContent=portal.to<=unlocked?'[E] Viajar · '+W.FLOORS[portal.to].short:'[E] Portal selado · derrote o chefe';else if(home)$('npcPrompt').textContent='[E] '+((progress.homes||[]).includes(home.id)?'Sua casa':'Consultar imóvel')+' · '+home.name;else if(npc)$('npcPrompt').textContent='[E] Falar com '+RPG.NPCS[npc].name+' · '+RPG.NPCS[npc].role;
  $('floorGoal').textContent=worldCompleted?'✓ Sete andares conquistados':unlocked+' / '+RPG.MAX_FLOORS+' andares liberados';
  $('region').textContent='Andar '+activeFloor+' · '+RPG.region(P.x,P.z)+(safe()?' · seguro':'');
  const f=W.FLOORS[activeFloor],target=guideTarget(),boss=Object.entries(RPG.BOSS_UNLOCK).find(([,n])=>n===activeFloor+1),goal=target||{x:f.boss[0],z:f.boss[1],name:activeFloor===RPG.MAX_FLOORS?RPG.MONSTERS[RPG.FINAL_BOSS].name:boss?RPG.MONSTERS[boss[0]].name:f.name};
