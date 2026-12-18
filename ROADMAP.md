@@ -4,6 +4,7 @@
 Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
+- **0.9.1 — Aliança Arcana:** sete estilos, 28 artes, efeitos elementais, maestria 1–10, curandeiro, grupos por convite, elixir de mana, proteção e progressão cooperativa. Próximo: balanceamento de chefes em grupo, visual de conjurações em GPU, árvores de especialização e dungeons.
 - **0.9.0 — Artes de Combate e Arcana:** correção visual do fio, seis estilos, doze artes originais, mana, cajados progressivos, recarga persistida por slot e efeitos limitados. Próximo: playtest de poses/latência, balancear artes e custo.
 - **0.8.5 — Ofícios e Empunhaduras:** postos de trabalho fixos, golpe de martelo na bigorna, serviços em localizações sincronizadas e correção das mãos/armas. Próximo: validar cidade, ofícios e combate com o grupo online.
 - **0.8.4 — Forjas e Horizontes:** forja de equipamentos, 12 contratos adicionais, ciclo atmosférico, identidade das criaturas e descarregamento de modelos distantes. Próximo: sessões com amigos, medições de desempenho em hardware real e avaliação de economia.
@@ -50,6 +51,6 @@ Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventur
 
 
 ## Próxima etapa — Maestria e cooperação arcana
-- Validar a primeira etapa 0.9.0 em máquinas reais, especialmente duplas, montante e cajados, entre dois ou mais amigos.
+- Validar a etapa 0.9.1 em máquinas reais, especialmente duplas, montante e cajados, entre dois ou mais amigos.
 - Após estabilizar: maestria por uso válido (limites anti-farm), pergaminhos e treinamento nos NPCs, novos combos com eventos de acerto explícitos e limitados, novos tipos de magia.
 - Formar grupos oficiais, suporte e cura manual consentida, proteção curta; contabilizar suporte real para participação de chefes sem permitir farm/curas infinitas. Magias de controle com duração reduzida em chefes, recarga e resistências; testar PvP e FPS.

@@ -1,6 +1,15 @@
-# Aetherion Online — 0.9.0 Beta Artes de Combate e Arcana
+# Aetherion Online — 0.9.1 Beta Aliança Arcana
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
+
+## 0.9.1 Beta — Aliança Arcana
+- Sete estilos e 28 artes originais: teclas 1–4 equipadas automaticamente conforme a arma, requisito de nível, mana/stamina e recarga por slot. Maestria de cada estilo (rank 1–10) sobe com abates válidos, preservada no save; bônus de até 9% de potência de ataque/cura. A maestria corresponde ao último estilo com contribuição válida no encontro; sem XP por PvP ou por repetir recompensa de monstros.
+- Mago: Orbe Ígneo, Pulso Glacial (lentidão de marcha de 30% por 3 s; chefes 12% por 1,95 s), Relâmpagos da Tempestade (até 3 alvos), Nova Astral (até 5). Efeitos de projéteis, descargas e explosões limitados ao alcance validado pelo servidor.
+- Curandeiro: cinco cetros originais progressivos; Cetro da Alvorada a 35 ouro com Kael (Nv. 1). J luz sagrada ofensiva, R cura rápida automática do aliado com menor porcentagem de vida no alcance, 1 Luz Restauradora (Nv. 2), 2 Onda de Renovação (Nv. 8), 3 Santuário de Âmbar (Nv. 14), 4 Graça da Aurora (Nv. 25). Pode curar a si mesmo e combater solo; cura limitada a 40% do máximo do destinatário por aplicação, respeita distância, linha de visão, andar e zonas de segurança. Santuário absorve até 55% de cada golpe de criatura até gastar 32% da vida máxima em proteção ou expirar após 7 s; não reduz dano PvP. Não há ressurreição por magia.
+- Grupo temporário de até cinco pessoas no mesmo mundo: Esc > Grupo de aventura; líder convida, amigo aceita em 30 s. Membros não causam dano entre si; fora do grupo, PvP continua ativo fora de refúgios. O líder pode convidar outros; sua saída/desconexão dissolve o grupo, a saída dos demais não dissolve um grupo com pelo menos dois membros. Sem transferência automática de grupo entre sessões. Cura e barreiras só afetam o próprio jogador ou membros do grupo presentes no alcance.
+- Curandeiro pode receber recompensa e conquistar o andar se reparar dano real recente de uma criatura sofrido por um companheiro participante daquele encontro, ou se sua barreira mitigar dano dessa criatura em um companheiro participante; continua necessário estar no andar e perto do encontro. Curar vida faltante de save/PvP, cura excedente ou ficar assistindo não concede progresso. Sem duplicação de recompensa; crédito invalida no retorno/renascimento do monstro.
+- Elixir de mana à venda com comerciantes/boticária por 20 ouro, tecla T (ou inventário), recupera 38% da capacidade; 12 s de recarga persistente. Mana, cooldowns e maestria validados no servidor; HUD indica alvo de cura, quatro artes, maestria, mana e proteção. Visuais originais leves, sem luzes extras, máximo de 18 efeitos e malhas já autorizadas preservadas.
+- Saves, contas, ouro, XP, itens e andares anteriores preservados; sem reset. Cliente 0.9.1 necessário online. Sem novo EXE. Balanceamento em sessão real com amigos e GPU permanece pendente.
 
 ## 0.9.0 Beta — Artes de Combate e Arcana
 - Corrige especificamente o fio das espadas: a malha gira 90° no eixo do cabo sem torcer a mão. A posição das pontas fica mais vertical e à frente; ambas as espadas duplas, montantes, adagas, armas simples e opções locais importadas recebem o ajuste. Arco, escudo, cajado e ferramentas mantêm seus eixos próprios.
@@ -52,7 +61,7 @@ Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona se
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e cliente web é 0.9.0. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar porque os endereços dos NPCs e colisores mudaram. O progresso anterior continua válido. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e cliente web é 0.9.1. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar para as quatro artes, grupos e maestrias. O progresso anterior continua válido. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.

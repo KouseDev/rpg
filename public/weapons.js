@@ -30,7 +30,7 @@
   hunterBow:[],frostBow:[],lunarBow:[],dawnBow:[],duskBow:[],
   thiefDaggers:[],frostDaggers:[],lunarDaggers:[],dawnDaggers:[],duskDaggers:[],
   guardSword:['Weapon_Knight_Longsword'],royalShield:['Weapon_Knight_Longsword'],
-  heavyIron:[],heavyMoon:[],heavyDusk:[],twinDawn:[],twinDusk:[],oakStaff:[],frostStaff:[],lunarStaff:[],dawnStaff:[],duskStaff:[]
+  heavyIron:[],heavyMoon:[],heavyDusk:[],twinDawn:[],twinDusk:[],oakStaff:[],frostStaff:[],lunarStaff:[],dawnStaff:[],duskStaff:[],willowScepter:[],frostScepter:[],lunarScepter:[],dawnScepter:[],duskScepter:[]
  });
  const SOCKET=Object.freeze({position:[.014,-.029,.005],angle:Math.PI*.46});
  function swordFrame(name){
@@ -88,6 +88,15 @@
   if(style==='dual'){blade(offhand?.90:1.08,offhand?.096:.115);}
   else if(style==='assassin'){blade(.48,.078);}
   else if(style==='great'){if(offhand)return null;blade(1.42,.16,true);}
+  else if(style==='healer'){
+   if(offhand)return null;
+   const ivory=new T.MeshStandardMaterial({color:0xdbcaa3,roughness:.55}),gold=new T.MeshStandardMaterial({color:0xd2b36e,metalness:.62,roughness:.35}),gem=new T.MeshStandardMaterial({color:[0x89e6ad,0x7ce8c9,0xb0c9ff,0xffde96,0xd2fff0][tier],emissive:0x3c9b73,emissiveIntensity:.75,roughness:.24});
+   cyl(.026,1.26,ivory,-.17);cyl(.032,.22,grip,0);cyl(.036,.06,gold,-.27);cyl(.036,.06,gold,.15);cyl(.048,.12,gold,-.78);cyl(.040,.15,gold,.45);
+   for(const sign of [-1,1]){const wing=mesh(new T.TorusGeometry(.16,.022,7,20,Math.PI*.92),gold,sign*.095,.68,0);wing.rotation.z=sign>0?-Math.PI*.43:Math.PI*.57;}
+   const crystal=mesh(new T.OctahedronGeometry(.14),gem,0,.69,0);crystal.scale.set(.86,1.25,.86);
+   const crown=mesh(new T.TorusGeometry(.19,.014,6,24),gold,0,.69,0);crown.rotation.x=Math.PI/2;
+   mesh(new T.SphereGeometry(.044,9,6),gem,0,.88,0);const glow=mesh(new T.SphereGeometry(.22,10,7),new T.MeshBasicMaterial({color:0x94ffc1,transparent:true,opacity:.27,depthWrite:false,blending:T.AdditiveBlending}),0,.69,0);glow.name='conjureGlow';glow.visible=false;glow.castShadow=false;
+  }
   else if(style==='mage'){
    if(offhand)return null;
    const wood=new T.MeshStandardMaterial({color:0x5e493c,roughness:.78}),gold=new T.MeshStandardMaterial({color:0xcaa567,metalness:.6,roughness:.34});
@@ -96,7 +105,7 @@
    cyl(.032,.05,gold,-.25);cyl(.032,.05,gold,.18);cyl(.04,.1,gold,-.79);cyl(.032,.16,gold,.52);
    for(const side of [-1,1]){const hook=mesh(new T.CylinderGeometry(.018,.027,.28,8),gold,side*.08,.68,0);hook.rotation.z=-side*.5;}
    const crystal=mesh(new T.OctahedronGeometry(.132),magic,0,.82,0);crystal.scale.set(.65,1.7,.65);
-   const ring=mesh(new T.TorusGeometry(.131,.013,7,18),gold,0,.82,0);ring.rotation.y=Math.PI/2;
+   const ring=mesh(new T.TorusGeometry(.131,.013,7,18),gold,0,.82,0);ring.rotation.y=Math.PI/2;const glow=mesh(new T.SphereGeometry(.22,10,7),new T.MeshBasicMaterial({color:[0x91dfff,0xb1edff,0xc4afff,0xffd78e,0xe5a3ff][tier],transparent:true,opacity:.26,depthWrite:false,blending:T.AdditiveBlending}),0,.82,0);glow.name='conjureGlow';glow.visible=false;glow.castShadow=false;
   }
   else if(style==='archer'){
    if(!offhand)return null;

@@ -2,12 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../public/rpg'),T=require('three'),W=R.WORLD,WEAP=require('../public/weapons');
 const fs=require('fs'),os=require('os'),path=require('path'),crypto=require('node:crypto'),net=require('node:net'),{spawn}=require('node:child_process'),WS=require('ws');
 const make=(weapon,level=50)=>R.profile({level,inventory:{[weapon]:1},equipment:{weapon}});
-test('artes: 6 estilos, duas habilidades distintas, nível, arma equipada e consumo válidos',()=>{
- const ids=['training','hunterBow','thiefDaggers','heavyIron','twinDawn','oakStaff'];
- assert.equal(Object.keys(R.STYLES).length,6);
+test('artes: 7 estilos, quatro habilidades distintas, nível, arma equipada e consumo válidos',()=>{
+ const ids=['training','hunterBow','thiefDaggers','heavyIron','twinDawn','oakStaff','willowScepter'];
+ assert.equal(Object.keys(R.STYLES).length,7);
  const names=new Set();
  for(const weapon of ids){const p=make(weapon),style=R.styleOf(p);
-  for(const key of R.SKILL_KEYS){const info=R.skillInfo(p,key),d=R.attack(p,key);assert.ok(d.skill&&d.style===style&&d.targets>=1&&d.targets<=4&&d.cooldown>=4&&d.cooldown<=12&&d.w>0&&d.r>0);
+  for(const key of R.SKILL_KEYS){const info=R.skillInfo(p,key),d=R.attack(p,key);assert.ok(d.skill&&d.style===style&&d.targets>=1&&d.targets<=5&&d.cooldown>=4&&d.cooldown<=R.MAX_COOLDOWN&&d.w>0&&d.r>0);
    assert.ok(d.mana>0||d.c>0);assert.ok(!names.has(info.name));names.add(info.name);
    if(info.level>1){const novice=make(weapon,Math.max(R.ITEMS[weapon].level,1));if(novice.level<info.level)assert.equal(R.attack(novice,key),null);}
   }

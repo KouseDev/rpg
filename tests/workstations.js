@@ -39,7 +39,7 @@ test('todas as armas: cabo e mão juntos; lâminas para frente, escudo vertical,
   const a=g.getObjectByName('avatarWeapon'),b=g.getObjectByName('avatarOffhand'),style=RPG.styleOf(id);c.look(g,id);
   for(const yaw of [0,.85,-2.5]){g.rotation.y=yaw;for(const anim of ['idle','walk','run','guard','attack0','heavy','jump','fall']){
    c.pose(g,anim,.6);const q=g.getWorldQuaternion(new T.Quaternion()),forward=new T.Vector3(0,0,1).applyQuaternion(q);
-   if(['idle','walk','run'].includes(anim)&&style!=='archer'&&style!=='mage'){assert.ok(axis(a).dot(forward)>.45&&axis(a).y>.78,id);if(style==='dual'||style==='assassin')assert.ok(axis(b).dot(forward)>.45&&axis(b).y>.78,id);}
+   if(['idle','walk','run'].includes(anim)&&style!=='archer'&&!RPG.magicStyle(style)){assert.ok(axis(a).dot(forward)>.45&&axis(a).y>.78,id);if(style==='dual'||style==='assassin')assert.ok(axis(b).dot(forward)>.45&&axis(b).y>.78,id);}
    if(style==='great'){near(b.getWorldPosition(new T.Vector3()),a.localToWorld(new T.Vector3(0,-.155,0)),.025);assert.ok(axis(a).dot(axis(b))>.999,id);}
    if(style==='archer'||RPG.ITEMS[id].shield){assert.ok(axis(b).dot(new T.Vector3(0,1,0))>.999,id);}
    assert.ok(Math.abs(a.rotation.x-WEAP.SOCKET.angle)<1e-6);assert.ok(Math.abs(b.rotation.x-WEAP.SOCKET.angle)<1e-6);WEAP.restorePose(g);

@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.9.0 Beta Artes de Combate e Arcana.
+/* Aetherion Online — servidor 0.9.1 Beta Aliança Arcana.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -53,12 +53,43 @@ const safe = W.safe;
 function staminaForClient(p){return ['0.8.0','0.8.1'].includes(p.clientVersion)?Math.min(100,p.stm):p.stm;}
 const remainingArts=p=>RPG.SKILL_KEYS.map(k=>RPG.cooldownLeft(p.cooldowns,k));
 function castResult(p,m,ok,message=''){
- if(!RPG.SKILL_KEYS.includes(m.k)&&RPG.styleOf(p.rpg)!=='mage')return;
+ if(!RPG.SKILL_KEYS.includes(m.k)&&!RPG.magicStyle(RPG.styleOf(p.rpg)))return;
  send(p.ws,{t:'castResult',req:Number.isSafeInteger(m.req)?m.req:null,ok,message,mana:RPG.restoreMana(p.rpg,p.mana),stamina:p.stm,cooldowns:remainingArts(p)});
 }
-function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,stamina:staminaForClient(p),mana:RPG.restoreMana(p.rpg,p.mana),cooldowns:remainingArts(p),reward}); }
+const PARTY_LIMIT=5;
+function groupMembers(p){return p.partyId?[...p.w.players.values()].filter(q=>q.partyId===p.partyId):[p];}
+function groupState(p){
+ const invite=p.invite&&p.invite.until>now()?p.w.players.get(p.invite.from):null;
+ send(p.ws,{t:'partyState',members:p.partyId?groupMembers(p).map(q=>q.id):[],leader:p.partyId?groupMembers(p).find(q=>q.id===p.partyId)?.id||0:0,invite:invite?{id:invite.id,name:invite.name}:null});
+}
+function groupRefresh(w){for(const p of w.players.values())groupState(p);}
+function groupLeave(p){
+ const id=p.partyId;p.partyId=null;p.invite=null;p.ward=null;
+ // No leader migration with a stale invite: a leader leaving dissolves the group.
+ if(id){const left=[...p.w.players.values()].filter(q=>q.partyId===id);
+  if(id===p.id||left.length<2)for(const q of left){q.partyId=null;q.ward=null;}
+  for(const q of p.w.players.values())if(q.invite?.from===p.id||q.invite?.partyId===id&&id===p.id)q.invite=null;
+ }
+}
+function partyAction(p,m,t){
+ const w=p.w,notice=message=>send(p.ws,{t:'notice',message});
+ if(t-(p.lastPartyAction??-10)<.4)return;p.lastPartyAction=t;
+ if(m.action==='leave'){groupLeave(p);groupRefresh(w);return;}
+ if(m.action==='decline'){p.invite=null;groupState(p);return;}
+ if(m.action==='invite'){
+  if(!Number.isSafeInteger(m.id)||m.id===p.id)return;
+  const q=w.players.get(m.id);if(!q||q.partyId||p.partyId&&p.partyId!==p.id||groupMembers(p).length>=PARTY_LIMIT||q.invite?.until>t)return notice('Convite indisponível. O grupo aceita até cinco membros.');
+  q.invite={from:p.id,partyId:p.partyId||p.id,until:t+30};groupState(q);notice('Convite enviado a '+q.name+'.');return;
+ }
+ if(m.action==='accept'){
+  const i=p.invite;p.invite=null;const leader=i&&w.players.get(i.from);
+  if(!i||i.until<=t||p.partyId||!leader||leader.partyId&&leader.partyId!==leader.id||groupMembers(leader).length>=PARTY_LIMIT){groupState(p);return notice('Convite expirado ou grupo cheio.');}
+  leader.partyId=leader.id;p.partyId=leader.id;p.ward=null;groupRefresh(w);notice('Você entrou no grupo de '+leader.name+'.');
+ }
+}
+function syncProfile(p, reward) { send(p.ws,{t:'profile',profile:p.rpg,hp:p.hp,stamina:staminaForClient(p),mana:RPG.restoreMana(p.rpg,p.mana),cooldowns:remainingArts(p),manaPotionCooldown:Math.max(0,((p.manaPotionUntil||0)-Date.now())/1000),reward}); }
 function resizeVitals(p,before){const after=RPG.stats(p.rpg);if(!p.dead){p.hp=clamp(RPG.resizeResource(p.hp,before.maxHp,after.maxHp),1,after.maxHp);p.stm=RPG.resizeResource(p.stm,before.maxStamina,after.maxStamina);p.mana=RPG.resizeResource(p.mana,before.maxMana,after.maxMana);}}
-function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg;r.unlocked=p.unlocked;r.completed=p.completed===true; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp;r.mana=RPG.restoreMana(p.rpg,p.mana);r.cooldowns=RPG.restoreCooldowns(p.cooldowns); dirty=true; }
+function persist(p) { const r=DB[p.key]; if (!r) return; r.rpg=p.rpg;r.unlocked=p.unlocked;r.completed=p.completed===true; r.x=p.dead?0:p.x; r.z=p.dead?0:p.z; r.hp=p.dead?RPG.stats(p.rpg).maxHp:p.hp;r.mana=RPG.restoreMana(p.rpg,p.mana);r.cooldowns=RPG.restoreCooldowns(p.cooldowns);r.manaPotionUntil=RPG.restoreManaPotionUntil(p.manaPotionUntil); dirty=true; }
 function award(w,e,killer) {
  if(!RPG.claimEnemyReward(e))return;
  for(const id of e.contributors) {
@@ -74,26 +105,55 @@ function award(w,e,killer) {
   // A fallen participant can earn access if still at the fight; normal
   // XP and loot still require a living contributor, as before.
   if(p.dead)continue;
-  const before=RPG.stats(p.rpg),reward=RPG.reward(p.rpg,e.type);
+  const before=RPG.stats(p.rpg),reward=RPG.reward(p.rpg,e.type);const style=e.combatStyles?.get(p.id);if(style){const old=RPG.masteryRank(p.rpg,style),xp=RPG.masteryAward(p.rpg,style,e.type);reward.mastery={style,xp,rank:RPG.masteryRank(p.rpg,style),leveled:RPG.masteryRank(p.rpg,style)>old};}
   if(reward.levels)resizeVitals(p,before);
   persist(p);syncProfile(p,reward);
  }
- e.contributors.clear();save();
+ e.contributors.clear();e.combatStyles?.clear();save();
 }
 
-function hurt(w, p, dmg, ex, ez, attacker=null) { const t = now(); if (p.dead || t < p.inv || safe(p.x,p.z)) return 'miss';
+function hurt(w, p, dmg, ex, ez, attacker=null,enemy=null) { const t = now(); if (p.dead || t < p.inv || safe(p.x,p.z)||attacker&&RPG.sameParty(attacker,p)) return 'miss';
   dmg = attacker?RPG.pvpDamage(attacker.rpg,p.rpg,dmg):RPG.damageTaken(p.rpg,dmg);
   const dx = ex - p.x, dz = ez - p.z, l = Math.hypot(dx, dz) || 1; let r = 'hit';
   if (p.guard && RPG.guardFacing(p.rpg,p.x,p.z,p.yaw,ex,ez)) {
     if (t - p.gAt < PARRY) { r = 'parry'; dmg = 0; p.stm = Math.min(RPG.stats(p.rpg).maxStamina, p.stm + 20); }
     else { const c = dmg * 1.2 * RPG.guardFactor(p.rpg); if (p.stm >= c) { p.stm -= c; p.stT = t + .9; dmg = RPG.blockDamage(p.rpg,dmg); r = 'block'; } else { p.stm = 0; r = 'gbreak'; } } }
+  if(!attacker&&enemy&&dmg>0){
+   const shield=RPG.absorbWard(p,dmg,t);dmg=shield.dmg;
+   if(shield.absorbed){const supporter=w.players.get(p.ward?.by);if(supporter&&!supporter.dead&&supporter!==p&&RPG.sameParty(supporter,p)&&W.floor(supporter.x,supporter.z)===W.floor(enemy.x,enemy.z)&&enemy.contributors.has(p.id)&&Math.hypot(supporter.x-enemy.x,supporter.z-enemy.z)<=35){enemy.contributors.add(supporter.id);enemy.combatStyles??=new Map();enemy.combatStyles.set(supporter.id,'healer');}}
+  }
+  const loss=Math.min(p.hp,dmg);if(enemy&&loss>0){const old=p.wound,epoch=enemy.epoch||0;p.wound={enemy,epoch,until:t+18,amount:loss+(old?.enemy===enemy&&old.epoch===epoch&&old.until>t?old.amount:0)};}
   p.hp = Math.max(0, p.hp - dmg); if (r === 'hit' || r === 'gbreak') {p.inv=t+.4;p.atk=null;p.draw=null;p.guard=false;}
   bc(w, { t: 'hurt', id: p.id, r, dmg, x: ex, z: ez, ...(attacker?{by:attacker.id,pvp:true}:{}) });
-  if (p.hp <= 0) { p.dead = true; p.guard = false; p.atk = null;p.draw=null;p.jump=RPG.jumpState();p.y=H(p.x,p.z); bc(w, { t: 'died', id: p.id });if(attacker){send(attacker.ws,{t:'notice',message:'PvP: você derrotou '+p.name+'. Sem XP ou ouro.'});send(p.ws,{t:'notice',message:'PvP: você foi derrotado por '+attacker.name+'.'});} persist(p); save(); }
+  if (p.hp <= 0) { p.dead = true; p.wound=null;p.ward=null;p.guard = false; p.atk = null;p.draw=null;p.jump=RPG.jumpState();p.y=H(p.x,p.z); bc(w, { t: 'died', id: p.id });if(attacker){send(attacker.ws,{t:'notice',message:'PvP: você derrotou '+p.name+'. Sem XP ou ouro.'});send(p.ws,{t:'notice',message:'PvP: você foi derrotado por '+attacker.name+'.'});} persist(p); save(); }
   return r; }
 
+function supportCast(w,p,d){
+ const t=now(),targets=RPG.supportTargets(p,w.players.values(),d,t);
+ if(!targets.length){send(p.ws,{t:'notice',message:d.support==='heal'?'Nenhum aliado ferido ao alcance.':'Nenhum aliado precisa de nova proteção.'});return;}
+ bc(w,{t:'castFx',id:p.id,x:r2(p.x),z:r2(p.z),yaw:p.atk.yaw,range:d.rg,arc:-1,color:d.color,kind:RPG.castKind(d)});
+ for(const q of targets){
+  if(d.support==='heal'){
+   const amount=Math.min(RPG.stats(q.rpg).maxHp-q.hp,RPG.healAmount(p.rpg,q.rpg,d));
+   if(amount<=0)continue;q.hp+=amount;
+   const injury=q.wound,e=injury?.enemy;
+   if(injury){
+    const credited=Math.min(amount,injury.amount);injury.amount-=credited;
+    if(credited>0&&q!==p&&injury.until>t&&injury.epoch===(e.epoch||0)&&RPG.enemyCanBeHit(e)&&e.contributors.has(q.id)&&W.floor(e.x,e.z)===W.floor(p.x,p.z)&&Math.hypot(p.x-e.x,p.z-e.z)<=35){e.contributors.add(p.id);e.combatStyles??=new Map();e.combatStyles.set(p.id,'healer');}
+   }
+   bc(w,{t:'supportFx',by:p.id,id:q.id,x:r2(q.x),z:r2(q.z),kind:'heal',amount:Math.round(amount),color:d.color});
+   persist(q);
+  }else{
+   q.ward={capacity:RPG.wardCapacity(q.rpg,d),until:t+d.wardTime,by:p.id};
+   bc(w,{t:'supportFx',by:p.id,id:q.id,x:r2(q.x),z:r2(q.z),kind:'ward',amount:q.ward.capacity,color:d.color});
+  }
+ }
+ if(d.support==='heal')save();
+}
 function hitE(w, p, d) {
-  const atk=p.atk;if(!atk||p.dead||safe(p.x,p.z))return;
+  const atk=p.atk;if(!atk||p.dead)return;
+  if(d.support){if(!atk.did)supportCast(w,p,d);return;}
+  if(safe(p.x,p.z))return;
   atk.pvpHit??=new Set();
   let targets=RPG.attackTargets(w.ens,p.x,p.z,atk.yaw,d,atk.hit),allies=RPG.pvpTargets(p,w.players.values(),d,atk.pvpHit);
   // Skills strike once, with a shared target cap across monsters and players.
@@ -107,13 +167,13 @@ function hitE(w, p, d) {
   }
   if(!atk.did){
    const target=targets[0]?.e||allies[0]?.p;
-   if(d.style==='archer')bc(w,{t:'arrow',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,target:target?[r2(target.x),r2(target.z)]:null});
-   if(d.skill||d.style==='mage')bc(w,{t:'castFx',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,arc:d.arc,color:d.color??0xb3dfff,kind:d.projectile==='arcane'?'orb':d.projectile==='pulse'?'pulse':d.style==='archer'?'flash':'slash',target:target?[r2(target.x),r2(target.z)]:null});
+   if(d.style==='archer'&&RPG.isProjectile(d))bc(w,{t:'arrow',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,target:target?[r2(target.x),r2(target.z)]:null});
+   if(d.skill||RPG.magicStyle(d.style))bc(w,{t:'castFx',id:p.id,x:r2(p.x),z:r2(p.z),yaw:atk.yaw,range:d.rg,arc:d.arc,color:d.color??0xb3dfff,kind:RPG.castKind(d),target:target?[r2(target.x),r2(target.z)]:null,targets:[...targets.map(a=>[r2(a.e.x),r2(a.e.z)]),...allies.map(a=>[r2(a.p.x),r2(a.p.z)])]});
   }
   for(const {e,i,dx,dz,dist} of targets){
     atk.hit.add(i);const {crit,dmg}=RPG.attackDamage(p.rpg,d),kb=RPG.rangedAttack(d)?.5:d.hv?6:3;
     const k=RPG.enemyHit(e,dmg,d.p,dx/dist*kb,dz/dist*kb);if(!k)continue;
-    e.contributors.add(p.id);if(k!=='dead'&&e.targetId==null)e.targetId=p.id;if(k==='dead')award(w,e,p);
+    e.contributors.add(p.id);e.combatStyles??=new Map();e.combatStyles.set(p.id,d.style);RPG.applySlow(e,d);if(k!=='dead'&&e.targetId==null)e.targetId=p.id;if(k==='dead')award(w,e,p);
     bc(w,{t:'hit',by:p.id,e:i,dmg,crit,k,x:r2(e.x),z:r2(e.z)});
   }
   for(const {p:target} of allies){atk.pvpHit.add(target.id);const {dmg}=RPG.attackDamage(p.rpg,d);hurt(w,target,dmg,p.x,p.z,p);}
@@ -127,11 +187,11 @@ function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt,w.players.values()))return;
   const tx = tp ? (tp.x - e.x) / Math.max(dist,.01) : 0, tz = tp ? (tp.z - e.z) / Math.max(dist,.01) : 1, face = (a, b, r = 8) => { e.yaw += wrapA(Math.atan2(a, b) - e.yaw) * (1 - Math.exp(-dt * r)); };
   switch (e.state) {
     case 'idle': if (tp && dist < def.aggro && RPG.canAggro(e,tp.x,tp.z)&&RPG.canEngage(e,w.ens,tp.id,tp.rpg?.level||1)) { e.state = 'chase';e.targetId=tp.id; e.t = 0; } else {RPG.enemyPatrol(e,dt,dist);return;} break;
-    case 'chase': if (!tp || dist > (def.boss?44:32) || home > (def.boss?47:38)) { RPG.enemyReturn(e); break; } e.targetId=tp.id;face(tx, tz);sp=dist<Math.max(e.r+.8,def.range*.68)?0:def.speed; if (dist < def.range && e.t > .4 && RPG.canWindup(e,w.ens,tp.id)&&!wallBetween(e.x,e.z,tp.x,tp.z)) { RPG.enemyWindup(e);sp=0; } break;
+    case 'chase': if (!tp || dist > (def.boss?44:32) || home > (def.boss?47:38)) { RPG.enemyReturn(e); break; } e.targetId=tp.id;face(tx, tz);sp=dist<Math.max(e.r+.8,def.range*.68)?0:def.speed*RPG.slowFactor(e); if (dist < def.range && e.t > .4 && RPG.canWindup(e,w.ens,tp.id)&&!wallBetween(e.x,e.z,tp.x,tp.z)) { RPG.enemyWindup(e);sp=0; } break;
     case 'windup': if (!tp||dist>def.range+5){e.state='recover';e.t=0;break;} if (tp&&e.t<def.windup*.74) face(tx, tz, 12); if (e.t > def.windup) { e.state = 'charge'; e.t = 0; e.dx = Math.sin(e.yaw); e.dz = Math.cos(e.yaw); e.hs = new Set(); } break;
     case 'charge': {charged=true;const pulse=e.pattern==='pulse';sp=pulse?0:def.charge;e.x += e.dx * sp * dt; e.z += e.dz * sp * dt;
       for (const p of w.players.values()) { if (p.dead || e.hs.has(p.id) || e.state !== 'charge') continue;
-        if (Math.hypot(p.x - e.x, p.z - e.z) < (pulse?RPG.pulseRadius(e):e.r+.6) && W.clearSegment(prevX,prevZ,e.x,e.z,e.r) && !wallBetween(e.x,e.z,p.x,p.z)) { e.hs.add(p.id); const r = hurt(w, p, pulse?Math.round(def.damage*.8):def.damage, pulse?e.x:prevX, pulse?e.z:prevZ);
+        if (Math.hypot(p.x - e.x, p.z - e.z) < (pulse?RPG.pulseRadius(e):e.r+.6) && W.clearSegment(prevX,prevZ,e.x,e.z,e.r) && !wallBetween(e.x,e.z,p.x,p.z)) { e.hs.add(p.id); const r = hurt(w, p, pulse?Math.round(def.damage*.8):def.damage, pulse?e.x:prevX, pulse?e.z:prevZ,null,e);
           if(e.def.boss&&(r==='parry'||r==='block'))e.contributors.add(p.id); if (r === 'parry') { e.state = 'stun'; e.t = 0; e.pst = def.posture; } else if (r === 'block') { e.state = 'recover'; e.t = 0; } } }
       if (e.t > (pulse?.35:def.active) && e.state === 'charge') { e.state = 'recover'; e.t = 0; } break;}
     case 'recover': if (e.t > def.recover) { e.state = 'chase'; e.t = 0; } break;
@@ -145,7 +205,7 @@ function ai(w, e, dt, t) {if(RPG.enemyLifecycle(e,dt,w.players.values()))return;
 
 
 function stepWorld(w, dt) { const t = now();
-  for (const p of w.players.values()) { if(!p.dead){p.jump??=RPG.jumpState();RPG.jumpStep(p.jump,dt);p.y=H(p.x,p.z)+p.jump.height;} if(!p.dead&&safe(p.x,p.z))p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+6*dt); if (t > p.stT && !p.guard && !p.draw && !p.dead) p.stm = Math.min(RPG.stats(p.rpg).maxStamina, p.stm + 25 * dt);
+  for (const p of w.players.values()) { if(!p.dead){p.jump??=RPG.jumpState();RPG.jumpStep(p.jump,dt);p.y=H(p.x,p.z)+p.jump.height;} if(!p.dead&&safe(p.x,p.z))p.hp=Math.min(RPG.stats(p.rpg).maxHp,p.hp+6*dt); if(safe(p.x,p.z))p.wound=null;if(p.invite&&p.invite.until<=t){p.invite=null;groupState(p);} if (t > p.stT && !p.guard && !p.draw && !p.dead) p.stm = Math.min(RPG.stats(p.rpg).maxStamina, p.stm + 25 * dt);
     if(!p.dead&&!p.atk&&!p.draw&&t>(p.manaT||0))p.mana=Math.min(RPG.maxMana(p.rpg),RPG.restoreMana(p.rpg,p.mana)+RPG.manaRate(safe(p.x,p.z))*dt);
     if(p.draw&&(safe(p.x,p.z)||p.dead||RPG.styleOf(p.rpg)!=='archer'))p.draw=null;
     if (p.atk) {const d=p.atk.d,elapsed=t-p.atk.t0;
@@ -156,7 +216,7 @@ function stepWorld(w, dt) { const t = now();
   for (const e of w.ens) ai(w, e, dt, t); w.spaceClock=(w.spaceClock||0)+dt;if(w.spaceClock>=.10){RPG.separateEnemies(w.ens);w.spaceClock=0;} }
 function snapshot(w) { const ps = [...w.players.values()].map(p => [p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), p.dead?'dead':p.draw?'draw':p.atk?(p.atk.d.hv?'heavy':'attack'+(Number(p.atk.d.key?.[1])||0)):p.anim, p.sp, p.hp, p.rpg.level, p.rpg.equipment.weapon,p.rpg.equipment.armor,p.rpg.appearance,p.draw?Math.min(1,(now()-p.draw.t0)/RPG.attack(p.rpg,p.draw.key).w):0,p.atk?clamp((now()-p.atk.t0)/(p.atk.d.w+p.atk.d.a+p.atk.d.r),0,1):null,p.jump?.count||0]);
   const es = w.ens.map(e => [r2(e.x), r2(e.z), r2(e.yaw), e.state, e.hp, e.mhp,e.type,e.pattern||'charge']);
-  for (const p of w.players.values()) {send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(staminaForClient(p)),RPG.stats(p.rpg).maxHp,r2(p.jump?.height||0),p.jump?.count||0,r2(p.jump?.vy||0),r2(p.jump?.air||0),r2(RPG.restoreMana(p.rpg,p.mana)),...remainingArts(p)] });if(p.ownerUnlocked&&now()-(p.lastRoster??-10)>1){p.lastRoster=now();ownerRoster(p);}} }
+  for (const p of w.players.values()) {send(p.ws, { t: 's', p: ps, e: es, unlocked:p.unlocked, completed:p.completed, me: [p.hp, Math.round(staminaForClient(p)),RPG.stats(p.rpg).maxHp,r2(p.jump?.height||0),p.jump?.count||0,r2(p.jump?.vy||0),r2(p.jump?.air||0),r2(RPG.restoreMana(p.rpg,p.mana)),...remainingArts(p),p.ward?.until>now()?Math.max(0,p.ward.capacity):0] });if(p.ownerUnlocked&&now()-(p.lastRoster??-10)>1){p.lastRoster=now();ownerRoster(p);}} }
 
 /* ---- entrada de jogadores ---- */
 const NAME = /^[\p{L}\p{N}_ -]{2,16}$/u, WCODE = /^[A-Za-z0-9_-]{1,24}$/;
@@ -246,12 +306,12 @@ function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamen
    if(safe(x,z)&&!occupied(x,z)&&W.clearSegment(ox,oz,x,z)){rec.x=x;rec.z=z;break outer;}
   }} dirty=true;
   let hv = 0; for (const ch of name) hv = (hv * 31 + ch.codePointAt(0)) % 360;
-  const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,unlocked:rec.unlocked,completed:rec.completed,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: RPG.stats(rec.rpg).maxStamina,mana:RPG.restoreMana(rec.rpg,rec.mana),cooldowns:RPG.restoreCooldowns(rec.cooldowns),manaT:0, clientVersion:m.version||RPG.VERSION, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
+  const p = { id: ++nextId, ws: c.ws, w, key, name, hue: hv / 360, x: rec.x, y: H(rec.x,rec.z), z: rec.z, yaw: 0, anim: 'idle', sp: 0, rpg:rec.rpg,unlocked:rec.unlocked,completed:rec.completed,hp:Number.isFinite(rec.hp)?clamp(rec.hp,1,RPG.stats(rec.rpg).maxHp):RPG.stats(rec.rpg).maxHp, stm: RPG.stats(rec.rpg).maxStamina,mana:RPG.restoreMana(rec.rpg,rec.mana),cooldowns:RPG.restoreCooldowns(rec.cooldowns),manaPotionUntil:RPG.restoreManaPotionUntil(rec.manaPotionUntil),manaT:0, clientVersion:m.version||RPG.VERSION, stT: 0, inv: 0, guard: false, gAt: 0, atk: null, dead: false, lastMv: now(), lastAtk: 0, lastChat: 0, lastPotion:-10 };
   c.p = p; w.players.set(p.id, p);
-  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, stamina:staminaForClient(p),mana:p.mana,cooldowns:remainingArts(p), unlocked:p.unlocked,completed:p.completed, version:p.clientVersion,ownerAvailable:ownerCandidate(p) });
-  bc(w, { t: 'join', p: pub(p) }, p);if(cloud)save(); }
+  send(c.ws, { t: 'welcome', id: p.id, x: p.x, z: p.z, players: [...w.players.values()].filter(q => q !== p).map(pub), profile:p.rpg, hp:p.hp, stamina:staminaForClient(p),mana:p.mana,cooldowns:remainingArts(p),manaPotionCooldown:Math.max(0,((p.manaPotionUntil||0)-Date.now())/1000), unlocked:p.unlocked,completed:p.completed, version:p.clientVersion,ownerAvailable:ownerCandidate(p) });
+  bc(w, { t: 'join', p: pub(p) }, p);groupState(p);if(cloud)save(); }
 function leave(c) { const p = c.p; if (!p) return; c.p = null; persist(p);
-  p.w.players.delete(p.id); bc(p.w, { t: 'leave', id: p.id }); if(!p.w.players.size){const w=p.w;setTimeout(()=>{if(!w.players.size&&worlds.get(w.code)===w)worlds.delete(w.code);},120000).unref();} save(); }
+  groupLeave(p);p.w.players.delete(p.id);for(const q of p.w.players.values())if(q.invite?.from===p.id)q.invite=null;groupRefresh(p.w); bc(p.w, { t: 'leave', id: p.id }); if(!p.w.players.size){const w=p.w;setTimeout(()=>{if(!w.players.size&&worlds.get(w.code)===w)worlds.delete(w.code);},120000).unref();} save(); }
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
 function handle(p, m) { const t = now(), w = p.w;
   switch (m.t) {
@@ -259,6 +319,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'ownerLock': p.ownerUnlocked=false;ownerState(p,'Painel bloqueado.');break;
     case 'ownerAction': ownerAction(p,m,t);break;
     case 'ownerRoster': ownerRoster(p);break;
+    case 'party': partyAction(p,m,t);break;
     case 'jump': {
       if(p.dead)return; p.jump??=RPG.jumpState();
       if(RPG.jumpStart(p.jump))send(p.ws,{t:'jumpAck',count:p.jump.count});
@@ -284,7 +345,7 @@ function handle(p, m) { const t = now(), w = p.w;
       const prev=p.atk,chain=m.k==='l1'||m.k==='l2';
       if(chain&&(!prev||prev.d.style!==d.style||prev.d.key!=='l'+(Number(m.k[1])-1)||t<prev.t0+prev.d.w+prev.d.a-.035)){deny('Aguarde a sequência anterior.');return;}
       if(!chain&&prev&&t<prev.t0+prev.d.w+prev.d.a+prev.d.r-.06){deny('Aguarde a recuperação do golpe.');return;}
-      if(t-p.lastAtk<.1||safe(p.x,p.z)||((d.skill||d.style==='mage')&&t<p.inv-.15)){deny('Não é possível conjurar agora.');return;}
+      if(t-p.lastAtk<.1||(!d.support&&safe(p.x,p.z))||((d.skill||RPG.magicStyle(d.style))&&t<p.inv-.15)){deny('Não é possível conjurar agora.');return;}
       if(d.skill&&RPG.cooldownLeft(p.cooldowns,d.key)>0){deny('Habilidade em recarga.');return;}
       if(p.stm<d.c||RPG.restoreMana(p.rpg,p.mana)<(d.mana||0)){deny('Stamina ou mana insuficiente.');return;}
       p.lastAtk=t;p.stm=Math.max(0,p.stm-d.c);p.stT=t+.9;p.guard=false;p.yaw=m.yaw;
@@ -300,7 +361,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'dodge': if (p.dead || p.stm < RPG.dodgeCost(p.rpg) || t < p.inv - .1 || (p.atk&&t<p.atk.t0+p.atk.d.w+p.atk.d.a-.03)) return; p.stm -= RPG.dodgeCost(p.rpg); p.stT = t + .9; p.inv = t + .24; p.guard = false;p.draw=null;p.atk=null; break;
     case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 200); if (!text || t - p.lastChat < .6) return; p.lastChat = t; bc(w, { t: 'chat', from: p.name, text }); break; }
     case 'portal': {if(p.dead||t-(p.lastPortal||-10)<1.25)return;const a=RPG.travel(p.x,p.z,p.unlocked);if(!a.ok){send(p.ws,{t:'notice',message:a.message});return;}
-      p.lastPortal=t;[p.x,p.z]=a.position;p.jump=RPG.jumpState();p.y=H(p.x,p.z);p.atk=null;p.draw=null;p.guard=false;p.anim='idle';p.sp=0;p.inv=t+1;p.lastMv=t;persist(p);save();
+      p.lastPortal=t;p.ward=null;p.wound=null;[p.x,p.z]=a.position;p.jump=RPG.jumpState();p.y=H(p.x,p.z);p.atk=null;p.draw=null;p.guard=false;p.anim='idle';p.sp=0;p.inv=t+1;p.lastMv=t;persist(p);save();
       send(p.ws,{t:'travel',x:p.x,z:p.z,unlocked:p.unlocked,completed:p.completed,floor:a.to});break;}
     case 'npc': {
       if(p.dead||!RPG.npcNear(m.npc,p.x,p.z)){send(p.ws,{t:'notice',message:'Aproxime-se do NPC para interagir.'});break;}
@@ -310,9 +371,10 @@ function handle(p, m) { const t = now(), w = p.w;
       send(p.ws,{t:'notice',message:result.message});break;
     }
     case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
-    case 'equip': if(!p.dead&&!p.draw&&(!p.atk||(!p.atk.d.skill&&p.atk.d.style!=='mage')||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
-    case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;p.hp=hp;persist(p);syncProfile(p);save();break; }
-    case 'rez': if (!p.dead) return; p.dead = false; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
+    case 'equip': if(!p.dead&&!p.draw&&(!p.atk||(!p.atk.d.skill&&!RPG.magicStyle(p.atk.d.style))||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
+    case 'manaPotion': {if(p.dead||Date.now()<(p.manaPotionUntil||0))return;const mp=RPG.consumeMana(p.rpg,RPG.restoreMana(p.rpg,p.mana));if(mp===null)return;p.mana=mp;p.manaPotionUntil=Date.now()+12000;persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Elixir de mana utilizado.'});break;}
+    case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;if(p.wound)p.wound.amount=Math.max(0,p.wound.amount-(hp-p.hp));p.hp=hp;persist(p);syncProfile(p);save();break; }
+    case 'rez': if (!p.dead) return; p.dead = false;p.wound=null;p.ward=null; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
 const ASSETS={
  '/media-manifest.js':['media-manifest.js','public/media-manifest.js','application/javascript; charset=utf-8'],

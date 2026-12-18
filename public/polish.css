@@ -209,3 +209,21 @@ button{border-radius:7px}button.secondary{color:var(--gold);background:#273849;b
 .skill-guide strong{color:#c6e5fa;font-size:12px}.skill-guide small{font-size:11px;color:#b4c8d1;line-height:1.5}
 @media(max-width:650px){.skill-slot{gap:4px;padding:4px}.skill-slot kbd{flex-basis:17px}.skill-slot strong{font-size:9px}.skill-slot small{font-size:8px}}
 @media(max-height:620px){.skill-slot{min-height:29px;padding:3px 5px}.skill-slot kbd{line-height:20px}#skillsRow{margin-bottom:3px}}
+
+/* 0.9.1: four arts and cooperative combat without overlapping the minimap. */
+#skillsRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.combat-heading{gap:6px}#masteryHud{font-size:9px;color:#cbbf9b;white-space:nowrap;margin-right:auto}
+#wardHud{margin-top:3px;font-size:10px;color:#f9da97;padding:3px 6px;background:#ae8a3827;border-left:2px solid #d9b45d}
+#masteryGuide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 12px}
+.mastery-row{display:grid;grid-template-columns:1fr auto;gap:3px 5px;padding:6px;background:#152633;border:1px solid #334a59;border-radius:5px;font-size:10px}
+.mastery-row.active{border-color:#d9b671;background:#27353a}.mastery-row span{font-weight:600}.mastery-row small{font-size:9px;color:#aebdbd}
+.mastery-meter{height:3px;background:#0c1720;border-radius:4px;grid-column:1/-1;overflow:hidden}.mastery-meter b{display:block;height:100%;background:#d5b77b}
+#partyManage{margin:8px 0;padding:8px 10px;background:#0b1d2788;border:1px solid #57718166;border-radius:7px}
+#partyManage summary{cursor:pointer;color:#e2c99a;font-weight:600}#partyManage p{font-size:12px;margin:8px 0;color:#d7e6df}
+.party-actions{display:flex;gap:6px;align-items:center}.party-actions select{min-width:0;flex:1;background:#142b37;color:#e8eee9;border:1px solid #436373;padding:7px 4px;border-radius:5px}.party-actions button{flex:1;min-width:0;padding:7px;font-size:12px}#partyLeave{margin:7px 0}
+#party .ally.grouped{border-left:2px solid #7fddb3;padding-left:5px}#party .ally.grouped .ally-life i{background:#7fddb3}#party .party-alert{display:block;color:#f0d4a2;padding:3px 0}
+.dn.k3{color:#a0f8c3;text-shadow:0 2px 3px #143c2c}
+@media(max-height:760px){.skill-slot{min-height:29px;padding:3px 5px}#skillsRow{margin-bottom:4px}}
+@media(max-width:520px){#masteryGuide{grid-template-columns:1fr}#masteryHud{font-size:8px}.skill-slot{min-height:28px}.skill-slot strong{font-size:9px}}
+
+#manaPotionHud,#healTarget{display:block;color:#a8c6d9;font-size:9px;margin-top:3px}#healTarget{color:#a0e6bd}#healTarget[hidden]{display:none!important}
