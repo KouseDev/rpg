@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.8.3 Beta — Guarda em Movimento</title>
+<title>Aetherion Online — 0.8.4 Beta — Forjas e Horizontes</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -16,7 +16,7 @@
 <div class="metertext"><span id="gold">0 ouro</span><span id="kills">0 derrotas</span></div><div id="floorGoal" style="font-size:11px;color:#d8c099;margin-top:5px"></div>
 </div><div id="questHud" class="pan"><div class="questHudLabel">Missão rastreada</div><div id="questTrack">Fale com Lyra [E]</div><div class="quest-nav"><span id="questDirection"></span><span id="questDistance"></span></div><div class="bar"><i id="questProgress"></i></div></div></div>
  <div class="hud-center"><div id="ebar" class="pan"><div class="enemyRow"><img id="enemyArt" hidden alt=""><div class="enemyText"><b id="en"></b><div id="ehp"></div><div class="bar"><i id="ehi"></i></div><div id="eWarning"></div></div></div></div><div id="notice" aria-live="polite"></div></div>
- <div class="hud-right"><div id="mapFrame" class="pan"><canvas id="minimap" width="160" height="160"></canvas><small id="mapName">Norte · Aetheria</small><button id="mapButton"><span>Mapa</span><kbd>M</kbd></button></div><div id="party" class="pan"></div></div>
+ <div class="hud-right"><div id="mapFrame" class="pan"><canvas id="minimap" width="160" height="160"></canvas><small id="mapName">Norte · Aetheria</small><small id="worldClock" class="world-clock" aria-label="Horário do mundo"></small><button id="mapButton"><span>Mapa</span><kbd>M</kbd></button></div><div id="party" class="pan"></div></div>
 </div><div class="hud-bottom">
  <div class="hud-chat"><div id="chat" class="pan"><div id="clog"></div><input id="cin" maxlength="200" placeholder="Enter para conversar" autocomplete="off"></div></div>
  <div class="hud-combat"><div id="npcPrompt" class="pan"></div><div id="bars" class="pan"><div id="actionRow" aria-label="Atalhos de combate"><span title="Ataque leve"><kbd>J</kbd> <i id="lightLabel">Ataque</i></span><span title="Ataque pesado"><kbd>R</kbd> <i id="heavyLabel">Pesado</i></span><span title="Guarda"><kbd>L</kbd> <i>Guarda</i></span><span title="Esquiva"><kbd>Q</kbd> <i>Esquiva</i></span><span id="potKey"><kbd>H</kbd> <i>Poção</i> <strong id="potCount">3</strong></span></div><div class="combat-heading"><span id="combatStyleName">Combate</span><span id="jumpStatus" aria-label="Pulos disponíveis">Pulo ◆ ◆</span></div><div class="metertext"><b>Vida</b><span id="hptext">100 / 100</span></div><div class="bar"><i id="hpi"></i></div><div class="metertext"><b>Stamina</b><span id="sttext">100 / 100</span></div><div class="bar"><i id="sti"></i></div></div></div>
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.8.3 Beta — Guarda em Movimento</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.8.4 Beta — Forjas e Horizontes</span><h1>Aetherion<br>Online</h1><p>Quatro reinos vivos, cinco estilos de combate e uma só aventura. Escolha sua arma, domine os combos e conquiste os andares com seus amigos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Expedição dos Reinos</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -79,13 +79,14 @@
 <script src="./gltf-loader.js"></script>
 <script src="./weapons.js"></script>
 <script src="./gait.js"></script>
+<script src="./atmosphere.js"></script>
 <script src="./performance.js"></script>
 <script src="./living-world.js"></script>
 <script src="./cloud-client.js"></script>
 <script id="game">
 (()=>{
 'use strict';
-const T=THREE,$=i=>document.getElementById(i),RPG=AetherionRPG,WEAP=AetherionWeapons,POL=AetherionPolish,PERF=AetherionPerformance,CLOUD=AetherionCloud;
+const T=THREE,$=i=>document.getElementById(i),RPG=AetherionRPG,WEAP=AetherionWeapons,POL=AetherionPolish,PERF=AetherionPerformance,CLOUD=AetherionCloud,ATM=AetherionAtmosphere;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -116,13 +117,55 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 {const c=sun.shadow.camera;c.left=c.bottom=-45;c.right=c.top=45;c.near=1;c.far=240}
 sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sun.shadow.radius=2;
 scene.add(sun,sun.target,hemi);
-const sky=new T.Mesh(new T.SphereGeometry(500,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sd:{value:sunDir},lumina:{value:0},vesper:{value:0},solar:{value:0}},
+const sky=new T.Mesh(new T.SphereGeometry(500,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sd:{value:sunDir},lumina:{value:0},vesper:{value:0},solar:{value:0},night:{value:0},twilight:{value:0},stars:{value:1}},
  vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying vec3 vp;uniform vec3 sd;uniform float lumina;uniform float vesper;uniform float solar;void main(){float h=clamp(vp.y,0.,1.);vec3 c=mix(mix(vec3(.89,.91,.93),vec3(.30,.56,.84),pow(h,.55)),mix(vec3(.64,.79,.85),vec3(.22,.30,.56),pow(h,.6)),lumina);float s=max(dot(normalize(vp),sd),0.);c+=vec3(1.,.85,.6)*(pow(s,64.)*.6+pow(s,6.)*.15)*(1.-lumina*.65);float az=atan(vp.z,vp.x);float band=vp.y-(.32+.09*sin(az*3.)+.035*sin(az*9.));float aur=exp(-abs(band)*14.)*(.5+.5*sin(az*4.+.8)) * smoothstep(.02,.22,vp.y);float streak=.72+.28*sin(az*235.+sin(az*9.)*5.);c+=lumina*aur*streak*mix(vec3(.06,.30,.29),vec3(.27,.16,.36),.5+.5*sin(az*2.));c=mix(c,mix(vec3(.93,.74,.48),vec3(.39,.54,.69),pow(h,.64)) +vec3(1.,.67,.25)*pow(s,45.)*.35,solar);c=mix(c,mix(vec3(.64,.37,.36),vec3(.14,.12,.24),pow(h,.65)),vesper);gl_FragColor=vec4(c,1.);}'}));
+ fragmentShader:`varying vec3 vp;
+ uniform vec3 sd;uniform float lumina;uniform float vesper;uniform float solar;uniform float night;uniform float twilight;uniform float stars;
+ float starHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){
+  vec3 n=normalize(vp);float h=clamp(n.y,0.,1.),s=max(dot(n,sd),0.);
+  vec3 horizon=mix(vec3(.89,.92,.96),vec3(.68,.80,.87),lumina);
+  vec3 zenith=mix(vec3(.25,.51,.82),vec3(.19,.27,.53),lumina);
+  horizon=mix(horizon,vec3(.95,.77,.51),solar);zenith=mix(zenith,vec3(.36,.50,.69),solar);
+  horizon=mix(horizon,vec3(.63,.36,.36),vesper);zenith=mix(zenith,vec3(.20,.12,.28),vesper);
+  vec3 c=mix(horizon,zenith,pow(h,.53));
+  float warm=twilight*exp(-h*4.2)*(1.-night*.55);c=mix(c,vec3(1.,.55,.27),warm*.61);
+  vec3 nightH=mix(vec3(.26,.34,.47),vec3(.36,.27,.43),vesper),nightZ=mix(vec3(.055,.10,.22),vec3(.12,.075,.19),vesper);
+  c=mix(c,mix(nightH,nightZ,pow(h,.62)),night*.88);
+  float disc=smoothstep(.9994,.9998,s);float glow=pow(s,64.);
+  c+=vec3(1.,.8,.5)*(disc*.95+glow*.42+pow(s,6.)*.11)*(1.-night);
+  c+=vec3(.55,.70,1.)*(disc*.72+pow(s,80.)*.12)*night;
+  float az=atan(n.z,n.x),lat=asin(clamp(n.y,-1.,1.));
+  if(stars>.5&&night>.12&&h>.04){
+   vec2 grid=vec2(az*83.,lat*105.),cell=floor(grid),uv=fract(grid)-.5;float rnd=starHash(cell);
+   float dotStar=(1.-smoothstep(.04,.15,length(uv)))*step(.968,rnd);
+   c+=vec3(.65,.79,1.)*dotStar*night*night*smoothstep(.03,.23,h)*(.65+rnd*.35);
+  }
+  float band=n.y-(.32+.09*sin(az*3.)+.035*sin(az*9.));
+  float aur=exp(-abs(band)*14.)*(.5+.5*sin(az*4.+.8))*smoothstep(.02,.22,n.y);
+  float streak=.72+.28*sin(az*235.+sin(az*9.)*5.);
+  c+=lumina*aur*streak*(.7+.5*night)*mix(vec3(.06,.30,.29),vec3(.27,.16,.36),.5+.5*sin(az*2.));
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
+ }`}));
 scene.add(sky);
 const cloudG=new T.SphereGeometry(1,16,10),cloudM=new T.MeshBasicMaterial({color:0xf5f7fb,fog:false}),clouds=[];
 for(let i=0;i<12;i++){const g=new T.Group();for(let j=0;j<4;j++){const m=new T.Mesh(cloudG,cloudM);m.position.set(j*9-14+R()*4,R()*3,R()*6);m.scale.set(9+R()*6,3.5+R()*2,6+R()*3);g.add(m)}
  g.position.set((R()-.5)*600,95+R()*40,(R()-.5)*600);scene.add(g);clouds.push(g)}
+
+// Updating four times per second is enough for a 30-minute cosmetic cycle.
+const atmosphereTint=new T.Color(),atmosphereBackground=new T.Color();let atmosphereFloor=0,atmosphereAt=-Infinity;
+function updateAtmosphere(floor,budget,now){
+ if(atmosphereFloor===floor&&now-atmosphereAt<250)return;
+ atmosphereFloor=floor;atmosphereAt=now;const a=ATM.sample(Date.now(),floor),t=a.theme,u=sky.material.uniforms;
+ u.night.value=a.night;u.twilight.value=a.twilight;u.stars.value=budget.shadows?1:0;
+ sunDir.set(...a.dir);sun.intensity=a.sun;hemi.intensity=a.hemi;
+ sun.color.setHex(t.sun).lerp(atmosphereTint.setHex(0xffb57c),a.twilight*.48).lerp(atmosphereTint.setHex(0xa4bfff),a.night*.82);
+ hemi.color.setHex(t.hemi).lerp(atmosphereTint.setHex(0x9eadd7),a.night*.65);hemi.groundColor.setHex(t.ground);
+ scene.fog.color.setHex(t.fog).lerp(atmosphereTint.setHex(t.warmFog),a.twilight*.50).lerp(atmosphereTint.setHex(t.nightFog),a.night);
+ cloudM.color.setHex(t.cloud).lerp(atmosphereTint.setHex(t.nightCloud),a.night);
+ $('worldClock').textContent=a.label+' · '+a.clock;
+ atmosphereBackground.copy(scene.fog.color);
+}
 
 /* ---------- texturas procedurais ---------- */
 const rs=rng(7);
@@ -1012,28 +1055,36 @@ function setInventoryTab(tab){inventoryTab=tab;$('inventoryGear').hidden=tab!=='
 $('inventoryTabs').onclick=e=>{const btn=e.target.closest('[data-inventory]');if(btn)setInventoryTab(btn.dataset.inventory);};
 function renderInventory(){if(inventoryTab==='look')lookControls();const st=RPG.stats(progress);$('profileStats').replaceChildren();for(const [name,val] of [['Nível',progress.level],['Vida máxima',st.maxHp],['Stamina máxima',st.maxStamina],['Poder de ataque','+'+st.power],['Defesa',st.armor],['Ouro',progress.gold],['Monstros derrotados',progress.kills]]){const d=document.createElement('div'),v=document.createElement('strong');v.textContent=val;d.append(v,document.createTextNode(name));$('profileStats').append(d)}
  const style=RPG.styleOf(progress),a=RPG.attack(progress,'l0');$('styleInfo').textContent=RPG.STYLES[style].name+' · '+RPG.STYLES[style].description+' Alcance '+a.rg.toFixed(1)+' m · '+a.c+' stamina.'; 
- $('equipSlots').textContent='Arma: '+RPG.ITEMS[progress.equipment.weapon].name+' | Armadura: '+RPG.ITEMS[progress.equipment.armor].name;
- $('items').replaceChildren();for(const [id,count] of Object.entries(progress.inventory)){if(!count)continue;const item=RPG.ITEMS[id];if(!item)continue;const row=document.createElement('div');row.className='item';row.dataset.rarity=item.rarity;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong'),caption=document.createElement('small');name.textContent=item.name+' ×'+count;caption.textContent=item.rarity+(item.slot?' · Nv. '+item.level+' · '+(item.slot==='weapon'?'Ataque +'+item.power+' · '+RPG.STYLES[RPG.styleOf(id)].name:'Defesa +'+item.armor):item.heal?' · Cura '+RPG.potionHeal(progress)+' HP':' · Material');detail.append(name,caption);row.append(detail);if(item.slot||item.heal){const b=document.createElement('button'),equipped=item.slot&&progress.equipment[item.slot]===id;b.textContent=equipped?'Equipado':item.slot?(progress.level<item.level?'Nv. '+item.level:'Equipar'):'Usar';b.disabled=!!equipped||(item.slot&&progress.level<item.level);b.onclick=()=>item.heal?usePotion():equipItem(id);row.append(b)}$('items').append(row)}
+ $('equipSlots').textContent='Arma: '+RPG.itemName(progress,progress.equipment.weapon)+' | Armadura: '+RPG.itemName(progress,progress.equipment.armor);
+ $('items').replaceChildren();for(const [id,count] of Object.entries(progress.inventory)){if(!count)continue;const item=RPG.ITEMS[id];if(!item)continue;const row=document.createElement('div');row.className='item';row.dataset.rarity=item.rarity;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong'),caption=document.createElement('small');name.textContent=RPG.itemName(progress,id)+' ×'+count;caption.textContent=item.rarity+(item.slot?' · Nv. '+item.level+' · '+(item.slot==='weapon'?'Ataque +'+(item.power+RPG.upgradeBonus(id,RPG.upgradeRank(progress,id)))+' · '+RPG.STYLES[RPG.styleOf(id)].name:'Defesa +'+(item.armor+RPG.upgradeBonus(id,RPG.upgradeRank(progress,id)))):item.heal?' · Cura '+RPG.potionHeal(progress)+' HP':' · Material');detail.append(name,caption);row.append(detail);if(item.slot||item.heal){const b=document.createElement('button'),equipped=item.slot&&progress.equipment[item.slot]===id;b.textContent=equipped?'Equipado':item.slot?(progress.level<item.level?'Nv. '+item.level:'Equipar'):'Usar';b.disabled=!!equipped||(item.slot&&progress.level<item.level);b.onclick=()=>item.heal?usePotion():equipItem(id);row.append(b)}$('items').append(row)}
 }
 function toggleInventory(open=!inventoryOpen){if(!hasStarted||(!NET.on&&!isSolo)||C.state==='dead')return;if(open){showScreen('inventory');setInventoryTab('gear');renderInventory();}else resumeGame();}
 function equipItem(id){if(C.state==='draw')cancelDraw();if(C.state==='atk'){C.state='free';C.q=false;C.def=null;}if(NET.on){NET.send({t:'equip',id});return}if(isSolo&&RPG.equip(progress,id)){applyProfile(progress);saveSolo()}}
 function usePotion(){if(C.state==='dead'||!progress.inventory.potion){notify('Poção indisponível','Sem poções ou personagem derrotado.');return}if(C.hp>=maxHp()){notify('Vida cheia','Guarde sua poção para depois.');return}if(time-lastPotion<8){notify('Poção em recarga','Aguarde 8 segundos entre usos.');return}lastPotion=time;if(NET.on){NET.send({t:'potion'});return}if(isSolo){const hp=RPG.consume(progress,'potion',C.hp);if(hp!==null){applyProfile(progress,hp);saveSolo();notify('Poção usada','Vida recuperada.')}}}
 function setFloor(f){if(f===activeFloor)return;activeFloor=f;aetheriaStatic.visible=f===1;const second=f===2;luminaGroup.visible=second;for(const [id,g]of Object.entries(upperGroups))g.visible=Number(id)===f;for(const p of portals)p.g.visible=p.from===f;
  const theme={1:[0xd1e0f2,100,390,0xc8dfff,0x697659,0xffefcf],2:[0xb5cddc,48,195,0xc7d9fc,0x6e6f89,0xdde6ff],3:[0xe9d4b3,70,250,0xffe8ca,0x847055,0xffd29b],4:[0x9d7580,35,170,0xcfc0ff,0x864a4b,0xfeb27c]}[f];
- scene.fog.color.set(theme[0]);scene.fog.near=theme[1];scene.fog.far=theme[2];sky.material.uniforms.lumina.value=second?1:0;sky.material.uniforms.vesper.value=f===4?1:0;sky.material.uniforms.solar.value=f===3?1:0;sun.intensity=[0,1.17,.89,1.21,.75][f];hemi.intensity=[0,.92,1.04,.95,.99][f];hemi.color.set(theme[3]);hemi.groundColor.set(theme[4]);sun.color.set(theme[5]);$('mapName').textContent='Norte · '+W.FLOORS[f].short;renderRPG();clouds.forEach(c=>{c.visible=f===1||f===3||f===4;});cloudM.color.setHex(f===4?0x6b526b:f===3?0xffe1ab:0xf5f7fb);}
+ scene.fog.color.set(theme[0]);scene.fog.near=theme[1];scene.fog.far=theme[2];sky.material.uniforms.lumina.value=second?1:0;sky.material.uniforms.vesper.value=f===4?1:0;sky.material.uniforms.solar.value=f===3?1:0;sun.intensity=[0,1.17,.89,1.21,.75][f];hemi.intensity=[0,.92,1.04,.95,.99][f];hemi.color.set(theme[3]);hemi.groundColor.set(theme[4]);sun.color.set(theme[5]);$('mapName').textContent='Norte · '+W.FLOORS[f].short;renderRPG();clouds.forEach(c=>{c.visible=f===1||f===3||f===4;});cloudM.color.setHex(f===4?0x6b526b:f===3?0xffe1ab:0xf5f7fb);atmosphereFloor=0;}
 function teleport(x,z){const newFloor=W.floor(x,z)||1;if(newFloor!==activeFloor){cam.yaw=0;cam.pitch=.34;cam.cd=cam.dd;model.rotation.y=Math.PI;}P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=P.spd=P.visualSpeed=0;P.noStep=0;clearGait(model);P.jump=RPG.jumpState();P.gr=true;P.buf=0;C.state='free';C.t=0;C.inv=1;C.q=false;clearKeys();cam.t.set(x,P.y+1.45,z);cam.cd=cam.dd;setFloor(newFloor);root.position.set(x,P.y,z);for(const m of motes){m.x=x+(R()-.5)*50;m.z=z+(R()-.5)*50;}}
 function usePortal(){if(C.state==='dead'||time-lastTravel<1.25)return;lastTravel=time;if(NET.on){NET.send({t:'portal'});return;}if(!isSolo)return;const a=RPG.travel(P.x,P.z,unlocked);if(!a.ok){notify('Portal selado',a.message);return;}teleport(...a.position);saveSolo();notify('Andar '+a.to,W.FLOORS[a.to].name);}
 function conquest(next,completed=false){if(completed&&!worldCompleted){worldCompleted=true;notify('Vesper conquistado','Os quatro andares foram conquistados! Continue explorando e colecionando equipamentos.');}if(next>unlocked){unlocked=RPG.unlockValue(next);notify('Andar '+unlocked+' liberado',W.FLOORS[unlocked].name+' · você participou da conquista!');}saveSolo();renderRPG();if(expeditionOpen)renderExpedition();}
 function nearbyNPC(){return Object.keys(RPG.NPCS).map(id=>[id,Math.hypot(P.x-RPG.NPCS[id].x,P.z-RPG.NPCS[id].z)]).filter(a=>a[1]<=3).sort((a,b)=>a[1]-b[1])[0]?.[0]}
 function openNPC(){const id=nearbyNPC();if(!id||C.state==='dead'){notify('Interagir','Aproxime-se de alguém da vila.');return}npcTab=null;showScreen('npc',id);renderNPC();}
 function closeNPC(resume=true){if(resume)resumeGame();else if(npcOpen)showScreen('menu');}
-function npcAction(id,action){if(!npcOpen)return;if(NET.on){NET.send({t:'npc',npc:npcOpen,id,action});return}if(!isSolo)return;const before=RPG.stats(progress);if(!RPG.npcNear(npcOpen,P.x,P.z))return;const result=RPG.interact(progress,npcOpen,id,action);if(result.ok){resizeSoloVitals(before);applyProfile(progress);saveSolo();rewardNotice(result.reward)}notify(result.ok?'Aetheria':'Não foi possível',result.message)}
+function npcAction(id,action,rank){if(!npcOpen)return;if(NET.on){NET.send({t:'npc',npc:npcOpen,id,action,rank});return}if(!isSolo)return;const before=RPG.stats(progress);if(!RPG.npcNear(npcOpen,P.x,P.z))return;const result=RPG.interact(progress,npcOpen,id,action,rank);if(result.ok){resizeSoloVitals(before);applyProfile(progress);saveSolo();rewardNotice(result.reward)}notify(result.ok?'Aetheria':'Não foi possível',result.message)}
 function npcRow(title,detail,button,enabled,action){const row=document.createElement('div');row.className='item';const d=document.createElement('div');d.className='detail';const b=document.createElement('strong'),c=document.createElement('small'),btn=document.createElement('button');b.textContent=title;c.textContent=detail;d.append(b,c);btn.textContent=button;btn.disabled=!enabled;btn.onclick=action;row.append(d,btn);(npcSection||$('npcContent')).append(row)}
 let npcTab=null,npcSection=null;
 function npcHeading(text){npcSection=document.createElement('section');npcSection.dataset.service=text;$('npcContent').append(npcSection);}
 function finishNpcTabs(){const sections=[...$('npcContent').children];if(!sections.some(x=>x.dataset.service===npcTab))npcTab=sections[0]?.dataset.service||null;$('npcTabs').replaceChildren();for(const section of sections){const b=document.createElement('button');b.textContent=section.dataset.service;b.classList.toggle('selected',section.dataset.service===npcTab);b.setAttribute('aria-pressed',String(section.dataset.service===npcTab));section.hidden=section.dataset.service!==npcTab;b.onclick=()=>{npcTab=section.dataset.service;finishNpcTabs();$('npcContent').scrollTop=0;};$('npcTabs').append(b);}$('npcTabs').hidden=sections.length<2;}
 function renderNPC(){if(!npcOpen)return;const n=RPG.NPCS[npcOpen];$('npcName').textContent=n.name;$('npcRole').textContent=n.role;$('npcDialogue').textContent=n.dialog;$('npcBalance').textContent='Ouro disponível: '+progress.gold;$('npcContent').replaceChildren();npcSection=null;
  if(npcOpen==='smith'||npcOpen==='solarSmith'||npcOpen==='vesperSmith'||npcOpen==='luminaTrader'){npcHeading('Armas e estilos');for(const [id,price] of Object.entries(RPG.SHOP[npcOpen].buy).filter(([id])=>RPG.ITEMS[id].style||RPG.ITEMS[id].shield)){const item=RPG.ITEMS[id],owned=!!progress.inventory[id],locked=progress.level<item.level;npcRow(item.name,RPG.STYLES[RPG.styleOf(id)].name+' · Nv. '+item.level+' · Atq +'+item.power+' · '+price.toLocaleString('pt-BR')+' ouro',owned?'Adquirido':locked?'Nv. '+item.level:'Comprar',!owned&&!locked&&progress.gold>=price,()=>npcAction(id,'buy'));}}
+ if(RPG.FORGE_NPCS[npcOpen]){
+  npcHeading('Aprimorar');const info=document.createElement('p');info.className='forge-note';info.textContent='Têmpera garantida até +5. O bônus pertence ao equipamento, mesmo após trocá-lo. Materiais e ouro serão consumidos.';npcSection.append(info);
+  const owned=Object.keys(progress.inventory).filter(id=>progress.inventory[id]&&RPG.ITEMS[id]?.slot).sort((a,b)=>Number(Object.values(progress.equipment).includes(b))-Number(Object.values(progress.equipment).includes(a))||RPG.ITEMS[b].level-RPG.ITEMS[a].level);
+  for(const id of owned){const q=RPG.forgeQuote(progress,npcOpen,id);if(!q)continue;const item=RPG.ITEMS[id],effect=item.slot==='weapon'?'Ataque':'Defesa',equipped=progress.equipment[item.slot]===id;
+   const caption=(equipped?'Equipado · ':'')+effect+' +'+((item.power??item.armor)+q.bonus)+(q.rank<5?' → +'+((item.power??item.armor)+q.nextBonus)+' · '+q.cost.toLocaleString('pt-BR')+' ouro · '+q.count+' '+RPG.ITEMS[q.material].name+' ('+(progress.inventory[q.material]||0)+' disponíveis)':'')+(q.reason?' · '+q.reason:'');
+   npcRow(RPG.itemName(progress,id),caption,q.rank>=5?'Máximo':'Forjar +'+q.next,q.ok,()=>npcAction(id,'upgrade',q.rank));npcSection.lastElementChild.dataset.rarity=item.rarity;
+  }
+ }
  const quests=Object.entries(RPG.QUESTS).filter(([,q])=>q.giver===npcOpen);
  if(quests.length){npcHeading('Contratos e histórias');const order={ready:0,active:1,available:2,claimed:3,locked:4};quests.sort((a,b)=>order[RPG.questStatus(progress,a[0])]-order[RPG.questStatus(progress,b[0])]||a[1].level-b[1].level);
  for(const [id,q]of quests){const st=RPG.questStatus(progress,id),count=progress.quests[id]?.count||0,r=RPG.questReward(progress,id),done=progress.quests[id]?.completed||0;const label={available:'Aceitar',active:'Rastrear',ready:'Entregar',claimed:'Repetir',locked:'Bloqueada'}[st],kind={hunt:'Caça',gather:'Entrega',explore:'Exploração'}[q.kind];
@@ -1336,7 +1387,7 @@ function makeSentinel(type,def){
 function makeSlime(type){const g=new T.Group(),bm=new T.MeshStandardMaterial({color:type==='lumina'?0x65c1ca:0x74b889,roughness:.2,metalness:.07,transparent:true,opacity:.89}),dark=lm(0x244e41),coreM=new T.MeshStandardMaterial({color:type==='lumina'?0x9cf0ef:0xa7ffbc,emissive:0x4ac183,emissiveIntensity:.7,roughness:.24});scene.add(g);
  const hd=G(g,0,.49,0);const shell=form(g,[[0,.025],[.38,.02],[.58,.09],[.70,.25],[.68,.48],[.55,.73],[.35,.91],[.10,1.01],[0,1.02]],bm,1);
  const heart=softBall(g,.29,coreM,0,.43,.02,1,1.1,1);for(const a of [-1,1]){softBall(hd,.074,dark,a*.21,.05,.535,1,.9,.55);softBall(hd,.029,new T.MeshBasicMaterial({color:0xd9fbef}),a*.21-.015,.075,.57,.8,1,.35);}
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});return {g,hd,bm,legs:[]};
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return {g,hd,bm,legs:[],shell,heart};
 }
 /* Criaturas externas sem esqueleto: rig procedural de braços, pernas, tronco e cabeça.
    O servidor continua usando os mesmos atributos, hitboxes e estados. */
@@ -1355,7 +1406,7 @@ function rigCreature(asset,type){
  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4));geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
  const m=src.material.clone();m.skinning=true;m.roughness=.84;const mesh=new T.SkinnedMesh(geometry,m);mesh.add(base);mesh.bind(new T.Skeleton(bones));mesh.normalizeSkinWeights();mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;const root=new T.Group();root.add(mesh);return{root,mesh,trunk,head,aL,aR,lL,lR};
 }
-function attachCreature(e){const family=e.def.family||e.type,key=family==='direwolf'?'wendigo':family==='guardian'?'ghoul':null;if(!key||e.assetRequested||qualityName==='potato')return;e.assetRequested=true;getAsset(key).then(a=>{if(!a||!e.g.parent||e.visual)return;const r=rigCreature(a,family);if(!r)return;for(const c of e.g.children)if(c!==e.warning&&c!==e.pulseWarning)c.visible=false;e.g.add(r.root);if(e.type!=='direwolf'&&e.type!=='guardian'){r.mesh.material.color.multiply(new T.Color(e.type==='amberBeast'?0xffc78d:0xcfddf2));}e.visual=r;r.root.visible=qualityName!=='potato';if(!r.root.visible)for(const c of e.g.children)if(c!==r.root&&c!==e.warning&&c!==e.pulseWarning)c.visible=true;e.g.visible=Math.hypot(P.x-e.x,P.z-e.z)<(typeof enemyRange==='function'?enemyRange():84);assetState[key]=true;});}
+function attachCreature(e){const family=e.def.family||e.type,key=family==='direwolf'?'wendigo':family==='guardian'?'ghoul':null;if(!key||e.assetRequested||qualityName==='potato')return;e.assetRequested=true;const requestedRoot=e.g;getAsset(key).then(a=>{if(!a||e.g!==requestedRoot||!e.g.parent||e.visual)return;const r=rigCreature(a,family);if(!r)return;for(const c of e.g.children)if(c!==e.warning&&c!==e.pulseWarning)c.visible=false;e.g.add(r.root);if(e.type!=='direwolf'&&e.type!=='guardian'){r.mesh.material.color.multiply(new T.Color(e.type==='amberBeast'?0xffc78d:0xcfddf2));}e.visual=r;r.root.visible=qualityName!=='potato';if(!r.root.visible)for(const c of e.g.children)if(c!==r.root&&c!==e.warning&&c!==e.pulseWarning)c.visible=true;PERF.enemyVisibility(e,Math.hypot(P.x-e.x,P.z-e.z)<(typeof enemyRange==='function'?enemyRange():84),time,releaseEnemyVisual);assetState[key]=true;});}
 function creaturePose(e,sp,dt){if(!e.visual)return;const full=qualityName!=='potato';if(e.visual.root.visible!==full){e.visual.root.visible=full;for(const c of e.g.children)if(c!==e.visual.root&&c!==e.warning&&c!==e.pulseWarning)c.visible=!full;}if(!full)return;const v=e.visual,a=e.state,move=Math.min(1,sp/4),s=Math.sin(e.ph),f=1-Math.exp(-dt*12);
  const set=(o,k,value)=>o.rotation[k]+=(value-o.rotation[k])*f;
  const windup=a==='windup',charge=a==='charge',dead=a==='dead',hurt=a==='hurt'||a==='stun';
@@ -1366,6 +1417,53 @@ function creaturePose(e,sp,dt){if(!e.visual)return;const full=qualityName!=='pot
  v.root.position.y=move*Math.abs(s)*.07;v.mesh.material.emissive.setRGB(hurt?.13:windup?.08:0,0,0);
 }
 
+// Original silhouettes for regional creatures and bosses, separate from hitboxes.
+const identityCrystal=new T.OctahedronGeometry(1),identityHorn=new T.ConeGeometry(1,1,7),identityRing=new T.TorusGeometry(1,.09,5,20),identityPlate=new T.BoxGeometry(1,1,1);
+for(const geo of [identityCrystal,identityHorn,identityRing,identityPlate])geo.userData.sharedCreature=true;
+function addCreatureIdentity(parts,type,def){
+ const spec={
+  mossBoar:['moss',0x88b873],woodStalker:['briar',0x9c7849],amberBeast:['amber',0xe9aa55],sunBoar:['amber',0xf8c45d],
+  moonStalker:['moon',0xbba9fe],luminaWolf:['moon',0x81daef],redWolf:['briar',0xbf5838],ashHound:['ember',0xd25b48],
+  runeGolem:['rune',0x69c3a2],crystalKnight:['rune',0x9cb5fa],luminaBoss:['crown',0xc8a5ff],
+  solarKnight:['plate',0xf7c265],royalGuard:['crown',0xf4cf80],obsidianGolem:['rune',0x9c6ac9],emberWraith:['ember',0xff7857],
+  warden:['crown',0xf2ae4d],vesperBoss:['crown',0xcf96f8],solarBoss:['lion',0xf9cf7d]
+ }[type];if(!spec)return;
+ const [kind,color]=spec,group=new T.Group();group.name='Realm creature details';parts.g.add(group);parts.identity=group;
+ const m=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:['moon','amber','rune','crown','ember'].includes(kind)?.22:.025,roughness:.55,metalness:kind==='plate'||kind==='crown'?.38:.12});
+ const add=(geo,x,y,z,sx,sy,sz,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=rz;group.add(o);return o;};
+ if(kind==='moss'){for(let i=0;i<7;i++){const a=i*2.39996;add(beastSphere,.25*Math.sin(a),1.05+(i%2)*.075,.22-(i%4)*.24,.15,.10,.13);}}
+ else if(kind==='briar'||kind==='moon'||kind==='amber'||kind==='ember'&&['wolf','direwolf','luminaWolf'].includes(def.family||type)){
+  const h=(def.family||type)==='boar'?1.17:1.22;
+  for(let i=0;i<5;i++){const side=i%2?1:-1;add(kind==='briar'?identityHorn:identityCrystal,side*.19,h+.025*i,.35-i*.17,.085,.17+(i%3)*.065,.095,side*.28);}
+ }
+ else if(kind==='crown'||kind==='plate'||kind==='rune'||kind==='ember'){
+  // Armoured silhouettes: distinctive crown/runes/shoulder plates.
+  for(const side of [-1,1]){
+   if(kind==='plate'||kind==='crown'){add(identityPlate,side*.62,1.78,.18,.38,.12,.43,side*.25);add(identityCrystal,side*.35,1.46,.37,.12,.18,.055,side*.3);}
+   else {for(let i=0;i<3;i++)add(identityCrystal,side*(.37+i*.095),1.50+i*.11,.07,.095,.16+i*.035,.12,side*.38);}
+  }
+  if(kind==='crown'){const crown=add(identityRing,0,2.31,.025,.28,.28,.28);crown.rotation.x=Math.PI/2;for(let i=0;i<5;i++){const a=i*Math.PI*2/5;add(identityHorn,Math.cos(a)*.26,2.42,Math.sin(a)*.26,.061,.25+(i===0?.12:0),.061);}}
+  else if(kind==='rune'){const ring=add(identityRing,0,1.41,.54,.26,.26,.075);ring.rotation.z=Math.PI/4;}
+ }
+ else if(kind==='lion'){add(identityCrystal,0,1.62,1.05,.11,.19,.07);for(let i=0;i<3;i++)add(identityCrystal,(i-1)*.18,1.66+.08*(i===1),.48,.065,.19,.07);}
+}
+function proceduralCreatureMotion(e,dt,speed){
+ const family=e.def.family||e.type,state=e.state,move=Math.max(0,Math.min(1,speed/4)),f=1-Math.exp(-dt*13);
+ e.ph+=speed*dt*2.4;
+ if(e.shell){const stretch=state==='dead'?.84:state==='windup'?.78:state==='charge'?1.18:1+.065*Math.sin(time*3+e.hx*.13),curr=lerp(e.shell.scale.y,stretch,f);
+  e.shell.scale.set(1+(1-curr)*.28,curr,1+(1-curr)*.28);e.hd.position.y=.49*curr;if(e.heart)e.heart.position.y=.43*curr;
+ }
+ const upright=['golem','guardian','warden','luminaSentinel'].includes(family);
+ e.legs.forEach((l,i)=>{
+  const phase=upright?(i<2?0:Math.PI)+(i%2?Math.PI:0):(i===0||i===3?0:Math.PI);
+  let a=Math.sin(e.ph+phase)*Math.min(.81,speed*.17);
+  if(upright&&i%2===1)a=state==='windup'?-1.1:state==='charge'?-.85:state==='recover'?-.14:a*.65;
+  if(state==='dead')a=0;
+  l.p.rotation.x=lerp(l.p.rotation.x,a,f);if(l.shin)l.shin.rotation.x=lerp(l.shin.rotation.x,Math.max(0,-a)*.69,f);
+ });
+ const breathing=state==='dead'?0:Math.sin(time*2.6+e.hz*.15)*.045*(1-move);
+ e.hd.rotation.x=lerp(e.hd.rotation.x,state==='windup'?.55:state==='charge'?.30:state==='recover'?.12:breathing,f);
+}
 function buildEnemyVisual(type,sx,sz){
  const family=RPG.MONSTERS[type].family||type,wolfLike=['wolf','direwolf','luminaWolf'].includes(family),golemLike=['golem','guardian','warden','luminaSentinel'].includes(family),slimeLike=['slime','lumina'].includes(family);
  const def=RPG.MONSTERS[type], [hx,hz]=RPG.spawnPoint(sx,sz,def.r,CIR,BOX);
@@ -1379,6 +1477,7 @@ function buildEnemyVisual(type,sx,sz){
   const energy=new T.MeshStandardMaterial({color:variant,emissive:variant,emissiveIntensity:.65,roughness:.33});
   for(let k=0;k<(!def.boss&&(family==='boar'||wolfLike)?3:0);k++){const thorn=new T.Mesh(new T.OctahedronGeometry(def.boss?.21:.11),energy);thorn.position.set((k%2?1:-1)*.21,(family==='boar'?1.0:wolfLike?1.1:2.15)+k*.035,def.boss?-.35+k*.13:-.25+k*.22);thorn.scale.y=2.1;thorn.rotation.z=(k%2?1:-1)*.4;parts.g.add(thorn);}
  }
+ addCreatureIdentity(parts,type,def);
  {const scale=parts.g.scale.x||1,reach=Math.min(def.range,4.2)/scale;
  const warn=new T.Mesh(new T.RingGeometry(reach*.78,reach,40,1,-Math.PI/2-.62,1.24),new T.MeshBasicMaterial({color:0xf9b459,side:T.DoubleSide,transparent:true,opacity:.65,depthWrite:false}));
  warn.rotation.x=-Math.PI/2;warn.position.y=.045;warn.visible=false;warn.renderOrder=2;parts.g.add(warn);parts.warning=warn;
@@ -1396,12 +1495,16 @@ function hydrateEnemy(e){
  const parts=buildEnemyVisual(e.type,e.hx,e.hz);Object.assign(e,parts);e.deferredVisual=false;PERF.pruneHidden(e.g);e.g.visible=true;
 }
 function enemyRange(){return qualityBudget.enemyRange;}
-function creatureDetail(e){if(e.deferredVisual||e.lastQuality===qualityName)return;e.lastQuality=qualityName;const less=qualityName==='potato'||qualityName==='low';e.g.traverse(o=>{if(o.isMesh&&(o.geometry===beastSphere||o.geometry===beastSphereLow))o.geometry=less?beastSphereLow:beastSphere;});}
+function creatureDetail(e){if(e.deferredVisual||e.lastQuality===qualityName)return;e.lastQuality=qualityName;const less=qualityName==='potato'||qualityName==='low';if(e.identity)e.identity.visible=!less&&!e.visual?.root.visible;e.g.traverse(o=>{if(o.isMesh&&(o.geometry===beastSphere||o.geometry===beastSphereLow))o.geometry=less?beastSphereLow:beastSphere;});}
 function disposeEnemy(e){if(e.g.parent)scene.remove(e.g);e.g.traverse(o=>{if(o.isMesh){if(!o.geometry.userData.sharedCreature)o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});}
+function releaseEnemyVisual(e){
+ disposeEnemy(e);e.g=new T.Group();e.g.visible=false;e.deferredVisual=true;
+ for(const k of ['hd','bm','legs','warning','pulseWarning','visual','assetRequested','lastQuality','identity','shell','heart'])delete e[k];
+}
 function clearEnemies(){for(const e of ENS)disposeEnemy(e);ENS.length=0;}
 function populateSolo(){clearEnemies();for(const a of RPG.SPAWN_LAYOUT)ENS.push(makeEnemy(...a,true))}
 function enemiesUpdate(dt){if(NET.on)return netEnemies(dt);if(!isSolo)return;enemiesUpdate.spaceClock=(enemiesUpdate.spaceClock||0)+dt;if(enemiesUpdate.spaceClock>=.10){RPG.separateEnemies(ENS);enemiesUpdate.spaceClock=0;}for(const e of ENS){
- const def=RPG.tempo(e.type,e.hp);e.g.visible=Math.hypot(P.x-e.x,P.z-e.z)<(typeof enemyRange==='function'?enemyRange():84);const prevX=e.x,prevZ=e.z;const dx=P.x-e.x,dz=P.z-e.z,dist=Math.hypot(dx,dz)||.01,tx=dx/dist,tz=dz/dist,home=Math.hypot(e.x-e.hx,e.z-e.hz)||.01;let sp=0,charged=false,patrolled=false;
+ const def=RPG.tempo(e.type,e.hp);PERF.enemyVisibility(e,Math.hypot(P.x-e.x,P.z-e.z)<(typeof enemyRange==='function'?enemyRange():84),time,releaseEnemyVisual);const prevX=e.x,prevZ=e.z;const dx=P.x-e.x,dz=P.z-e.z,dist=Math.hypot(dx,dz)||.01,tx=dx/dist,tz=dz/dist,home=Math.hypot(e.x-e.hx,e.z-e.hz)||.01;let sp=0,charged=false,patrolled=false;
  if(RPG.enemyLifecycle(e,dt,C.state==='dead'?[]:[P])){sp=e.state==='return'?def.speed:0;}else{e.t+=dt;
  const face=(a,b,r=8)=>{e.yaw+=wrapA(Math.atan2(a,b)-e.yaw)*(1-Math.exp(-dt*r))};
  switch(e.state){
@@ -1426,7 +1529,7 @@ function enemiesUpdate(dt){if(NET.on)return netEnemies(dt);if(!isSolo)return;ene
  e.g.rotation.z+=((e.state==='dead'?1.45:0)-e.g.rotation.z)*Math.min(1,dt*8);
  e.hd.rotation.x+=((e.state==='windup'?.55:e.state==='charge'?.3:0)-e.hd.rotation.x)*Math.min(1,dt*12);
  const k=e.state==='windup'?.3+.25*Math.sin(time*35):e.state==='hurt'?.45:0,hu=e.state==='hurt';e.bm.emissive.setRGB(k,hu?k:k*.1,hu?k:0);
- e.ph+=sp*dt*2.4;e.legs.forEach((l,i)=>{let a=Math.sin(e.ph+(i===0||i===3?0:Math.PI))*Math.min(.8,sp*.1);if(['golem','guardian','warden','luminaSentinel'].includes(e.def.family||e.type)&&i%2===1)a+=e.state==='windup'?-1.1:e.state==='charge'?-.58:0;l.p.rotation.x+=(a-l.p.rotation.x)*Math.min(1,dt*15);if(l.shin)l.shin.rotation.x+=(Math.max(0,-a)*.65-l.shin.rotation.x)*Math.min(1,dt*12)});if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}}}
+ proceduralCreatureMotion(e,dt,Math.min(12,Math.hypot(e.x-prevX,e.z-prevZ)/Math.max(.001,dt)));if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}}}
 /* ---------- multiplayer (Fase 3) ---------- */
 const NET={on:false,ownerAvailable:false,ownerUnlocked:false,ownerPending:false,ownerPlayers:[],ownerTarget:null,ws:null,id:0,rem:new Map(),acc:0,cred:null,tries:0,chat:[],fatal:false,en:[],send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}};
 function ownerRender(){
@@ -1527,7 +1630,7 @@ function netEnemies(dt){const f=1-Math.exp(-dt*15);while(ENS.length>NET.en.lengt
   e.g.rotation.z+=((e.state==='dead'?1.45:0)-e.g.rotation.z)*Math.min(1,dt*8);
   e.hd.rotation.x+=((e.state==='windup'?.55:e.state==='charge'?.3:0)-e.hd.rotation.x)*Math.min(1,dt*12);
   const k=e.state==='windup'?.3+.25*Math.sin(time*35):e.state==='hurt'?.45:0,hu=e.state==='hurt';e.bm.emissive.setRGB(k,hu?k:k*.1,hu?k:0);
-  e.ph+=sp*dt*2.4;e.legs.forEach((l,i)=>{let a=Math.sin(e.ph+(i===0||i===3?0:Math.PI))*Math.min(.8,sp*.1);if(['golem','guardian','warden','luminaSentinel'].includes(e.def.family||e.type)&&i%2===1)a+=e.state==='windup'?-1.1:e.state==='charge'?-.58:0;l.p.rotation.x+=(a-l.p.rotation.x)*Math.min(1,dt*15);if(l.shin)l.shin.rotation.x+=(Math.max(0,-a)*.65-l.shin.rotation.x)*Math.min(1,dt*12)});if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}})}
+  proceduralCreatureMotion(e,dt,Math.min(12,sp));if(e.warning){e.warning.visible=e.state==='windup'&&e.pattern!=='pulse';if(e.pulseWarning){e.pulseWarning.visible=e.pattern==='pulse'&&['windup','charge'].includes(e.state);e.pulseWarning.material.opacity=e.state==='charge'?.95:.45+.2*Math.sin(time*12);}e.warning.material.color.set(e.def.boss&&e.hp<=e.mhp*.5?0xff6a48:0xf6b45c);}if(e.g.visible){attachCreature(e);creaturePose(e,sp,dt);POL.enemy(e,Math.hypot(P.x-e.x,P.z-e.z));}})}
 function netTick(dt,st){if(!NET.on)return;remUpdate(dt);NET.acc+=dt;if(NET.acc<.066)return;NET.acc=0;
  const r=n=>Math.round(n*100)/100;if(C.state==='guard'&&!paused)NET.send({t:'guard',on:true,yaw:r(model.rotation.y)});NET.send({t:'mv',x:P.x,y:r(P.y),z:P.z,yaw:r(model.rotation.y),a:st,sp:r(P.spd)})}
 function syncJump(j){P.jump={height:Math.max(0,j.height||0),count:clamp(j.count||0,0,2),vy:j.vy||0,air:j.air||0};P.y=walkHeight(P.x,P.z)+P.jump.height;P.vy=P.jump.vy;P.gr=!P.jump.count;P.buf=0;}
@@ -1596,10 +1699,10 @@ function frame(now){
  if(!paused&&(C.state==='guard'||C.state==='draw')){model.rotation.y=camYaw()}else if(!paused&&sp>.08&&(C.state==='free'||C.state==='dodge')){const ty=Math.atan2(P.x-startX,P.z-startZ);model.rotation.y+=wrapA(ty-model.rotation.y)*(1-Math.exp(-dt*18));}
  setFloor(W.floor(P.x,P.z)||1);root.position.set(P.x,P.y,P.z);for(const p of portals){p.a.material.uniforms.t.value=time;p.a.material.uniforms.enabled.value=p.to<=unlocked?1:0;}updateHallLight(dt);npcUpdate(dt);const st=animate(dt);weaponPose(model,st,C.state==='draw'?drawCharge():0);updateCam(dt);for(const p of portals){const across=(P.z-p.z)*(camera.position.z-p.z)<0;const close=Math.abs(P.x-p.x)<2.6&&Math.abs(camera.position.x-p.x)<2.8;p.a.material.uniforms.fade.value=across&&close?.12:1;}netTick(dt,st);
  if(PERF.renderDue(now,drawLast,fpsCap,paused)){
-  drawLast=now;const q=qualityName,budget=qualityBudget;syncCheapUpper();
+  drawLast=now;const q=qualityName,budget=qualityBudget;syncCheapUpper();updateAtmosphere(activeFloor,budget,now);
   camera.updateMatrixWorld();viewFrustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.position.set(P.x+sunDir.x*90,P.y+sunDir.y*90,P.z+sunDir.z*90);sun.target.position.set(P.x,P.y,P.z);
-  sky.visible=budget.sky;sky.position.copy(camera.position);scene.background=budget.sky?null:new T.Color(scene.fog.color);
+  sky.visible=budget.sky;sky.position.copy(camera.position);scene.background=budget.sky?null:atmosphereBackground;
   for(const c of clouds){c.visible=budget.clouds&&(activeFloor===1||activeFloor===3||activeFloor===4);if(!c.visible)continue;if(c.userData.cloudX===undefined)c.userData.cloudX=c.position.x;c.userData.cloudX+=Math.min(wallDt,.1)*1.5;if(c.userData.cloudX>320)c.userData.cloudX=-320;c.position.x=W.FLOORS[activeFloor].x+c.userData.cloudX;}
   for(const s of staticSectors){const near=Math.hypot(s.x-P.x,s.z-P.z);s.m.geometry=q==='potato'?s.low:s.original;s.m.visible=activeFloor===1&&near<budget.range+35&&(budget.shadows&&near<75||viewFrustum.intersectsBox(s.bounds));s.m.castShadow=budget.shadows&&near<70;}
   const fogRanges={potato:[28,66],low:[54,112],balanced:[85,195],high:[110,290]},fog=fogRanges[q];
@@ -1653,9 +1756,11 @@ $('wd').oninput=refreshInvite;$('serverAddr').oninput=refreshInvite;$('copyInvit
 async function pollInvite(){if(exitToken)try{const r=await fetch('/invite',{headers:{'x-aetherion-exit':exitToken},cache:'no-store'});if(r.ok){const m=await r.json();inviteBase=m.url||'';tunnelStatus=m.status;}}catch{}refreshInvite()}
 pollInvite();setInterval(pollInvite,3000);
 setInterval(()=>{if(NET.on)NET.send({t:'ping',stamp:performance.now()})},5000);
+var lastPartySig=null;
 function partyHUD(){
- const el=$('party');el.style.display=NET.on?'block':'none';if(!NET.on)return;
+ const el=$('party');el.style.display=NET.on?'block':'none';if(!NET.on){lastPartySig=null;return;}
  $('mode').textContent='Online · '+(NET.rem.size+1)+' jogador(es)'+(NET.ping!=null?' · '+NET.ping+' ms':'');
+ const floor=W.floor(P.x,P.z),sig=JSON.stringify([NET.cred.world,floor,...[...NET.rem.values()].map(r=>[r.id,r.name,r.level,r.hp,W.floor(r.x,r.z),Math.round(Math.hypot(P.x-r.x,P.z-r.z))])]);if(sig===lastPartySig)return;lastPartySig=sig;
  const h=document.createElement('strong');h.textContent=NET.cred.world;el.replaceChildren(h);
  if(!NET.rem.size){const d=document.createElement('div');d.textContent='Aguardando amigos';el.append(d)}
  for(const r of NET.rem.values()){const row=document.createElement('div'),name=document.createElement('span'),dist=document.createElement('small');row.className='ally';name.textContent=r.name;dist.textContent=W.floor(r.x,r.z)===W.floor(P.x,P.z)?Math.round(Math.hypot(P.x-r.x,P.z-r.z))+' m':'Andar '+(W.floor(r.x,r.z)||1);row.append(name,dist);const life=document.createElement('div');life.className='ally-life';const line=document.createElement('i');line.style.width=clamp((r.hp??100)/(100+12*((r.level??1)-1))*100,0,100)+'%';life.append(line);name.textContent=r.name+' · Nv. '+(r.level??1);row.append(life);el.append(row)}

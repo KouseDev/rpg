@@ -1,3 +1,12 @@
+## 0.8.4 Beta — Forjas e Horizontes
+- Forja dos quatro reinos: aprimoramentos persistentes de +1 a +5, custos crescentes de ouro e materiais, bônus de ataque/defesa por equipamento, nível e armeiro adequados. Operação validada pelo servidor, sem falha aleatória e sem cobrança duplicada pela repetição de um pedido antigo.
+- Doze novos contratos repetíveis em todos os andares (59 no total), com caça, entrega de materiais e exploração de locais existentes.
+- Ciclo visual dia/noite de 30 minutos baseado no relógio, cores de iluminação e névoa por bioma, amanhecer, entardecer, estrelas, lua e aurora de Lúmina. Sem penalidades de visibilidade ou combate por horário.
+- Silhuetas e ornamentos originais diferenciados de criaturas regionais e chefes; pernas usam deslocamento real, gosmas mudam de forma ao preparar o ataque. Preset leve oculta detalhes opcionais. Modelos já autorizados mantidos.
+- Modelos distantes descarregados após 20 segundos fora do alcance de renderização, sem interferir no estado dos monstros, e reconstrução do HUD de grupo evitada quando os dados exibidos não mudam.
+- Saves, progresso anterior e protocolo compatível com clientes 0.8.0–0.8.3; o HUD dos clientes antigos não conhece as forjas. Não é necessária nova migração destrutiva.
+- Game Development Studio analisado: CLI game-dev não está instalada neste ambiente. Não houve uso de créditos ou novas publicações de assets privados. Shader do céu compilado e rasterizado isoladamente em Mesa llvmpipe; falta validar a cena completa em browser/GPU e medir FPS em hardware real.
+
 ## 0.8.3 Beta — Guarda em Movimento
 - Caminhada em defesa separa pernas e tronco: marcha direcional pelo deslocamento real, com passos curtos à frente, atrás, aos lados e diagonais, sem mudar a direção da guarda nem balançar os braços.
 - O mesmo ajuste vale para o personagem local e para os avatares remotos interpolados. Parar ou pular interrompe os passos em guarda.

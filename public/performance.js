@@ -77,6 +77,14 @@
   }
   return pruneHidden(out);
  }
+ // Retain nearby models through short camera/position changes; release only
+ // the heavy visual representation after a sustained absence.
+ function enemyVisibility(e,visible,now,release,delay=20){
+  e.g.visible=visible;
+  if(visible||e.deferredVisual){e.hiddenSince=null;return;}
+  if(e.hiddenSince==null)e.hiddenSince=now;
+  if(now-e.hiddenSince>=delay){release(e);e.hiddenSince=null;}
+ }
  function renderDue(now,last,cap,paused){const rate=paused?2:cap;return !rate||now-last>=1000/rate-1;}
- return {PRESETS,profile,recommend,resolution,pruneHidden,freezeStatic,instanceBounds,tileTerrain,bakeStatic,renderDue};
+ return {PRESETS,profile,recommend,resolution,pruneHidden,freezeStatic,instanceBounds,tileTerrain,bakeStatic,enemyVisibility,renderDue};
 });

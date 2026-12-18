@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.8.3 Beta Guarda em Movimento.
+/* Aetherion Online — servidor 0.8.4 Beta Forjas e Horizontes.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -208,7 +208,7 @@ function ownerAction(p,m,t){
 }
 
 const err = (c, msg) => { send(c.ws, { t: 'err', msg }); };
-function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamente indisponível. Tente novamente em instantes.');if(m.version&&m.version!==RPG.VERSION&&!['0.8.0','0.8.1','0.8.2'].includes(m.version))return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
+function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamente indisponível. Tente novamente em instantes.');if(m.version&&m.version!==RPG.VERSION&&!['0.8.0','0.8.1','0.8.2','0.8.3'].includes(m.version))return err(c,'Versão incompatível. Use Aetherion '+RPG.VERSION+'.'); const name = String(m.name || '').trim(), code = String(m.world || 'publico').trim() || 'publico', pass = String(m.pass || '');
   if (!NAME.test(name)) return err(c, 'Nome inválido (2 a 16 letras, números, espaço, _ ou -).');
   if (!WCODE.test(code)) return err(c, 'Código de mundo inválido (letras, números, _ ou -).');
   if (pass.length < 4 || pass.length > 64) return err(c, 'A senha deve ter de 4 a 64 caracteres.');
@@ -284,7 +284,7 @@ function handle(p, m) { const t = now(), w = p.w;
     case 'npc': {
       if(p.dead||!RPG.npcNear(m.npc,p.x,p.z)){send(p.ws,{t:'notice',message:'Aproxime-se do NPC para interagir.'});break;}
       const before=RPG.stats(p.rpg);
-      const result=RPG.interact(p.rpg,m.npc,m.id,m.action);
+      const result=RPG.interact(p.rpg,m.npc,m.id,m.action,m.rank);
       if(result.ok){if(result.reward?.levels)resizeVitals(p,before);persist(p);syncProfile(p,result.reward);save();}
       send(p.ws,{t:'notice',message:result.message});break;
     }
@@ -303,6 +303,7 @@ const ASSETS={
   '/city.js':['city.js','public/city.js','application/javascript; charset=utf-8'],
  '/world.js':['world.js','public/world.js','application/javascript; charset=utf-8'],
  '/gait.js':['gait.js','public/gait.js','application/javascript; charset=utf-8'],
+ '/atmosphere.js':['atmosphere.js','public/atmosphere.js','application/javascript; charset=utf-8'],
  '/performance.js':['performance.js','public/performance.js','application/javascript; charset=utf-8'],
  '/cloud-client.js':['cloud-client.js','public/cloud-client.js','application/javascript; charset=utf-8'],
  '/living-world.js':['living-world.js','public/living-world.js','application/javascript; charset=utf-8'],

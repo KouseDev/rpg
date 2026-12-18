@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../public/rpg'),W=R.WORLD;
 test('beta: all four floors, safe spawns, blocked cross-floor movement, gated portals and routes',()=>{
- assert.equal(Object.keys(W.FLOORS).length,4);assert.equal(R.ALL_SPAWNS.length,161);assert.equal(Object.keys(R.MONSTERS).length,26);assert.equal(Object.keys(R.QUESTS).length,47);
+ assert.equal(Object.keys(W.FLOORS).length,4);assert.equal(R.ALL_SPAWNS.length,161);assert.equal(Object.keys(R.MONSTERS).length,26);assert.equal(Object.keys(R.QUESTS).length,59);
  for(const f of Object.values(W.FLOORS)){assert.equal(W.floor(...f.landing),f.id);assert.ok(W.safe(...f.landing));assert.ok(W.free(...f.landing));assert.equal(W.floor(...f.boss),f.id);}
  for(const p of W.PORTALS){assert.ok(W.free(...p.point));assert.equal(R.portalInfo(...p.point).from,p.from);assert.equal(R.travel(...p.point,4).to,p.to);if(p.to>p.from)assert.equal(R.travel(...p.point,p.from).ok,false);assert.ok(W.free(...R.travel(...p.point,4).position));assert.ok(W.safe(...R.travel(...p.point,4).position));}
  for(const [id,n] of Object.entries(R.NPCS)){assert.ok(W.safe(n.x,n.z),id);assert.ok(W.free(n.x,n.z),id);}

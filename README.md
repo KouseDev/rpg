@@ -1,4 +1,4 @@
-# Aetherion Online — 0.8.3 Beta Guarda em Movimento
+# Aetherion Online — 0.8.4 Beta Forjas e Horizontes
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
 
@@ -36,7 +36,7 @@ Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona se
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e do cliente web é 0.8.3. Clientes 0.8.2 ainda conectam com stamina progressiva, mas precisam atualizar a página para receber a animação corrigida. Clientes 0.8.0 e 0.8.1 ainda conectam, mas mantêm o HUD antigo de stamina (até 100), colisões e gráficos próprios; prefira a versão web atualizada. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e do cliente web é 0.8.4. Clientes 0.8.2 e 0.8.3 ainda conectam com stamina progressiva, mas precisam atualizar a página para ver as forjas, contratos e novos visuais. Clientes 0.8.0 e 0.8.1 ainda conectam, mas mantêm o HUD antigo de stamina (até 100), colisões e gráficos próprios; prefira a versão web atualizada. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.
@@ -354,3 +354,14 @@ Esses arquivos não são baixados automaticamente de serviços externos. Utilize
 - Caminhada em defesa separa pernas e tronco: marcha direcional pelo deslocamento real, com passos curtos à frente, atrás, aos lados e diagonais, sem mudar a direção da guarda nem balançar os braços.
 - O mesmo ajuste vale para o personagem local e para os avatares remotos interpolados. Parar ou pular interrompe os passos em guarda.
 - Nenhuma mudança de regras de dano, escudo, velocidade, stamina ou saves. Clientes 0.8.2 continuam compatíveis, mas devem recarregar o jogo para corrigir a animação.
+
+## 0.8.4 Beta — Forjas e Horizontes
+- Forja dos quatro reinos: aprimoramentos persistentes de +1 a +5, custos crescentes de ouro e materiais, bônus de ataque/defesa por equipamento, nível e armeiro adequados. Operação validada pelo servidor, sem falha aleatória e sem cobrança duplicada pela repetição de um pedido antigo.
+- Doze novos contratos repetíveis em todos os andares (59 no total), com caça, entrega de materiais e exploração de locais existentes.
+- Ciclo visual dia/noite de 30 minutos baseado no relógio, cores de iluminação e névoa por bioma, amanhecer, entardecer, estrelas, lua e aurora de Lúmina. Sem penalidades de visibilidade ou combate por horário.
+- Silhuetas e ornamentos originais diferenciados de criaturas regionais e chefes; pernas usam deslocamento real, gosmas mudam de forma ao preparar o ataque. Preset leve oculta detalhes opcionais. Modelos já autorizados mantidos.
+- Modelos distantes descarregados após 20 segundos fora do alcance de renderização, sem interferir no estado dos monstros, e reconstrução do HUD de grupo evitada quando os dados exibidos não mudam.
+- Saves, progresso anterior e protocolo compatível com clientes 0.8.0–0.8.3; o HUD dos clientes antigos não conhece as forjas. Não é necessária nova migração destrutiva.
+- Game Development Studio analisado: CLI game-dev não está instalada neste ambiente. Não houve uso de créditos ou novas publicações de assets privados. Shader do céu compilado e rasterizado isoladamente em Mesa llvmpipe; falta validar a cena completa em browser/GPU e medir FPS em hardware real.
+
+Para aprimorar: aproxime-se de Kael (andar 1), Aren (andar 2), Helia (andar 3) ou Bram (andar 4), pressione E e abra a aba Aprimorar. O jogo mostra o valor do próximo bônus, o custo e os materiais disponíveis. O item continua com a melhoria quando trocado.

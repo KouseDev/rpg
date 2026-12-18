@@ -12,6 +12,6 @@ test('servidor web sem originais: entrega avatar, trajes e movimento completos',
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aeth-web-')),url='http://127.0.0.1:'+port,child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:String(port),DATA_FILE:path.join(dir,'save.json'),AETHERION_WEB_ASSETS:'1'},stdio:['ignore','pipe','pipe']});let log='';child.stdout.on('data',b=>log+=b);
  try{const t=Date.now()+7000;while(!log.includes('Aetherion Online em')&&Date.now()<t)await sleep(30);assert.ok(log.includes('Aetherion Online em'));
  for(const name of ['adventurer.glb','avatar-outfits.glb','motion.json']){const r=await fetch(url+'/'+name);assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),await browserAsset(name));const h=await fetch(url+'/'+name,{method:'HEAD'});assert.equal(h.headers.get('content-length'),String((await browserAsset(name)).length));}
- assert.equal((await fetch(url+'/gait.js')).status,200);assert.equal((await fetch(url+'/forest-elf.glb')).status,404);assert.equal((await(await fetch(url+'/version')).json()).version,require('../public/rpg').VERSION);
+ assert.equal((await fetch(url+'/gait.js')).status,200);assert.equal((await fetch(url+'/atmosphere.js')).status,200);assert.equal((await fetch(url+'/forest-elf.glb')).status,404);assert.equal((await(await fetch(url+'/version')).json()).version,require('../public/rpg').VERSION);
  }finally{if(child.exitCode===null){child.kill('SIGTERM');await new Promise(r=>child.once('exit',r))}fs.rmSync(dir,{force:true,recursive:true})}
 });

@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.8.3', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.8.4', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -250,7 +250,7 @@
  const NPCS={
   captain:{name:'Lyra',role:'Capitã da Vigília',x:-4,z:0,dialog:'Bem-vindo a Aetheria. Os caminhos além dos muros precisam de aventureiros. Posso confiar uma missão a você?'},
   merchant:{name:'Orin',role:'Mercador',x:-21,z:-8,dialog:'Ouro por provisões, e materiais de caça por ouro. Fazemos bons negócios!'},
-  smith:{name:'Kael',role:'Ferreiro',x:11,z:5,dialog:'Uma lâmina confiável faz toda a diferença. Escolha uma arma ou armadura para sua próxima jornada.'}
+  smith:{name:'Kael',role:'Ferreiro',x:11,z:5,dialog:'Uma lâmina confiável faz toda a diferença. Traga ouro e materiais para aprimorar suas armas e armaduras.'}
  };
  Object.assign(NPCS,{
   scout:{name:'Noah',role:'Explorador da Vigília',x:7,z:1,dialog:'Cartografe os campos e traga notícias dos postos. Também tenho contratos de caça.'},
@@ -344,6 +344,21 @@
   living_vesper_camps:explore('Entre brasas e abrigo',[site(11),site(12)],35,4300,2450,'vesperKeeper'),
   living_vesper_memorial:explore('Vigília da última chama',[site(13),pool(4,0)],39,5400,2950,'vesperSmith')
  });
+ // Artisan contracts give materials and repeatable exploration another use.
+ Object.assign(QUESTS,{
+  forge_valen:hunt('Prova do aço', 'boar',5,2,125,95,'smith','valen'),
+  forge_temper:gather('Óleo para a têmpera','gel',4,3,170,140,'smith','lumen','forge_valen'),
+  forge_rune:gather('Pedra de afiar rúnica','shard',4,9,650,460,'smith','eclipse','forge_temper'),
+  lake_patrol:explore('Pelas margens dos lagos',[pool(1,0),pool(1,1),site(3)],5,380,265,'scout','living_valen'),
+  lumina_artisan:hunt('Afiando sob as estrelas','luminaWolf',4,20,1580,1050,'luminaTrader','sapphire'),
+  lumina_polish:gather('Cristais de polimento','crystal',6,21,1600,1120,'luminaTrader','amethyst','lumina_artisan'),
+  lumina_crossing:explore('Cartas entre santuários',[site(5),pool(2,0),site(7)],21,2040,1280,'luminaKeeper','living_lumina_camps'),
+  lumina_nightwatch:hunt('Patrulha do luar','moonStalker',4,23,2050,1420,'luminaKeeper','moon','lumina_crossing'),
+  solar_temper:gather('A liga da aurora','sunstone',7,28,2700,1920,'solarSmith','solar'),
+  solar_watch:hunt('A guarda da estrada dourada','solarKnight',4,30,3650,2350,'solarCaptain','citadelruins','solar_temper'),
+  vesper_forge:gather('Brasas para o mestre','ember',8,36,4400,2730,'vesperSmith','ember'),
+  vesper_watch:explore('O último correio',[site(11),site(13),pool(4,0)],40,6900,4050,'vesperKeeper','living_vesper_camps')
+ });
  for(const [id,q] of Object.entries(QUESTS)){q.giver=q.giver||'captain';q.kind=q.kind||'hunt';q.where=q.where||({first_hunt:'valen',marsh:'lumen',wolf_pack:'eldryn',ruins:'eclipse',frost:'nivara',ancient:'amber'}[id]);q.floor=WORLD.floor(NPCS[q.giver].x,NPCS[q.giver].z);q.repeatable=true;}
  const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,bronze:120,fang:160,hide:140,rangerArmor:300,eclipse:450,stone:390,frostBlade:850,amberArmor:1100,luminaBlade:1450,luminaArmor:1600},sell:{}},
  herbalist:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},
@@ -372,9 +387,32 @@
   for(const slot of Object.keys(equipment)){const id=eq[slot];if(typeof id==='string'&&own(ITEMS,id)&&ITEMS[id].slot===slot&&inv[id]&&ITEMS[id].level<=level)equipment[slot]=id;}
   const quests={};
   if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active',completed:int(saved.completed,0,999999,saved.state==='claimed'?1:0)};}}
-  const result={level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
+  const upgrades={};if(r.upgrades&&typeof r.upgrades==='object')for(const id of Object.keys(inv)){if(ITEMS[id].slot&&own(r.upgrades,id)){const rank=int(r.upgrades[id],0,5,0);if(rank)upgrades[id]=rank;}}
+  const result={upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
  }
- function stats(p){return {maxHp:100+12*(p.level-1),maxStamina:100+5*(p.level-1),power:(p.level-1)*2+ITEMS[p.equipment.weapon].power,armor:(p.level-1)+ITEMS[p.equipment.armor].armor};}
+ const FORGE_NPCS=Object.freeze({smith:1,luminaTrader:2,solarSmith:3,vesperSmith:4});
+ const forgeTier=level=>level<18?1:level<26?2:level<34?3:4;
+ const forgeMaterial=level=>level<6?'gel':level<18?'shard':level<26?'crystal':level<34?'sunstone':'ember';
+ const upgradeRank=(p,id)=>own(ITEMS,id)&&ITEMS[id].slot&&p.inventory?.[id]&&p.upgrades&&own(p.upgrades,id)?int(p.upgrades[id],0,5,0):0;
+ function upgradeBonus(id,rank){const item=own(ITEMS,id)?ITEMS[id]:null;if(!item?.slot)return 0;return Math.round(Math.max(1,(item.power??item.armor)*.045)*int(rank,0,5,0));}
+ function itemName(p,id){return ITEMS[id].name+(upgradeRank(p,id)?' +'+upgradeRank(p,id):'');}
+ function forgeQuote(p,npc,id){
+  if(typeof npc!=='string'||!own(FORGE_NPCS,npc)||typeof id!=='string'||!own(ITEMS,id)||!ITEMS[id].slot||!p.inventory[id])return null;
+  const item=ITEMS[id],rank=upgradeRank(p,id),next=rank+1,tier=forgeTier(item.level),material=forgeMaterial(item.level);
+  const cost=Math.round((45+item.level*12)*next*(1+(next-1)*.22)),count=next+1,level=Math.min(MAX_LEVEL,item.level+next-1);
+  const bonus=upgradeBonus(id,rank),nextBonus=upgradeBonus(id,next);
+  let reason=rank>=5?'Aprimoramento máximo.':FORGE_NPCS[npc]<tier?'Procure o armeiro do andar '+tier+'.':p.level<level?'Requer nível '+level+'.':p.gold<cost?'Ouro insuficiente.':(p.inventory[material]||0)<count?'Materiais insuficientes.':'';
+  return {rank,next,material,count,cost,level,bonus,nextBonus,ok:!reason,reason};
+ }
+ function upgradeEquipment(p,npc,id,expectedRank){
+  const q=forgeQuote(p,npc,id);
+  if(!q)return {ok:false,message:'Aprimoramento inválido.'};
+  if(expectedRank!==q.rank)return {ok:false,message:'A forja foi atualizada. Confira o novo custo.'};
+  if(!q.ok)return {ok:false,message:q.reason};
+  p.gold-=q.cost;p.inventory[q.material]-=q.count;p.upgrades??={};p.upgrades[id]=q.next;
+  refreshQuestItems(p);return {ok:true,message:itemName(p,id)+' aprimorado com sucesso.'};
+ }
+ function stats(p){const w=p.equipment.weapon,a=p.equipment.armor;return {maxHp:100+12*(p.level-1),maxStamina:100+5*(p.level-1),power:(p.level-1)*2+ITEMS[w].power+upgradeBonus(w,upgradeRank(p,w)),armor:(p.level-1)+ITEMS[a].armor+upgradeBonus(a,upgradeRank(p,a))};}
  function equip(p,id){if(typeof id!=='string'||!own(ITEMS,id)||!p.inventory[id])return false;const item=ITEMS[id];if(!item.slot||p.level<item.level)return false;p.equipment[item.slot]=id;return true;}
  // Level-up preserves existing depletion while filling the newly earned capacity.
  function resizeResource(current,before,after){return Math.max(0,Math.min(after,(Number.isFinite(current)?current:before)+Math.max(0,after-before)));}
@@ -409,7 +447,7 @@
   }
   return {ok:false,message:'A missão ainda não pode ser realizada.'};
  }
- function interact(p,npc,id,action){if(['accept','repeat','claim'].includes(action)){if(typeof id!=='string'||!own(QUESTS,id)||QUESTS[id].giver!==npc)return {ok:false,message:'Procure o responsável por esta missão.'};return questAction(p,id,action);}return trade(p,npc,id,action)}
+ function interact(p,npc,id,action,expectedRank){if(action==='upgrade')return upgradeEquipment(p,npc,id,expectedRank);if(['accept','repeat','claim'].includes(action)){if(typeof id!=='string'||!own(QUESTS,id)||QUESTS[id].giver!==npc)return {ok:false,message:'Procure o responsável por esta missão.'};return questAction(p,id,action);}return trade(p,npc,id,action)}
  function trade(p,npc,id,action){
   if(typeof npc!=='string'||!own(SHOP,npc)||typeof id!=='string'||!own(ITEMS,id)||!['buy','sell'].includes(action))return {ok:false,message:'Negociação inválida.'};
   const catalog=SHOP[npc][action];if(!own(catalog,id))return {ok:false,message:'Item indisponível.'};
@@ -555,5 +593,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,resizeResource,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
+ return {VERSION,STYLES,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

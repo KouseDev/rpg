@@ -188,3 +188,8 @@ button{border-radius:7px}button.secondary{color:var(--gold);background:#273849;b
 @media(max-width:700px){#lookPanel{grid-template-columns:1fr}.look-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#avatarPreview{height:245px;width:100%}.look-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:560px){#actionRow span{min-height:32px}#bars{padding:6px 8px}#bars .bar{height:6px}#lookPanel{grid-template-columns:minmax(120px,26%) minmax(0,1fr)}#avatarPreview{max-height:245px}}
 @media(min-width:980px) and (min-height:580px){#lookPanel{grid-template-columns:minmax(155px,.7fr) minmax(0,1.8fr)}.look-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.look-swatches button{width:18px;height:18px}.look-swatches{gap:3px}#avatarPreview{max-height:360px}}
+
+/* Realm clock and artisan service */
+#mapFrame .world-clock{display:block;text-align:center;color:#e6c99a;font-size:10px;letter-spacing:.04em;margin:2px 0 7px}
+.forge-note{margin:0 0 5px;padding:9px 12px;border-left:2px solid #d7ac6c;color:#c7d1d2;font-size:12px;line-height:1.5;background:#172c38;border-radius:3px}
+#npcTabs{flex-wrap:wrap}
