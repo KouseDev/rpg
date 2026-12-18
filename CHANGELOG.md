@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 Beta — Movimento e Vigor
+- Jardineiras, caixotes, vasos, fardos, barris e outros adereços pequenos não bloqueiam jogadores; continuam no mesmo lugar. Muros, casas, árvores e bacias continuam sólidos.
+- Camada articulada de pele cobre antebraços expostos dos trajes importados, preservando roupas e mãos. Transições de marcha, comprimento do passo, balanço de braços e rotação do corpo suavizados de acordo com o deslocamento real.
+- Stamina máxima de 100 + 5 por nível acima do primeiro (145 no nível 10, 345 no nível 50). A diferença de capacidade é acrescentada ao subir de nível; regeneração, renascimento e HUD respeitam o novo máximo. Aplicável a solo, recompensas de combate/missões e alterações autorizadas de nível.
+- Saves preservados; servidor aceita 0.8.0 e 0.8.1 para compatibilidade, mas clientes antigos continuam exibindo até 100 de stamina e têm animações/colisões próprias. Atualize o navegador para os novos ajustes. Sem reset desta versão.
+
 ## 0.8.1 Beta — Passos e Travessias
 - Cliente web recebe o aventureiro original articulado como opção inicial masculina, quatro conjuntos Quaternius para corpos masculinos/femininos e clipes CC0; recursos compactos hospedados junto ao servidor.
 - Marcha com pernas articuladas e apoio calculado pela distância realmente percorrida; animações ausentes usam caminhada procedural em vez de clipe parado, inclusive NPCs e jogadores remotos.

@@ -4,6 +4,8 @@
 Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
+- **0.8.2 — Movimento e Vigor:** adereços pequenos atravessáveis, cobertura da pele articulada nos trajes, marcha suavizada e stamina progressiva. Validar poses e travessias com amigos em hardware real.
+- **0.8.1 — Passos e Travessias:** modelos aprovados no navegador, marcha pelo deslocamento e caminhos ajustados.
 - **0.8.0 — Renascimento:** temporada reiniciada com backup, oficina completa de criação dos personagens, modelos articulados, combate mais fluido e interface renovada. Próximo: playtest das malhas durante todas as poses, novos conteúdos e otimização dos modelos detalhados.
 - **0.3.0 (base):** cenário, física, combate, multiplayer por código de mundo.
 - **0.4.0 — O despertar:** perfil, XP, nível, atributos, ouro, itens, equipamentos, poções, regiões/monstros, persistência. Critério de aceite: dois amigos conseguem entrar no mesmo mundo, lutar, evoluir, equipar loot e voltar depois sem perder os dados.

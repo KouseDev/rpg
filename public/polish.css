@@ -87,7 +87,7 @@ body[data-screen=menu] #menu,body[data-screen=inventory] #rpgpanel,body[data-scr
 #menu #net{min-height:0!important;color:#f0cf97;font-size:12px;margin-top:7px}
 #invitePanel{border:1px solid var(--line);background:#0c1b22;border-radius:6px;padding:10px;margin-top:10px}#invitePanel strong{color:var(--gold)}#inviteLink{width:100%}
 #dead{background:#3c1217cc}#dead .card{max-width:400px;text-align:center}#dead h1{font-size:34px}
-#rpgpanel .card{max-width:960px}#profileStats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none}
+#rpgpanel .card{max-width:960px}#profileStats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;flex:none}
 #profileStats div{padding:9px 10px;background:#0d202a;border:1px solid #78929b35;border-radius:5px;font-size:11px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
 #profileStats strong{display:block;color:#f0d2a3;font-size:19px;font-variant-numeric:tabular-nums;margin-bottom:3px}
 #inventoryGear h3,#inventoryLook h3{margin:5px 0 8px}

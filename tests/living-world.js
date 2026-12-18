@@ -5,11 +5,18 @@ test('living world: same deterministic props, terrain and collision in browser a
  const C=ctx.AetherionRPG.WORLD;
  assert.equal(JSON.stringify(C.livingProps),JSON.stringify(W.livingProps));assert.equal(JSON.stringify(C.livingPools),JSON.stringify(W.livingPools));assert.equal(JSON.stringify(C.livingSites),JSON.stringify(W.livingSites));
  assert.ok(W.livingProps.length>=600);assert.ok(W.livingSites.length>=12);assert.ok(W.livingPools.length>=6);
- for(const p of W.livingProps){assert.equal(W.floor(p.x,p.z),p.floor);assert.equal(W.free(p.x,p.z),false,p.kind);assert.equal(C.free(p.x,p.z),false);assert.equal(C.H(p.x,p.z),W.H(p.x,p.z));}
+ for(const p of W.livingProps){assert.equal(W.floor(p.x,p.z),p.floor);assert.equal(W.free(p.x,p.z),!p.solid,p.kind);assert.equal(C.free(p.x,p.z),!p.solid);assert.equal(C.H(p.x,p.z),W.H(p.x,p.z));}
  for(const p of W.livingPools){assert.equal(W.floor(p.x,p.z),p.floor);assert.ok(W.H(p.x,p.z)<p.y-.5);assert.ok(!W.free(p.x,p.z));assert.ok(W.free(...W.recover(p.x,p.z)));assert.equal(p.lava,p.floor===4);}
  for(const f of Object.values(W.FLOORS)){assert.ok(W.livingProps.filter(p=>p.floor===f.id).length>=100);assert.ok(W.livingPools.some(p=>p.floor===f.id));assert.ok(W.livingSites.some(p=>p.floor===f.id));}
  for(const n of Object.values(R.NPCS))assert.ok(W.free(n.x,n.z,.6),n.name);
  for(const f of Object.values(W.FLOORS))assert.ok(W.free(...f.landing,.6));
+});
+test('ornamentos pequenos são atravessáveis e não aparecem no índice de colisões',()=>{
+ const kinds=new Set(['garden','box','crate','barrel','hay','woodpile','pot','bucket','basin','bag','chest','bench','trough','stump']);
+ const decor=W.livingProps.filter(p=>kinds.has(p.kind));assert.ok(decor.length>=200);
+ for(const p of decor){assert.equal(p.solid,false,p.kind);assert.ok(W.free(p.x,p.z),p.kind);assert.ok(!W.cir.some(c=>c[0]===p.x&&c[1]===p.z));assert.ok(!W.box.some(b=>b[5]===p.x&&b[6]===p.z));}
+ for(const k of ['garden','crate','box']){const p=decor.find(p=>p.kind===k&&p.floor===1);assert.ok(p);assert.ok(W.walkSegment(p.x-.25,p.z,p.x+.25,p.z),k);assert.ok(W.movementSegment(p.x-.25,p.z,p.x+.25,p.z),k);}
+ assert.ok(W.livingProps.filter(p=>p.kind.startsWith('house')).every(p=>p.solid&&!W.free(p.x,p.z)));assert.ok(W.livingPools.every(p=>!W.free(p.x,p.z)));
 });
 test('living world: reachable city exits, existing quest destinations and rural sites on every floor',()=>{
  for(const f of Object.values(W.FLOORS)){

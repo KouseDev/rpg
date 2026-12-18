@@ -1,3 +1,7 @@
+# 0.8.2 Beta — Movimento e Vigor
+
+Ornamentos pequenos atravessáveis, cobertura de pele nos trajes, transições de marcha e stamina +5 por nível. Compatibilidade com clientes recentes e saves existentes. Playtest visual com GPU e vários jogadores ainda necessário.
+
 # 0.8.0 Beta Renascimento
 
 Reset cloud idempotente com credenciais preservadas e backup do progresso. Modelos masculinos/femininos de traje real, personalização, duas lâminas privadas calibradas, 41 clipes, HUD remodelado e 78 testes automatizados aprovados. Validação Windows e playtest em grupo seguem pendentes.
