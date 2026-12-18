@@ -4,7 +4,7 @@
  else root.AetherionRPG=factory(root.AetherionCity,root.AetherionWorld);
 })(typeof globalThis!=='undefined'?globalThis:this,function(CITY,WORLD){
  'use strict';
- const VERSION='0.10.0', MAX_LEVEL=50, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
+ const VERSION='0.11.0', MAX_LEVEL=85, WORLD_RADIUS=WORLD.RADIUS, SAFE_RADIUS=9, ITEMS={
   training:{name:'Espada de aprendiz',rarity:'comum',slot:'weapon',power:0,level:1},
   iron:{name:'Espada de ferro',rarity:'incomum',slot:'weapon',power:5,level:2},
   fang:{name:'Lâmina do predador',rarity:'raro',slot:'weapon',power:12,level:4},
@@ -42,6 +42,21 @@
   ember:{name:'Brasa eterna',rarity:'raro'},
   royalSeal:{name:'Selo de Solária',rarity:'épico'},
   vesperSeal:{name:'Selo de Vesper',rarity:'épico'}, dragonScale:{name:'Escama do dragão ancestral',rarity:'lendário'}
+ });
+ Object.assign(ITEMS,{
+  thornBlade:{name:'Lâmina dos Espinhos',rarity:'lendário',slot:'weapon',power:145,level:48},thornArmor:{name:'Traje de Thalor',rarity:'lendário',slot:'armor',armor:92,level:48},
+  soulBlade:{name:'Espada das Almas',rarity:'lendário',slot:'weapon',power:174,level:59},soulArmor:{name:'Placas de Nharis',rarity:'lendário',slot:'armor',armor:119,level:59},
+  nightBlade:{name:'Lâmina do Último Céu',rarity:'mítico',slot:'weapon',power:220,level:71},nightArmor:{name:'Couraça de Ônix',rarity:'mítico',slot:'armor',armor:150,level:71},
+  thornBow:{name:'Arco das Raízes',rarity:'lendário',slot:'weapon',style:'archer',power:139,level:48},thornStaff:{name:'Cajado de Thalor',rarity:'lendário',slot:'weapon',style:'mage',power:145,level:48},thornScepter:{name:'Cetro das Raízes',rarity:'lendário',slot:'weapon',style:'healer',power:140,level:48},thornDaggers:{name:'Presas de Thalor',rarity:'lendário',slot:'weapon',style:'assassin',power:142,level:48},thornGreat:{name:'Montante espinhoso',rarity:'lendário',slot:'weapon',style:'great',power:144,level:48},thornTwin:{name:'Gêmeas de Thalor',rarity:'lendário',slot:'weapon',style:'dual',power:148,level:48},
+  soulBow:{name:'Arco espectral',rarity:'lendário',slot:'weapon',style:'archer',power:169,level:59},soulStaff:{name:'Cajado dos Ecos',rarity:'lendário',slot:'weapon',style:'mage',power:174,level:59},soulScepter:{name:'Cetro dos Peregrinos',rarity:'lendário',slot:'weapon',style:'healer',power:170,level:59},soulDaggers:{name:'Punhais espectrais',rarity:'lendário',slot:'weapon',style:'assassin',power:172,level:59},soulGreat:{name:'Montante de Nharis',rarity:'lendário',slot:'weapon',style:'great',power:175,level:59},soulTwin:{name:'Gêmeas das Almas',rarity:'lendário',slot:'weapon',style:'dual',power:179,level:59},
+  nightBow:{name:'Arco de Nocthar',rarity:'mítico',slot:'weapon',style:'archer',power:215,level:71},nightStaff:{name:'Cajado do Último Céu',rarity:'mítico',slot:'weapon',style:'mage',power:220,level:71},nightScepter:{name:'Cetro da Última Vigília',rarity:'mítico',slot:'weapon',style:'healer',power:216,level:71},nightDaggers:{name:'Punhais de Ônix',rarity:'mítico',slot:'weapon',style:'assassin',power:219,level:71},nightGreat:{name:'Montante do Eclipse Final',rarity:'mítico',slot:'weapon',style:'great',power:224,level:71},nightTwin:{name:'Gêmeas do Último Céu',rarity:'mítico',slot:'weapon',style:'dual',power:228,level:71},
+  amberSap:{name:'Seiva ancestral',rarity:'raro'},soulFragment:{name:'Fragmento de alma',rarity:'épico'},onyxScale:{name:'Escama de ônix',rarity:'lendário'},
+  secretBlade:{name:'Juramento do Forasteiro',rarity:'mítico',slot:'weapon',power:19,level:4,secret:true},
+  masterBlade:{name:'Vontade do Mestre',rarity:'mítico',slot:'weapon',power:500,level:1,devOnly:true},
+  masterStaff:{name:'Cajado da Criação',rarity:'mítico',slot:'weapon',style:'mage',power:485,level:1,devOnly:true},
+  masterScepter:{name:'Cetro da Origem',rarity:'mítico',slot:'weapon',style:'healer',power:480,level:1,devOnly:true},
+  masterTwin:{name:'Gêmeas do Criador',rarity:'mítico',slot:'weapon',style:'dual',power:510,level:1,devOnly:true},
+  masterArmor:{name:'Armadura do Arquiteto',rarity:'mítico',slot:'armor',armor:500,level:1,devOnly:true}
  });
  // Combat styles are inferred from the equipped weapon, not from a client-claimed class.
  const STYLES=Object.freeze({
@@ -196,7 +211,7 @@
    const dx=e.x-x,dz=e.z-z,dist=Math.hypot(dx,dz)||.01,aim=(dx*fx+dz*fz)/dist;
    const forward=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
    // An arrow hits the body, not just its center; forbid firing backwards.
-   const aimed=isProjectile(d)?forward>=0&&side<=e.r+.19+forward*.07:aim>=(d.arc??.3)||dist<=e.r+.24;
+   const aimed=d.projectile==='pulse'?true:isProjectile(d)?forward>=0&&side<=e.r+.19+forward*(d.projectile==='arcane'?.13:.07):aim>=(d.arc??.3)||dist<=e.r+.24;
    if(dist>d.rg+e.r+.12||!aimed||!WORLD.clearSegment(x,z,e.x,e.z,.12))continue;
    eligible.push({e,i,dx,dz,dist,aim});
   }
@@ -206,8 +221,8 @@
  function attackDamage(p,d,random=Math.random){const crit=random()<(d.crit??.12);return {crit,dmg:Math.max(1,Math.round((d.d+(d.power??stats(p).power))*(d.mastery??1)*(crit?1.8:1)*(.9+random()*.2)))}}
  const guardFactor=p=>ITEMS[p.equipment.weapon]?.shield?.74:STYLES[styleOf(p)].guard;
  const dodgeCost=p=>STYLES[styleOf(p)].dodge;
- const APPEARANCE={body:['Masculino','Feminino'],outfit:['Aventureiro 3D','Aldeão','Patrulheiro'],skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta','Âmbar','Marfim','Petróleo'],style:['Curto','Lateral','Comprido','Franja','Rabo de cavalo','Tranças'],eyes:['Verdes','Castanhos','Azuis','Cinzentos','Âmbar'],headwear:['Sem capuz','Capuz'],accessory:['Nenhum','Broche','Manto']};
- function appearance(raw){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}return result;}
+ const APPEARANCE={body:['Masculino','Feminino'],outfit:['Aventureiro 3D','Aldeão','Patrulheiro','Forasteiro secreto'],skin:['Clara','Dourada','Morena','Escura'],hair:['Castanho','Preto','Louro','Prateado','Ruivo','Azul'],cloth:['Azul','Verde','Vinho','Cinza','Violeta','Âmbar','Marfim','Petróleo'],style:['Curto','Lateral','Comprido','Franja','Rabo de cavalo','Tranças'],eyes:['Verdes','Castanhos','Azuis','Cinzentos','Âmbar'],headwear:['Sem capuz','Capuz'],accessory:['Nenhum','Broche','Manto']};
+ function appearance(raw,allowSecret=true){const result={};for(const [k,options] of Object.entries(APPEARANCE)){result[k]=Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<options.length?raw[k]:0;}if(!allowSecret&&result.outfit===3)result.outfit=0;return result;}
  const MONSTERS={
   boar:{name:'Javali selvagem',level:1,hp:60,posture:40,r:.60,damage:18,speed:4.6,charge:10,aggro:13,range:6.8,windup:.75,active:.65,recover:1.1,respawn:18,xp:26,gold:8,loot:[['meat',1],['potion',.35],['iron',.16],['leather',.20]]},
   slime:{name:'Gelatina musgosa',level:2,hp:75,posture:28,r:.65,damage:14,speed:2.8,charge:6,aggro:11,range:3.6,windup:.6,active:.48,recover:.8,respawn:20,xp:35,gold:10,loot:[['gel',1],['potion',.45],['iron',.20],['leather',.22]]},
@@ -247,6 +262,39 @@
  Object.assign(MONSTERS.vesperBoss,{patternSet:['breath','sweep','pulse','ring'],r:2.05,range:9.2,aggro:28,windup:1.45,recover:1.7,charge:7.0,respawn:130});
  for(const id of ['luminaBoss','solarBoss','vesperBoss'])MONSTERS[id].pulse=true;
  MONSTERS.lumina.loot.push(['crystal',.4]);MONSTERS.luminaWolf.loot.push(['crystal',.7]);MONSTERS.luminaSentinel.loot.push(['crystal',1]);
+ // Season 0.11: first-floor wildlife is strictly boars, wolves and slimes.
+ // Retain existing IDs for scripts and quests but give each a distinct species.
+ Object.assign(MONSTERS.golem,{name:'Lobo das ruínas',family:'wolf',r:.72,speed:5.6});
+ Object.assign(MONSTERS.runeGolem,{name:'Gelatina rúnica',family:'slime',r:.85,speed:3.1});
+ Object.assign(MONSTERS.guardian,{name:'Javali ancestral',family:'boar',r:.92,speed:4.2});
+ Object.assign(MONSTERS.amberBeast,{name:'Javali de Âmbar',family:'boar',r:1.02});
+ Object.assign(MONSTERS.woodStalker,{name:'Lobo de Eldryn',family:'wolf'});
+ Object.assign(MONSTERS.direwolf,{name:'Lobo branco de Nivara',family:'wolf'});
+ Object.assign(MONSTERS.warden,{name:'Fenrir, Alfa de Âmbar',family:'wolf',r:1.65});
+ // Different identities per realm, not recolored copies of the early wildlife.
+ Object.assign(MONSTERS.lumina,{name:'Esporo ambulante',family:'golem'});
+ Object.assign(MONSTERS.luminaWolf,{name:'Ent de Safira',family:'golem'});
+ Object.assign(MONSTERS.moonStalker,{name:'Espírito lunar',family:'guardian'});
+ Object.assign(MONSTERS.sunBoar,{name:'Legionário solar',family:'golem'});
+ Object.assign(MONSTERS.redWolf,{name:'Cavaleiro rubro',family:'golem'});
+ Object.assign(MONSTERS.ashHound,{name:'Escaravelho de cinzas',family:'golem'});
+ const higher=[
+ ['thornCrawler','luminaBoss','Rastejante de Thalor',48,'amberSap','thornBlade'],
+ ['thornEnt','luminaSentinel','Ent ancestral',51,'amberSap','thornArmor'],
+ ['thornCentaur','royalGuard','Guardião dos Espinhos',54,'amberSap','thornTwin'],
+ ['thalorBoss','luminaBoss','Rainha do Enxame',56,'amberSap','thornBlade',true],
+ ['soulWraith','emberWraith','Espectro de Nharis',59,'soulFragment','soulBlade'],
+ ['soulGolem','obsidianGolem','Guardião Sepulcral',62,'soulFragment','soulArmor'],
+ ['soulKnight','solarKnight','Cavaleiro sem Alma',65,'soulFragment','soulStaff'],
+ ['nharisBoss','solarBoss','Regente da Necrópole',67,'soulFragment','soulBlade',true],
+ ['onyxBeast','royalGuard','Fera de Ônix',70,'onyxScale','nightBlade'],
+ ['onyxSentinel','obsidianGolem','Sentinela do Último Céu',73,'onyxScale','nightArmor'],
+ ['onyxWraith','emberWraith','Arauto das Tempestades',76,'onyxScale','nightTwin'],
+ ['noctharBoss','vesperBoss','Nocthar, Dragão do Abismo',80,'onyxScale','nightBlade',true]
+ ];
+ for(const [id,base,name,level,material,gear,boss=false] of higher){
+  const b=MONSTERS[base];MONSTERS[id]={...b,name,level,boss,patternSet:boss?(id==='noctharBoss'?['breath','sweep','ring','pulse']:['sweep','ring','charge','pulse']):undefined,pulse:boss,r:boss?(id==='noctharBoss'?2.4:1.85):Math.min(1.2,b.r),range:boss?(id==='noctharBoss'?10:6.5):Math.min(5,b.range),aggro:boss?28:16,windup:boss?1.28:.90,recover:boss?1.65:1.12,respawn:boss?150:35,gold:Math.round(level*(boss?75:22)),loot:[[material,1],[gear,boss?1:.19],['potion',.8]]};
+ }
  // Alternative class gear can also be found during the normal adventure.
  // Each new drop belongs to that species only (variant loot arrays may share references).
  for(const [type,items] of Object.entries({
@@ -260,10 +308,10 @@
  // ~7–8, bosses ~20–30. Rewards scale with the actual next-level requirement.
  const levelXP=level=>Math.round(70+(level-1)*45+Math.pow(level-1,1.55)*18);
  for(const [id,m] of Object.entries(MONSTERS)){
-  const tier=Math.max(...Object.values(ITEMS).filter(i=>i.slot==='weapon'&&i.level<=m.level).map(i=>i.power||0));
+  const tier=Math.max(...Object.values(ITEMS).filter(i=>i.slot==='weapon'&&!i.devOnly&&!i.secret&&i.level<=m.level).map(i=>i.power||0));
   const power=12+2*(m.level-1)+tier*.75,heroHp=100+12*(m.level-1),family=m.family||id;
   const tank=/(golem|guardian|warden|Sentinel|Knight|Guard)/i.test(id+' '+family),agile=/wolf|stalker|hound/i.test(id+' '+family);
-  const strikes=m.boss?20+(m.level-18)*.30:tank?7.2:agile?4.7:4.3;
+  const strikes=m.boss?20+(m.level-18)*.23:tank?7.2:agile?4.7:4.3;
   m.hp=Math.max(45,Math.round(power*strikes/5)*5);
   m.damage=Math.max(10,Math.round(heroHp*(m.boss?.215:tank?.168:agile?.146:.135)));
   m.posture=Math.max(24,Math.round(m.hp*(m.boss?.15:.28)));
@@ -288,7 +336,7 @@
    // Use the authoritative heights, with a small tolerance for latencies.
    if(Math.abs((p.y??WORLD.walkHeight(p.x,p.z))-(attacker.y??WORLD.walkHeight(attacker.x,attacker.z)))>(isProjectile(d)?2.4:1.55))continue;
    const dx=p.x-attacker.x,dz=p.z-attacker.z,dist=Math.hypot(dx,dz)||.01,fx=Math.sin(attacker.atk.yaw),fz=Math.cos(attacker.atk.yaw),forward=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
-   if(dist>d.rg+.43||!(isProjectile(d)?forward>=0&&side<=.42+forward*.07:forward/dist>=(d.arc??.3)||dist<.55)||!WORLD.clearSegment(attacker.x,attacker.z,p.x,p.z,.12))continue;
+   if(dist>d.rg+.43||!(d.projectile==='pulse'?true:isProjectile(d)?forward>=0&&side<=.42+forward*(d.projectile==='arcane'?.13:.07):forward/dist>=(d.arc??.3)||dist<.55)||!WORLD.clearSegment(attacker.x,attacker.z,p.x,p.z,.12))continue;
    result.push({p,dist});
   }
   return result.sort((a,b)=>a.dist-b.dist||a.p.id-b.p.id);
@@ -306,8 +354,9 @@
   if(j.height<=0&&j.vy<0){j.height=0;j.vy=0;j.count=0;j.air=0;}
   return j;
  }
- const BOSS_UNLOCK={warden:2,luminaBoss:3,solarBoss:4};
- const unlockValue=v=>Number.isInteger(v)?Math.max(1,Math.min(4,v)):1;
+ const BOSS_UNLOCK={warden:2,luminaBoss:3,solarBoss:4,vesperBoss:5,thalorBoss:6,nharisBoss:7};
+ const FINAL_BOSS='noctharBoss',MAX_FLOORS=Object.keys(WORLD.FLOORS).length;
+ const unlockValue=v=>Number.isInteger(v)?Math.max(1,Math.min(MAX_FLOORS,v)):1;
  function tempo(type,hp){const d=MONSTERS[type];return d.boss&&hp<=d.hp*.5?{...d,charge:d.charge*1.33,windup:d.windup*.66,damage:d.damage+Math.round(d.damage*.17),recover:d.recover*.71}:d;}
  // Grupos em regiões diferentes do mesmo cenário. Índices de spawn são estáveis.
  const SPAWNS=[
@@ -336,7 +385,12 @@
  ...[['ashHound',[[-35,27],[-53,34],[-64,18],[41,45],[32,24],[62,31]]],['obsidianGolem',[[46,-12],[67,-17],[66,-41],[-34,-21],[-68,-20],[-44,-38]]],['emberWraith',[[-45,-46],[-67,-63],[-23,-74],[30,-65],[48,-78],[16,-79]]]].flatMap(([t,ps])=>ps.map(([x,z])=>[t,WORLD.F4.x+x,z])),
  ['vesperBoss',...WORLD.F4.boss]
  ];
- const ALL_SPAWNS=[...SPAWNS,...FLOOR_SPAWNS,...EXPANSION_SPAWNS];
+ const UPPER_SPAWNS=[];
+ for(const [f,types] of [[WORLD.F5,['thornCrawler','thornEnt','thornCentaur','thalorBoss']],[WORLD.F6,['soulWraith','soulGolem','soulKnight','nharisBoss']],[WORLD.F7,['onyxBeast','onyxSentinel','onyxWraith','noctharBoss']]]){
+  const clusters=[[[-43,24],[-62,31],[-50,49],[-68,9],[31,32],[56,43]],[[51,-19],[67,-10],[45,-42],[76,-33],[-34,-18],[-55,-28]],[[-43,-57],[-68,-69],[-29,-82],[30,-68],[48,-80],[69,-63]]];
+  for(let i=0;i<3;i++)for(const [x,z] of clusters[i])UPPER_SPAWNS.push([types[i],f.x+x,z]);UPPER_SPAWNS.push([types[3],...f.boss]);
+ }
+ const ALL_SPAWNS=[...SPAWNS,...FLOOR_SPAWNS,...EXPANSION_SPAWNS,...UPPER_SPAWNS];
  function portalInfo(x,z){return WORLD.PORTALS.find(p=>Math.hypot(x-p.point[0],z-p.point[1])<=3.4)||null}
  function portalAt(x,z){return portalInfo(x,z)?.from||0;}
  function travel(x,z,unlocked){const p=portalInfo(x,z);if(!p)return {ok:false,message:'Aproxime-se de um portal.'};
@@ -360,6 +414,12 @@
   solarTrader:{name:'Ravi',role:'Intendente real',x:2154,z:63,dialog:'Comerciamos provisões e pedra solar. Ajude a abastecer o reino.'},
   vesperKeeper:{name:'Nyra',role:'Vigia do Crepúsculo',x:3235,z:68,dialog:'Vesper nunca dorme. Devemos extinguir o soberano e restaurar a passagem.'},
   vesperSmith:{name:'Bram',role:'Ferreiro de obsidiana',x:3245,z:68,dialog:'As melhores lâminas resistem às brasas. Escolha suas armas com cuidado.'}
+ });
+ Object.assign(NPCS,{
+  thalorKeeper:{name:'Iara',role:'Vigia das Raízes',dialog:'A Rainha do Enxame ocupa o norte. Proteja a floresta.'},thalorSmith:{name:'Oren',role:'Ferreiro de Thalor',dialog:'A seiva ancestral fortalece armas.'},
+  nharisKeeper:{name:'Elyra',role:'Guardião das Lanternas',dialog:'Os ecos da necrópole precisam de repouso.'},nharisSmith:{name:'Malrik',role:'Ferreiro das Almas',dialog:'Fragmentos de alma moldam equipamentos.'},
+  noctharKeeper:{name:'Astra',role:'Última Vigília',dialog:'Nocthar guarda o céu além da muralha.'},noctharSmith:{name:'Varric',role:'Forja de Ônix',dialog:'Escamas de ônix resistem ao fogo do dragão.'},
+  secret:{name:'O Forasteiro',role:'Personagem secreto',dialog:'Você me encontrou. Prove sua coragem e o meu juramento será seu.',secret:true}
  });
  for(const [id,station] of Object.entries(CITY.stations)){Object.assign(NPCS[id],{x:station.x,z:station.z,station:station.label});}
  // Reserve every pre-existing spawn, named destination and quest NPC before
@@ -468,7 +528,22 @@
   dragon_trial:hunt('O despertar de Vhaldrak','vesperBoss',1,43,13600,7200,'vesperKeeper','spire','guild_vesper'),
   dragon_scale:gather('Relíquia do Crepúsculo','dragonScale',1,43,6900,3900,'vesperSmith','spire')
  });
- for(const [id,q] of Object.entries(QUESTS)){q.giver=q.giver||'captain';q.kind=q.kind||'hunt';q.where=q.where||({first_hunt:'valen',marsh:'lumen',wolf_pack:'eldryn',ruins:'eclipse',frost:'nivara',ancient:'amber'}[id]);q.floor=WORLD.floor(NPCS[q.giver].x,NPCS[q.giver].z);q.repeatable=true;}
+ for(const [id,config] of Object.entries({
+  thalor:[5,'thalorKeeper','thalorSmith',['thornCrawler','thornEnt','thornCentaur','thalorBoss'],'amberSap',47],
+  nharis:[6,'nharisKeeper','nharisSmith',['soulWraith','soulGolem','soulKnight','nharisBoss'],'soulFragment',58],
+  nocthar:[7,'noctharKeeper','noctharSmith',['onyxBeast','onyxSentinel','onyxWraith','noctharBoss'],'onyxScale',69]
+ })){
+  const [f,keeper,smith,types,mat,level]=config,where=i=>'realm'+f+'-'+i;
+  QUESTS[id+'_hunt']=hunt('Patrulha de '+WORLD.FLOORS[f].short,types[0],6,level,level*155,level*90,keeper,where(0));
+  QUESTS[id+'_guard']=hunt('A ameaça crescente',types[1],5,level+3,level*175,level*100,keeper,where(1),id+'_hunt');
+  QUESTS[id+'_elite']=hunt('Círculo dos guardiões',types[2],4,level+5,level*220,level*120,keeper,where(2),id+'_guard');
+  QUESTS[id+'_conquest']=hunt('Conquista: '+MONSTERS[types[3]].name,types[3],1,level+7,level*320,level*180,keeper,where(3),id+'_elite');
+  QUESTS[id+'_route']=explore('Mapeando '+WORLD.FLOORS[f].short,[0,1,2,3].map(where),level,level*140,level*80,keeper);
+  QUESTS[id+'_supply']=gather('Materiais para '+WORLD.FLOORS[f].short,mat,10,level,level*150,level*95,smith,where(0));
+ }
+ QUESTS.secret_trial={...hunt('O Juramento do Forasteiro','wolf',8,4,600,350,'secret','eldryn'),secret:true,rewardItem:'secretBlade',repeatable:false};
+ Object.assign(QUESTS.ruins,{name:'Predadores das ruínas'});Object.assign(QUESTS.rune_hunt,{name:'Gelatinas rúnicas'});Object.assign(QUESTS.ancient,{name:'O javali ancestral'});Object.assign(QUESTS.warden_hunt,{name:'Conquista: Fenrir, Alfa de Âmbar'});
+ for(const [id,q] of Object.entries(QUESTS)){q.giver=q.giver||'captain';q.kind=q.kind||'hunt';q.where=q.where||({first_hunt:'valen',marsh:'lumen',wolf_pack:'eldryn',ruins:'eclipse',frost:'nivara',ancient:'amber'}[id]);q.floor=WORLD.floor(NPCS[q.giver].x,NPCS[q.giver].z);q.repeatable=q.secret!==true;if(q.kind==='hunt'&&q.type)q.desc='Derrote '+q.target+' × '+MONSTERS[q.type].name+' em '+poi(q.where).name+'.';}
  const SHOP={merchant:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},smith:{buy:{iron:55,leather:45,bronze:120,fang:160,hide:140,rangerArmor:300,eclipse:450,stone:390,frostBlade:850,amberArmor:1100,luminaBlade:1450,luminaArmor:1600},sell:{}},
  herbalist:{buy:{potion:12},sell:{meat:5,gel:7,pelt:12,shard:25}},
  luminaTrader:{buy:{potion:12,luminaBlade:1450,luminaArmor:1600,moonBlade:2600,moonArmor:2750},sell:{crystal:50,shard:25}},
@@ -481,6 +556,9 @@
  Object.assign(SHOP.luminaTrader.buy,{lunarBow:2600,lunarDaggers:2600,heavyMoon:2800,lunarStaff:2800,lunarScepter:2800});
  Object.assign(SHOP.solarSmith.buy,{dawnBow:5400,dawnDaggers:5400,royalShield:5600,twinDawn:23500,dawnStaff:5700,dawnScepter:5700});
  Object.assign(SHOP.vesperSmith.buy,{duskBow:11200,duskDaggers:11200,heavyDusk:11800,twinDusk:46000,duskStaff:11900,duskScepter:11900});
+ for(const [id,prefix,material,level] of [['thalorSmith','thorn','amberSap',48],['nharisSmith','soul','soulFragment',59],['noctharSmith','night','onyxScale',71]]){
+  const buy={potion:12,manaPotion:20};for(const suffix of ['Blade','Armor','Bow','Staff','Scepter','Daggers','Great','Twin'])buy[prefix+suffix]=Math.round(level*level*(suffix==='Twin'?15:7));SHOP[id]={buy,sell:{[material]:level*3}};
+ }
  for(const npc of ['merchant','herbalist','luminaTrader','solarTrader','vesperSmith'])SHOP[npc].buy.manaPotion=20;
  function npcNear(id,x,z){
   if(typeof id!=='string'||!Object.prototype.hasOwnProperty.call(NPCS,id)||!Number.isFinite(x)||!Number.isFinite(z))return false;
@@ -506,11 +584,11 @@
   if(r.quests&&typeof r.quests==='object')for(const id of Object.keys(QUESTS)){const saved=r.quests[id],def=QUESTS[id];if(saved&&typeof saved==='object'){const count=int(saved.count,0,def.target,0);quests[id]={count,state:saved.state==='claimed'?'claimed':count>=def.target?'ready':'active',completed:int(saved.completed,0,999999,saved.state==='claimed'?1:0)};}}
   const upgrades={};if(r.upgrades&&typeof r.upgrades==='object')for(const id of Object.keys(inv)){if(ITEMS[id].slot&&own(r.upgrades,id)){const rank=int(r.upgrades[id],0,5,0);if(rank)upgrades[id]=rank;}}
   const mastery={};for(const style of Object.keys(STYLES)){const xp=int(r.mastery?.[style],0,900,0);if(xp)mastery[style]=xp;}
-  const talents=restoreTalents({level},r.talents);const result={talents,mastery,upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance)};refreshQuestItems(result);return result;
+  const talents=restoreTalents({level},r.talents);const secretUnlocked=r.secretUnlocked===true;const result={secretUnlocked,talents,mastery,upgrades,level,xp:level===MAX_LEVEL?0:int(r.xp,0,required(level)-1,0),gold:int(r.gold,0,99999999,0),kills:int(r.kills,0,99999999,0),inventory:inv,equipment,quests,appearance:appearance(r.appearance,secretUnlocked)};refreshQuestItems(result);return result;
  }
- const FORGE_NPCS=Object.freeze({smith:1,luminaTrader:2,solarSmith:3,vesperSmith:4});
- const forgeTier=level=>level<18?1:level<26?2:level<34?3:4;
- const forgeMaterial=level=>level<6?'gel':level<18?'shard':level<26?'crystal':level<34?'sunstone':'ember';
+ const FORGE_NPCS=Object.freeze({smith:1,luminaTrader:2,solarSmith:3,vesperSmith:4,thalorSmith:5,nharisSmith:6,noctharSmith:7});
+ const forgeTier=level=>level<18?1:level<26?2:level<34?3:level<48?4:level<59?5:level<71?6:7;
+ const forgeMaterial=level=>level<6?'gel':level<18?'shard':level<26?'crystal':level<34?'sunstone':level<48?'ember':level<59?'amberSap':level<71?'soulFragment':'onyxScale';
  const upgradeRank=(p,id)=>own(ITEMS,id)&&ITEMS[id].slot&&p.inventory?.[id]&&p.upgrades&&own(p.upgrades,id)?int(p.upgrades[id],0,5,0):0;
  function upgradeBonus(id,rank){const item=own(ITEMS,id)?ITEMS[id]:null;if(!item?.slot)return 0;return Math.round(Math.max(1,(item.power??item.armor)*.045)*int(rank,0,5,0));}
  function itemName(p,id){return ITEMS[id].name+(upgradeRank(p,id)?' +'+upgradeRank(p,id):'');}
@@ -545,7 +623,7 @@
   return p.level-before;
  }
  function questStatus(p,id){
-  if(!own(QUESTS,id))return 'locked';const d=QUESTS[id],q=p.quests[id];
+  if(!own(QUESTS,id))return 'locked';const d=QUESTS[id];if(d.secret&&!p.secretUnlocked)return 'locked';const q=p.quests[id];
   if(q)return q.state;
   return p.level>=d.level&&(!d.prereq||(p.quests[d.prereq]?.completed>0||p.quests[d.prereq]?.state==='claimed'))?'available':'locked';
  }
@@ -564,11 +642,11 @@
   if(action==='claim'&&state==='ready'){
    const r=questReward(p,id);if(q.kind==='gather'){if((p.inventory[q.item]||0)<q.target)return {ok:false,message:'Materiais insuficientes.'};p.inventory[q.item]-=q.target;}
    p.quests[id].state='claimed';p.quests[id].completed=Math.min(999999,(p.quests[id].completed||0)+1);const levels=gain(p,r.xp,r.gold);p.inventory.potion=Math.min(999,(p.inventory.potion||0)+r.potions);refreshQuestItems(p);
-   return {ok:true,message:'Missão concluída: '+q.name,reward:{monster:q.name,xp:r.xp,gold:r.gold,drops:[],levels}};
+   const drops=[];if(q.rewardItem&&!p.inventory[q.rewardItem]){p.inventory[q.rewardItem]=1;drops.push(q.rewardItem);}return {ok:true,message:'Missão concluída: '+q.name,reward:{monster:q.name,xp:r.xp,gold:r.gold,drops,levels}};
   }
   return {ok:false,message:'A missão ainda não pode ser realizada.'};
  }
- function interact(p,npc,id,action,expectedRank){if(action==='upgrade')return upgradeEquipment(p,npc,id,expectedRank);if(['accept','repeat','claim'].includes(action)){if(typeof id!=='string'||!own(QUESTS,id)||QUESTS[id].giver!==npc)return {ok:false,message:'Procure o responsável por esta missão.'};return questAction(p,id,action);}return trade(p,npc,id,action)}
+ function interact(p,npc,id,action,expectedRank){if(npc==='secret'&&action==='discover'){if(p.secretUnlocked)return {ok:false,message:'Você já conheceu o Forasteiro.'};p.secretUnlocked=true;return {ok:true,message:'Aparência secreta desbloqueada!'};}if(action==='upgrade')return upgradeEquipment(p,npc,id,expectedRank);if(['accept','repeat','claim'].includes(action)){if(typeof id!=='string'||!own(QUESTS,id)||QUESTS[id].giver!==npc)return {ok:false,message:'Procure o responsável por esta missão.'};return questAction(p,id,action);}return trade(p,npc,id,action)}
  function trade(p,npc,id,action){
   if(typeof npc!=='string'||!own(SHOP,npc)||typeof id!=='string'||!own(ITEMS,id)||!['buy','sell'].includes(action))return {ok:false,message:'Negociação inválida.'};
   const catalog=SHOP[npc][action];if(!own(catalog,id))return {ok:false,message:'Item indisponível.'};
@@ -746,5 +824,5 @@
   }else if(!enemyPath(e,ax,az,ax,az))enemyReturn(e);
  }
  function region(x,z){const f=WORLD.floor(x,z);if(f>1){if(WORLD.safe(x,z))return WORLD.FLOORS[f].refuge;const p=WORLD.pointsOfInterest.filter(a=>a.floor===f).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];return p?.name||WORLD.FLOORS[f].name;}return CITY.safe(x,z)?'Cidadela de Aetheria':z<-95&&x<0?'Terras de Nivara':x>100&&z>0?'Terras de Âmbar':x>40&&z>38?'Ruínas do Eclipse':x< -43?'Floresta de Eldryn':x>15&&z< -10?'Brejo de Lúmen':'Campos de Valen';}
- return {VERSION,TALENTS,talentRank,talentBudget,talentPoints,talentAction,ATTACK_PATTERNS,enemyAttackShape,enemyAttackHits,enemyWindupTime,STYLES,SKILL_KEYS,MAX_COOLDOWN,SKILLS,magicStyle,sameParty,masteryRank,masteryAward,healAmount,supportTargets,wardCapacity,absorbWard,slowFactor,applySlow,castKind,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,consumeMana,manaPotionHeal,restoreManaPotionUntil,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
+ return {VERSION,MAX_FLOORS,FINAL_BOSS,TALENTS,talentRank,talentBudget,talentPoints,talentAction,ATTACK_PATTERNS,enemyAttackShape,enemyAttackHits,enemyWindupTime,STYLES,SKILL_KEYS,MAX_COOLDOWN,SKILLS,magicStyle,sameParty,masteryRank,masteryAward,healAmount,supportTargets,wardCapacity,absorbWard,slowFactor,applySlow,castKind,skillInfo,maxMana,manaRate,restoreMana,restoreCooldowns,cooldownLeft,isProjectile,rangedAttack,singleStrike,styleOf,attack,bowShot,guardFacing,blockDamage,attackTargets,attackDamage,guardFactor,dodgeCost,damageTaken,pvpDamage,pvpTargets,JUMP,jumpState,jumpStart,jumpStep,CITY,WORLD,MAX_LEVEL,WORLD_RADIUS,SAFE_RADIUS,APPEARANCE,appearance,ITEMS,MONSTERS,tempo,SPAWNS,FLOOR_SPAWNS,EXPANSION_SPAWNS,ALL_SPAWNS,SPAWN_LAYOUT,BOSS_UNLOCK,unlockValue,portalInfo,portalAt,travel,restorePosition,NPCS,VILLAGE_BOXES,LANDMARKS,QUESTS,SHOP,required,profile,stats,FORGE_NPCS,forgeQuote,upgradeRank,upgradeBonus,itemName,resizeResource,equip,consume,potionHeal,consumeMana,manaPotionHeal,restoreManaPotionUntil,reward,questStatus,questAction,questReward,questTarget,refreshQuestItems,visitQuests,interact,trade,npcNear,spawnPoint,enemyCanBeHit,enemyHit,claimEnemyReward,enemyLifecycle,enemyMove,enemyReturn,enemyWindup,pulseRadius,enemyPatrol,canAggro,canEngage,canWindup,separateEnemies,region};
 });

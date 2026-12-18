@@ -3,7 +3,7 @@
 'use strict';
 function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPerformance){
  const world=new T.Group();world.name='Living realms';scene.add(world);
- const chunks=new Map(),dynamic=new T.Group(),people=new T.Group(),waters=[],actors=[],templates={},assetStatus={props:false,people:false,outfits:false};
+ const villageFurniture={},chunks=new Map(),dynamic=new T.Group(),people=new T.Group(),waters=[],actors=[],templates={},assetStatus={props:false,people:false,outfits:false};
  world.add(dynamic,people);
  const white=new T.MeshLambertMaterial({color:0xffffff,vertexColors:true}),v3=(x,y,z)=>new T.Vector3(x,y,z),mat=(c,opts={})=>new T.MeshLambertMaterial({color:new T.Color(c).convertSRGBToLinear(),...opts});
  const wood=mat(0x654631),stone=mat(0x88817a),dark=mat(0x56505a),leaf=mat(0x518047),goldLeaf=mat(0xd89e35),silverLeaf=mat(0x579d98),bark=mat(0x4b3a33),emberLeaf=mat(0x884a46),cream=mat(0xc5af87),glass=new T.MeshBasicMaterial({color:0xffd69c}),blue=new T.MeshBasicMaterial({color:0x85dff1}),flame=new T.MeshBasicMaterial({color:0xffa54e});
@@ -98,7 +98,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
   }
   for(const c of chunks.values())for(const [key,placements] of c.buckets){
    const first=placements[0];let source=cache.get(key);
-   if(!source){source=!moreAuthored.has(first.kind)&&templates[first.kind]?templates[first.kind]:generated(first.kind,first.floor);source.updateMatrixWorld(true);cache.set(key,source);}
+   if(!source){source=villageFurniture[first.kind]||(!moreAuthored.has(first.kind)&&templates[first.kind]?templates[first.kind]:generated(first.kind,first.floor));source.updateMatrixWorld(true);cache.set(key,source);}
    if(isHouse(first)){
     const foundation=new T.InstancedMesh(boxGeo,stone,placements.length);foundation.castShadow=foundation.receiveShadow=true;foundation.frustumCulled=false;
     for(let i=0;i<placements.length;i++){const p=placements[i],base=support(p);foundation.setMatrixAt(i,placeMatrix.compose(pos.set(p.x,(base.top+base.bottom)/2,p.z),quat.setFromAxisAngle(yawAxis,p.turn),scale.set((p.baseW||p.w)*.98,base.height+.08,(p.baseD||p.d)*.98)));}
@@ -152,6 +152,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
  function enqueue(){if(!rebuildQueued){rebuildQueued=true;setTimeout(()=>{rebuildQueued=false;rebuild();},0)}}
  function ensureDetailed(){
   if(detailedRequested)return;detailedRequested=true;rebuild();
+  getAsset('village-furniture').then(g=>{if(!g)return;for(const o of g.children){if(['bench','crate','barrel','bucket'].includes(o.name))villageFurniture[o.name]=normalize(o.clone(true));}assetStatus.villageFurniture=Object.keys(villageFurniture).length;enqueue()});
   getAsset('living-props').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.props=true;for(const add of boatRequests)add(g);enqueue()});
   getAsset('living-outfits').then(g=>{if(!g)return;for(const o of g.children)templates[o.name]=o;assetStatus.outfits=true;enqueue()});
   getAsset('living-people').then(g=>{if(g)addResidents(g)});
@@ -159,7 +160,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
  // Terrain pools: animated water/embers with a natural rock border.
  const walkways=[];
  if(pathMaterial){
-  for(const f of [W.F2,W.F4]){
+  for(const f of [W.F2,W.F4,W.F5,W.F6,W.F7]){
    const g=new T.Group(),color=f.id===2?0x8ba4a8:0x827479,m=pathMaterial.clone();m.color.setHex(color).convertSRGBToLinear();g.visible=false;scene.add(g);walkways.push({g,floor:f.id});
    const [x,z]=f.landing,geo=new T.BufferGeometry(),verts=[],tex=[],idx=[],rings=10,segments=64;
    for(let j=0;j<=rings;j++)for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,r=j/rings*5.3,xx=x+Math.cos(a)*r,zz=z+Math.sin(a)*r;verts.push(xx,W.H(xx,zz)+.105,zz);tex.push((xx-x)/3,(zz-z)/3);if(j&&i){const k=j*(segments+1)+i;idx.push(k,k-1,k-segments-1,k-1,k-segments-2,k-segments-1);}}
@@ -260,11 +261,11 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
  }
  const wind={value:0};leafMat.onBeforeCompile=shader=>{shader.uniforms.wind=wind;shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x += position.y*position.y*.18*sin(wind*1.6+instanceMatrix[3].x*.42+instanceMatrix[3].z*.25);');};
  let lastKey='';
- const colors={1:{grass:[0x73a055,0x5d8d3c,0x9bb45e],flower:[0xffefad,0xe2a2d4,0xf5d95c,0xf6f6d8],bush:[0x5d8446,0x8ea64c],fungi:[0xba7850,0xe0ceaf],crystal:[0x989d86]},2:{grass:[0x70c1a2,0x459c99,0x8aa9be],flower:[0xa8f1df,0xc4a8ff,0x80d9ff],bush:[0x527e82,0x69b6b0],fungi:[0x80dad3,0xc8aeff],crystal:[0x60b9cd,0xa5a3ed,0x91e3dd]},3:{grass:[0xbca15c,0xab8f49,0xd9b86b],flower:[0xe5a34b,0xfbd687,0xe98c5c],bush:[0xb28549,0xc29d53],fungi:[0xd5b074,0xbb7555],crystal:[0xc6a671]},4:{grass:[0x92694e,0x66505a,0x8f7772],flower:[0xea9156,0xdc6e4d],bush:[0x75484e,0x624855],fungi:[0xa7614c,0x96615d],crystal:[0xee8351,0xb14d47,0x705a76]}};
+ const colors={1:{grass:[0x73a055,0x5d8d3c,0x9bb45e],flower:[0xffefad,0xe2a2d4,0xf5d95c,0xf6f6d8],bush:[0x5d8446,0x8ea64c],fungi:[0xba7850,0xe0ceaf],crystal:[0x989d86]},2:{grass:[0x70c1a2,0x459c99,0x8aa9be],flower:[0xa8f1df,0xc4a8ff,0x80d9ff],bush:[0x527e82,0x69b6b0],fungi:[0x80dad3,0xc8aeff],crystal:[0x60b9cd,0xa5a3ed,0x91e3dd]},3:{grass:[0xbca15c,0xab8f49,0xd9b86b],flower:[0xe5a34b,0xfbd687,0xe98c5c],bush:[0xb28549,0xc29d53],fungi:[0xd5b074,0xbb7555],crystal:[0xc6a671]},4:{grass:[0x92694e,0x66505a,0x8f7772],flower:[0xea9156,0xdc6e4d],bush:[0x75484e,0x624855],fungi:[0xa7614c,0x96615d],crystal:[0xee8351,0xb14d47,0x705a76]},5:{grass:[0x4c8d4e,0x80ae55,0x9dc76b],flower:[0xead391,0xf1c4f4,0x80dcc3],bush:[0x3f7a4a,0x6c9d4c],fungi:[0xbb9ad1,0x91b4bb],crystal:[0x89d6b3]},6:{grass:[0x7b8b9d,0x8394ac],flower:[0xd2d8ed],bush:[0x657792,0x7a8493],fungi:[0x8c9ab4],crystal:[0x8eacd8,0x7288c6,0xd6d5fa]},7:{grass:[0x9dbac9,0xb5cdda],flower:[0xd5f0fa],bush:[0x81a4bb,0xa9c6d4],fungi:[0xb7dbe9],crystal:[0x89d7ed,0xb9e6fa,0xc2c9ff]}};
  const hash=(x,z)=>{const a=Math.sin(x*127.1+z*311.7)*43758.5453;return a-Math.floor(a);};
  function populateDetail(P,floor,q){
   const gx=Math.floor(P.x/8),gz=Math.floor(P.z/8),key=floor+'|'+gx+'|'+gz+'|'+q;if(key===lastKey)return;lastKey=key;
-  const radius=q==='potato'?0:q==='low'?18:q==='high'?43:31,spacing=q==='low'?1.42:q==='high'?.77:.96,pal=colors[floor],c=new T.Color();
+  const radius=q==='potato'?0:q==='low'?18:q==='high'?43:31,spacing=q==='low'?1.42:q==='high'?.77:.96,pal=colors[floor]||colors[1],c=new T.Color();
   for(const a of Object.values(local))a.k=0;
   if(!radius){for(const a of Object.values(local)){a.o.count=0;a.o.visible=false;}return;}for(const a of Object.values(local))a.o.visible=true;
   const a0=Math.floor((gx*8-radius)/spacing),a1=Math.ceil((gx*8+radius+8)/spacing),b0=Math.floor((gz*8-radius)/spacing),b1=Math.ceil((gz*8+radius+8)/spacing);
@@ -281,7 +282,7 @@ function create(T,scene,W,RPG,getAsset,pathMaterial,PERF=globalThis.AetherionPer
    const cover=W.fbm(x*.083+floor*8,z*.083+.4),v=hash(i-123,j+27),ry=h*6.283;let s=.55+h2*.68;
    if(!urban&&cover<.30&&v<.78)continue;
    if(urban)s*=.72;
-   if(floor===4){if(v<.34)add('crystal',x,z,s*.62,ry,h);else if(v<.55)add('grass',x,z,s*.56,ry,h);else if(v>.90)add('bush',x,z,s*.65,ry,h);continue;}
+   if(floor===4||floor===6||floor===7){if(v<.34)add('crystal',x,z,s*.62,ry,h);else if(v<.55)add('grass',x,z,s*.56,ry,h);else if(v>.90)add('bush',x,z,s*.65,ry,h);continue;}
    if(v<.82)add('grass',x,z,s,ry,h);
    if(v>.84&&cover>.39)add(floor===2?'fungi':'flower',x,z,s*.85,ry,h2);
    if(v>.957&&cover>.47)add('bush',x,z,s*.85,ry,h);

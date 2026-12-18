@@ -27,6 +27,8 @@
   royalBlade:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03'],
   emberBlade:['OrcSwords_Sword_03','Weapon_Greatsword_Claymore'],
   vesperBlade:['Weapon_Greatsword_Claymore','OrcSwords_Sword_03'],
+  thornBlade:['Weapon_Knight_Longsword'],soulBlade:['Weapon_Greatsword_Claymore'],nightBlade:['OrcSwords_Sword_03','Weapon_Greatsword_Claymore'],
+  thornBow:[],thornStaff:[],thornScepter:[],thornDaggers:[],thornGreat:[],thornTwin:[],soulBow:[],soulStaff:[],soulScepter:[],soulDaggers:[],soulGreat:[],soulTwin:[],nightBow:[],nightStaff:[],nightScepter:[],nightDaggers:[],nightGreat:[],nightTwin:[],secretBlade:['Weapon_Knight_Longsword'],masterBlade:['Weapon_Greatsword_Claymore'],masterStaff:[],masterScepter:[],masterTwin:[],
   hunterBow:[],frostBow:[],lunarBow:[],dawnBow:[],duskBow:[],
   thiefDaggers:[],frostDaggers:[],lunarDaggers:[],dawnDaggers:[],duskDaggers:[],
   guardSword:['Weapon_Knight_Longsword'],royalShield:['Weapon_Knight_Longsword'],
@@ -62,13 +64,13 @@
   if(old&&old.userData.weapon===weapon&&old.userData.template===tpl.name){old.visible=true;return old}
   if(old)holder.remove(old);
   const w=tpl.clone(true);
-  const colors={luminaBlade:0x81e5f1,bronze:0xd4ad7e,frostBlade:0xa3dfff,moonBlade:0xb6a5ff,solarBlade:0xffcf73,royalBlade:0xffb754,emberBlade:0xf98052,vesperBlade:0xb396ff};if(colors[weapon]){w.traverse(o=>{if(o.isMesh&&o.material){const tint=m=>{const n=m.clone();if(n.color)n.color.multiply(new T.Color(colors[weapon]));if(n.emissive){n.emissive.setHex(colors[weapon]);n.emissiveIntensity=.16;}return n;};o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);}});}w.name='importedWeapon';w.userData.weapon=weapon;w.userData.template=tpl.name;w.visible=true;holder.add(w);
+  const colors={luminaBlade:0x81e5f1,bronze:0xd4ad7e,frostBlade:0xa3dfff,moonBlade:0xb6a5ff,solarBlade:0xffcf73,royalBlade:0xffb754,emberBlade:0xf98052,vesperBlade:0xb396ff,thornBlade:0x94e798,soulBlade:0x97b6ff,nightBlade:0xc8f2ff,secretBlade:0xffb96c,masterBlade:0xffe5a5};if(colors[weapon]){w.traverse(o=>{if(o.isMesh&&o.material){const tint=m=>{const n=m.clone();if(n.color)n.color.multiply(new T.Color(colors[weapon]));if(n.emissive){n.emissive.setHex(colors[weapon]);n.emissiveIntensity=.16;}return n;};o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);}});}w.name='importedWeapon';w.userData.weapon=weapon;w.userData.template=tpl.name;w.visible=true;holder.add(w);
   return w;
  }
  // Original class-specific meshes, centered on the grip. No named anime asset
  // is reproduced here. Each offhand is independent and transforms with its wrist.
  function classWeapon(style,id,offhand=false){
-  const g=new T.Group(),tier=/Dusk|dusk/.test(id)?4:/Dawn|dawn|royal/.test(id)?3:/Moon|lunar/.test(id)?2:/frost/.test(id)?1:0;
+  const g=new T.Group(),tier=/^master/.test(id)?3:/^night/.test(id)?1:/^soul/.test(id)?2:/^thorn/.test(id)?0:/Dusk|dusk/.test(id)?4:/Dawn|dawn|royal/.test(id)?3:/Moon|lunar/.test(id)?2:/frost/.test(id)?1:0;
   const col=[0xa79b83,0x8cccd7,0xa995e5,0xe5bf71,0xe181ab][tier],
    metal=new T.MeshStandardMaterial({color:0xb9c4cd,metalness:.78,roughness:.28}),
    inset=new T.MeshStandardMaterial({color:col,metalness:.52,roughness:.28,emissive:col,emissiveIntensity:tier*.10}),

@@ -6,5 +6,5 @@ test('renascimento preserves credentials, backs up progress, resets once, isolat
  const db={'amigos/heroi':old,'#world/amigos':{unlocked:4,completed:true}};
  const r=resetSeason(db);assert.equal(r.characters,1);assert.equal(r.payload['amigos/heroi'].hash,old.hash);assert.equal(r.payload['amigos/heroi'].salt,old.salt);assert.deepEqual(r.payload['amigos/heroi'].rpg,RPG.profile());assert.equal(r.payload['amigos/heroi'].unlocked,1);assert.equal(r.payload['#world/amigos'].unlocked,1);assert.equal(r.payload[MARK].backup['amigos/heroi'].rpg.level,21);assert.equal(db['amigos/heroi'].rpg.level,21);
  r.payload['amigos/heroi'].rpg.level=2;assert.equal(resetSeason(r.payload).changed,false);assert.equal(resetSeason(r.payload).payload['amigos/heroi'].rpg.level,2);
- assert.equal(shouldReset({}),false);assert.equal(shouldReset({RENDER:'true',SUPABASE_URL:'https://example.supabase.co'}),false);assert.equal(shouldReset({AETHERION_RESET_SEASON:'0.8.0'}),true);
+ assert.equal(shouldReset({}),false);assert.equal(shouldReset({RENDER:'true',SUPABASE_URL:'https://example.supabase.co'}),false);assert.equal(shouldReset({AETHERION_RESET_SEASON:'0.11.0'}),true);
 });

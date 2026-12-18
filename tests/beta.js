@@ -1,16 +1,16 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../public/rpg'),W=R.WORLD;
-test('beta: all four floors, safe spawns, blocked cross-floor movement, gated portals and routes',()=>{
- assert.equal(Object.keys(W.FLOORS).length,4);assert.equal(R.ALL_SPAWNS.length,161);assert.equal(Object.keys(R.MONSTERS).length,26);assert.equal(Object.keys(R.QUESTS).length,69);
+test('beta: all seven floors, safe spawns, blocked cross-floor movement, gated portals and routes',()=>{
+ assert.equal(Object.keys(W.FLOORS).length,7);assert.equal(R.ALL_SPAWNS.length,218);assert.equal(Object.keys(R.MONSTERS).length,38);assert.equal(Object.keys(R.QUESTS).length,88);
  for(const f of Object.values(W.FLOORS)){assert.equal(W.floor(...f.landing),f.id);assert.ok(W.safe(...f.landing));assert.ok(W.free(...f.landing));assert.equal(W.floor(...f.boss),f.id);}
- for(const p of W.PORTALS){assert.ok(W.free(...p.point));assert.equal(R.portalInfo(...p.point).from,p.from);assert.equal(R.travel(...p.point,4).to,p.to);if(p.to>p.from)assert.equal(R.travel(...p.point,p.from).ok,false);assert.ok(W.free(...R.travel(...p.point,4).position));assert.ok(W.safe(...R.travel(...p.point,4).position));}
+ for(const p of W.PORTALS){assert.ok(W.free(...p.point));assert.equal(R.portalInfo(...p.point).from,p.from);assert.equal(R.travel(...p.point,7).to,p.to);if(p.to>p.from)assert.equal(R.travel(...p.point,p.from).ok,false);assert.ok(W.free(...R.travel(...p.point,7).position));assert.ok(W.safe(...R.travel(...p.point,7).position));}
  for(const [id,n] of Object.entries(R.NPCS)){assert.ok(W.safe(n.x,n.z),id);assert.ok(W.free(n.x,n.z),id);}
  assert.equal(W.clearSegment(...W.F3.landing,...W.F4.landing),false);
  assert.deepEqual(R.restorePosition(...W.F4.landing,3),[0,0]);assert.deepEqual(R.restorePosition(...W.F4.landing,4),W.F4.landing);
  for(const [id,x,z] of R.ALL_SPAWNS){const p=R.spawnPoint(x,z,R.MONSTERS[id].r,W.cir,W.box);assert.equal(W.floor(...p),W.floor(x,z),id);assert.ok(W.free(...p,R.MONSTERS[id].r),id);assert.equal(W.safe(...p),false,id);}
 });
 test('beta: a walking route exists between the Solária refuge, every NPC, both portals, and each region',()=>{
- for(const f of [W.F2,W.F3,W.F4]){
+ for(const f of [W.F2,W.F3,W.F4,W.F5,W.F6,W.F7]){
   const step=2,open=[[...f.landing]],seen=new Set([f.landing.join(',')]),dest=[...W.PORTALS.filter(p=>p.from===f.id).map(p=>p.point),...Object.values(R.NPCS).filter(n=>W.floor(n.x,n.z)===f.id).map(n=>[n.x,n.z]),...W.pointsOfInterest.filter(p=>p.floor===f.id).map(p=>[p.x,p.z])];
   for(let i=0;i<open.length&&dest.length;i++){
    const [x,z]=open[i];for(let j=dest.length-1;j>=0;j--)if(Math.hypot(x-dest[j][0],z-dest[j][1])<=3)dest.splice(j,1);

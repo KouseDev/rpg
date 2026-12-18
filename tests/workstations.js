@@ -7,7 +7,7 @@ function avatarContext(){
  vm.createContext(ctx);vm.runInContext(piece('const clothTex=','let adventurerTemplate=')+piece('function prepareAdventurer(','function styleAdventurer(')+piece('function hasAvatarAncestor(','const outfitTemplates=')+piece('function weaponLook(','// Outros objetos')+piece('function weaponPose(','function combatPose(')+piece('function stationWorkPose(','function npcUpdate(')+'\nthis.model=model;this.pose=weaponPose;this.look=weaponLook;this.work=stationWorkPose;this.prepare=prepareAdventurer;this.show=baseMeshVisibility;this.bind=nativeBind;this.pos=nativePos;',ctx);
  return ctx;
 }
-test('postos: todos os 12 NPCs têm endereço seguro, acessível e sincronizado com missões',()=>{
+test('postos: todos os NPCs têm endereço seguro, acessível e sincronizado com missões',()=>{
  const C=RPG.CITY;assert.equal(Object.keys(C.stations).length,Object.keys(RPG.NPCS).length);
  for(const [id,s] of Object.entries(C.stations)){
   const n=RPG.NPCS[id];assert.equal(n.x,s.x);assert.equal(n.z,s.z);assert.equal(n.station,s.label);

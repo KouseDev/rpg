@@ -1,6 +1,14 @@
-# Aetherion Online — 0.10.0 Beta Ascensão de Vesper
+# Aetherion Online — 0.11.0 Beta Sete Reinos
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
+
+## 0.11.0 Beta — Sete Reinos (18/12/2026)
+- Expansão a sete andares: Thalor (bosque), Nharis (necrópole) e Nocthar (céus de gelo). 218 pontos de spawn, 38 variantes, 88 missões, nível 85. Primeira ilha povoada exclusivamente por javalis, lobos e slimes, incluindo variantes de elite e seu chefe. As outras ilhas têm espécies e faixas de dificuldade próprias.
+- Novas armas dos sete estilos, armaduras, materiais, forjas, mercados, refúgios, portais, missões e três chefes. O dragão de Nocthar usa o modelo fornecido, otimizado e articulado; o dragão de Vesper permanece em seu próprio andar, com área de batalha nivelada e correção vertical. Cada participante ainda conquista o andar individualmente.
+- Conjuração: confirmação/recusa de artes com sequência, liberação após resposta perdida, tolerância de mira arcana, pulsos em 360 graus e feedback visual; custo e recarga continuam validados no servidor. HUD compacto, minimapa no canto original, decoração pequena e fogueiras atravessáveis; spawns com distância de segurança.
+- Aparência secreta desbloqueada apenas após encontro local com um NPC escondido; contrato único, recompensa exclusiva e sem repetição. O modelo fornecido é um busto incompleto, adaptado ao esqueleto e às roupas/armas do personagem. Cinco equipamentos de mestre são exclusivos do próprio mestre autenticado; excluídos de lojas, drops e recompensas.
+- Temporada nova: reset único e transacional na instância de produção do Render, com backup de progresso, mana e recargas no mesmo documento persistente. Nome/senha/código de mundo não são apagados. Saves solo permanecem independentes. O cliente web e o servidor exigem a versão 0.11.0; recarregue o navegador. Não há novo EXE nesta entrega.
+- 115 testes automatizados aprovados antes da publicação; animações novas são procedurais e a sessão GPU/multijogador em computadores reais ainda deve ser validada.
 
 ## 0.10.0 Beta — Ascensão de Vesper (18/12/2026)
 - Oito novos modelos texturizados, otimizados e animados proceduralmente, para 20 variantes de criaturas nos quatro andares. Vhaldrak, o dragão de Vesper, é o novo chefe do quarto andar; os IDs e conquistas anteriores continuam válidos. Veja ASSET_PROVENANCE.md.
@@ -68,7 +76,7 @@ Salve e aguarde o deploy. Entre com o personagem e senha normais, em uma zona se
 
 ## Hospedagem Cloud — Render + Supabase
 
-A versão atual do servidor e cliente web é 0.10.0. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar para os novos modelos, talentos e padrões dos chefes. O progresso anterior continua válido. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
+A versão atual do servidor e cliente web é 0.11.0. Recarregue a página com Ctrl+F5; clientes antigos precisam atualizar. A temporada online é reiniciada uma única vez com backup, preservando as credenciais. Os assets privados continuam exclusivos da distribuição privada. O navegador recebe os ativos autorizados e usa visuais de reserva quando os opcionais não estão no Git. Não publique modelos/áudios de terceiros sem confirmar licença. O save local e solo não são transferidos automaticamente.
 
 1. Crie o projeto Supabase e execute `deploy/supabase.sql` uma única vez (se ainda não foi aplicado). O registro `id=1` é privado, com RLS habilitada e acesso de leitura/atualização apenas pelo `service_role` da API, além dos administradores do banco.
 2. No Render, New > Web Service > GitHub `KouseDev/rpg`, branch `aetherion/v0.7.5-cloud-beta`, Node, Root Directory vazio, `npm ci`, `npm start`. Escolha Free para testes e a região do banco. Health Check Path: `/health`.

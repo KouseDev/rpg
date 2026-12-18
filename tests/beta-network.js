@@ -28,7 +28,7 @@ test('actual server award: only nearby contributors unlock, bosses in order and 
   function kill(type,floor){const d=R.MONSTERS[type],[x,z]=W.FLOORS[floor].boss;for(const p of [hero,friend,spectator]){p.x=x;p.z=z;}absent.x=0;absent.z=0;
    const e={type,def:d,hp:0,state:'dead',defeated:true,rewarded:false,x,z,contributors:new Set([1,2,4])};award(w,e,hero);const gold=hero.rpg.gold;award(w,e,hero);assert.equal(hero.rpg.gold,gold);assert.equal(e.rewarded,true);}
   kill('luminaBoss',2);assert.equal(hero.unlocked,1);kill('warden',1);assert.equal(hero.unlocked,2);assert.equal(friend.unlocked,2);assert.equal(spectator.unlocked,1);assert.equal(absent.unlocked,1);
-  kill('luminaBoss',2);assert.equal(hero.unlocked,3);kill('solarBoss',3);assert.equal(hero.unlocked,4);kill('vesperBoss',4);assert.equal(hero.completed,true);assert.equal(friend.completed,true);assert.equal(spectator.rx.length,0);
-  const saved=JSON.parse(fs.readFileSync(save));assert.equal(saved['beta/1'].unlocked,4);assert.equal(saved['beta/2'].completed,true);assert.equal(saved['beta/3'].unlocked,undefined);
+  kill('luminaBoss',2);assert.equal(hero.unlocked,3);kill('solarBoss',3);assert.equal(hero.unlocked,4);kill('vesperBoss',4);assert.equal(hero.unlocked,5);assert.equal(hero.completed,false);kill('thalorBoss',5);assert.equal(hero.unlocked,6);kill('nharisBoss',6);assert.equal(hero.unlocked,7);kill('noctharBoss',7);assert.equal(hero.completed,true);assert.equal(friend.completed,true);assert.equal(spectator.rx.length,0);
+  const saved=JSON.parse(fs.readFileSync(save));assert.equal(saved['beta/1'].unlocked,7);assert.equal(saved['beta/2'].completed,true);assert.equal(saved['beta/3'].unlocked,undefined);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });

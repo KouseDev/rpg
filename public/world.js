@@ -26,16 +26,19 @@ const FL=[[0,0,9,16],[HX,HZ,8,16],[-73,-20,7,13],[-214,-125,14,23],[218,122,18,2
 // permitem manter o protocolo e os saves antigos sem alterar o raio de Aetheria.
 const F2={id:2,x:1080,z:0,r:112,landing:[1080,50],portal:[1080,62],next:[1092,50],boss:[1080,-88],name:'Jardins de Lúmina',short:'Lúmina',refuge:'Refúgio de Lúmina'};
 const F3={id:3,x:2160,z:0,r:124,landing:[2160,55],portal:[2160,70],next:[2172,55],boss:[2160,-99],name:'Reino de Solária',short:'Solária',refuge:'Cidadela de Solária'};
-const F4={id:4,x:3240,z:0,r:116,landing:[3240,68],portal:[3240,80],boss:[3240,-93],name:'Caldeira de Vesper',short:'Vesper',refuge:'Bastião de Vesper'};
+const F4={id:4,x:3240,z:0,r:116,landing:[3240,68],portal:[3240,80],next:[3252,68],boss:[3240,-93],name:'Caldeira de Vesper',short:'Vesper',refuge:'Bastião de Vesper'};
+const F5={id:5,x:4320,z:0,r:136,landing:[4320,65],portal:[4320,78],next:[4332,65],boss:[4320,-105],name:'Bosque de Thalor',short:'Thalor',refuge:'Vila dos Guardiões'};
+const F6={id:6,x:5400,z:0,r:144,landing:[5400,68],portal:[5400,81],next:[5412,68],boss:[5400,-112],name:'Necrópole de Nharis',short:'Nharis',refuge:'Farol dos Peregrinos'};
+const F7={id:7,x:6480,z:0,r:154,landing:[6480,72],portal:[6480,85],boss:[6480,-119],name:'Céus de Nocthar',short:'Nocthar',refuge:'Última Vigília'};
 const PORTAL=[0,-20],BOSS=[204,170];
-const FLOORS={1:{id:1,x:0,z:0,r:RADIUS,name:'Terras de Aetheria',short:'Aetheria',refuge:'Cidadela de Aetheria',landing:[0,0],next:PORTAL,boss:BOSS},2:F2,3:F3,4:F4};
+const FLOORS={1:{id:1,x:0,z:0,r:RADIUS,name:'Terras de Aetheria',short:'Aetheria',refuge:'Cidadela de Aetheria',landing:[0,0],next:PORTAL,boss:BOSS},2:F2,3:F3,4:F4,5:F5,6:F6,7:F7};
 const floor=(x,z)=>{if(!Number.isFinite(x)||!Number.isFinite(z))return 0;for(const f of Object.values(FLOORS))if((x-f.x)**2+(z-f.z)**2<=f.r*f.r)return f.id;return 0};
-const safe=(x,z)=>{const f=floor(x,z);if(f===1)return CITY.safe(x,z);if(f===2)return Math.hypot(x-F2.x,z-50)<=16||Math.hypot(x-F2.x,z-62)<=6;if(f===3)return Math.abs(x-F3.x)<=22&&z>=14&&z<=78;if(f===4)return Math.hypot(x-F4.x,z-68)<=17||Math.hypot(x-F4.x,z-80)<=5;return false};
-const PORTALS=[{point:PORTAL,from:1,to:2},{point:F2.portal,from:2,to:1},{point:F2.next,from:2,to:3},{point:F3.portal,from:3,to:2},{point:F3.next,from:3,to:4},{point:F4.portal,from:4,to:3}];
+const safe=(x,z)=>{const f=floor(x,z);if(f===1)return CITY.safe(x,z)||Math.hypot(x+177,z+76)<=4;if(f===2)return Math.hypot(x-F2.x,z-50)<=16||Math.hypot(x-F2.x,z-62)<=6;if(f===3)return Math.abs(x-F3.x)<=22&&z>=14&&z<=78;if(f>=4){const o=FLOORS[f];return Math.hypot(x-o.x,z-o.landing[1])<=18||Math.hypot(x-o.x,z-o.portal[1])<=6;}return false};
+const PORTALS=[{point:PORTAL,from:1,to:2},{point:F2.portal,from:2,to:1},{point:F2.next,from:2,to:3},{point:F3.portal,from:3,to:2},{point:F3.next,from:3,to:4},{point:F4.portal,from:4,to:3},{point:F4.next,from:4,to:5},{point:F5.portal,from:5,to:4},{point:F5.next,from:5,to:6},{point:F6.portal,from:6,to:5},{point:F6.next,from:6,to:7},{point:F7.portal,from:7,to:6}];
 function luminaHeight(x,z){const a=x-F2.x,b=z-F2.z,r=Math.hypot(a,b);
  return (fbm(a*.025+12,b*.025+7)-.45)*7+Math.sin(a*.12)*.35+Math.cos(b*.09)*.3+sstep(99,116,r)*6;
 }
-function upperHeight(f,x,z){const a=x-f.x,b=z,r=Math.hypot(a,b),base=(fbm(a*.019+f.id*8,b*.021-11)-.44)*(f.id===3?12:19)+Math.sin(a*.055)*.65+Math.cos(b*.061)*.55+sstep(f.r-15,f.r+2,r)*9;const d=f.id===3?Math.max(Math.abs(a)-22,Math.abs(b-46)-32,0):Math.max(0,Math.hypot(a,b-68)-17);return lerp(.4,base,sstep(0,13,d));}
+function upperHeight(f,x,z){const a=x-f.x,b=z,r=Math.hypot(a,b),base=(fbm(a*.019+f.id*8,b*.021-11)-.44)*(f.id===3?12:19)+Math.sin(a*.055)*.65+Math.cos(b*.061)*.55+sstep(f.r-15,f.r+2,r)*9;const d=f.id===3?Math.max(Math.abs(a)-22,Math.abs(b-46)-32,0):Math.max(0,Math.hypot(a,b-f.landing[1])-18);const refuge=lerp(.4,base,sstep(0,13,d)),arena=Math.hypot(x-f.boss[0],z-f.boss[1]);return lerp(.35,refuge,sstep(f.id>=4?20:14,f.id>=4?35:27,arena));}
 // Shared footprint list: no invisible colliders and no blocked main roads.
 const upperHouses=[[-14,44,5.5,7,1],[-14,58,6.5,8,0],[-14,70,5.5,7,2],[14,40,5.5,7,2],[14,70,6.5,8,1],[-7,72,4.5,6,0],[20,57,4.5,6,0]].map(([a,z,w,d,style])=>({x:F3.x+a,z,w,d,style}));
 const upperKeep={x:F3.x,z:23,w:15,d:12,h:11};
@@ -48,9 +51,9 @@ const upperWalls=[];
 function wall(x,z,w,d,h=3.4){upperWalls.push({x:F3.x+x,z,w,d,h});}
 for(const z of [34,78]){wall(-14,z,16,1.6);wall(14,z,16,1.6);}
 for(const x of [-22,22]){wall(x,43,1.6,18);wall(x,69,1.6,18);}
-const upperProps=[];for(const f of [F3,F4])for(let i=0;i<82;i++){
+const upperProps=[];for(const f of [F3,F4,F5,F6,F7])for(let i=0;i<82;i++){
  const a=i*2.3999632297,r=19+(i*23%(f.r-26)),x=f.x+Math.cos(a)*r,z=Math.sin(a)*r;
- if(safe(x,z)||Math.abs(x-f.x)<6||Math.abs(z)<5||Math.hypot(x-f.boss[0],z-f.boss[1])<11||Math.hypot(x-f.landing[0],z-f.landing[1])<21)continue;
+ if(safe(x,z)||Math.abs(x-f.x)<6||Math.abs(z)<5||Math.hypot(x-f.boss[0],z-f.boss[1])<(f.id>=4?30:15)||Math.hypot(x-f.landing[0],z-f.landing[1])<21)continue;
  upperProps.push([x,z,.85+(i%5)*.30,3.3+(i%4)*1.3,i,f.id]);
 }
 const pointsOfInterest=[
@@ -60,13 +63,19 @@ const pointsOfInterest=[
  {id:'solar',floor:3,x:2128,z:15,name:'Pradaria Dourada',level:26},{id:'redwood',floor:3,x:2207,z:-13,name:'Bosque Rubro',level:28},{id:'citadelruins',floor:3,x:2106,z:-52,name:'Ruínas do Sol',level:30},{id:'solarspike',floor:3,x:2160,z:-99,name:'Bastião Solar',level:34},
  {id:'ashes',floor:4,x:3205,z:27,name:'Campos de Cinzas',level:34},{id:'obsidian',floor:4,x:3286,z:-12,name:'Garganta de Obsidiana',level:37},{id:'ember',floor:4,x:3195,z:-46,name:'Vale das Brasas',level:40},{id:'spire',floor:4,x:3240,z:-93,name:'Trono de Vesper',level:45}
 ];
+for(const f of [F5,F6,F7]){
+ const names={5:['Clareira das Raízes','Ninho de Âmbar','Gruta dos Enxames','Trono de Thalor'],6:['Cemitério das Lanternas','Cripta dos Exilados','Muralha das Almas','Sepulcro do Regente'],7:['Vale dos Ossos','Picos de Ônix','Planície dos Dragões','Altar de Nocthar']}[f.id];
+ for(const [i,[dx,z]] of [[-43,24],[51,-19],[-43,-57],[0,f.boss[1]]].entries())pointsOfInterest.push({id:'realm'+f.id+'-'+i,floor:f.id,x:f.x+dx,z,name:names[i],level:[0,0,0,0,0,47,58,69][f.id]+i*3});
+ refugeShelters.push({floor:f.id,x:f.x-10,z:f.landing[1]+9,w:4.5,d:3.5,h:3.2},{floor:f.id,x:f.x+10,z:f.landing[1]+9,w:4.5,d:3.5,h:3.2});
+ refugeFires.push({floor:f.id,x:f.x,z:f.landing[1]-10,r:.85,h:.5});
+}
 const f2Props=[];for(let i=0;i<42;i++){const a=i*2.3999632297,r=20+(i*19%54),x=F2.x+Math.cos(a)*r,z=Math.sin(a)*r;
  if(safe(x,z)||Math.abs(x-F2.x)<5||Math.abs(z)<4)continue;f2Props.push([x,z,1+(i%5)*.19,2.4+(i%4)*.6,i]);}
 for(let i=0;i<42;i++){const a=i*2.39996323+.64,r=82+i%4*6,x=F2.x+Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-F2.boss[0],z-F2.boss[1])<13||safe(x,z)||Math.abs(x-F2.x)<5)continue;f2Props.push([x,z,1.15+i%4*.24,3.6+i%5*.63,42+i]);}
 const f2Landmarks=[[F2.x+14,-8,2.2,9,'tree'],[F2.x-34,-31,2.4,10,'tree'],[F2.x+32,27,1.8,7,'tree'],[F2.x-13,44,.62,3,'obelisk'],[F2.x+13,44,.62,3,'obelisk'],[F2.x-30,2,.88,4,'obelisk'],[F2.x+36,-38,.88,4,'obelisk'],[F2.x-12,2,.8,4,'obelisk']];
 const livingPools=[];
 const CITY_BASE=H0(0,0);
-function baseHeight(x,z){if(x>2700)return upperHeight(F4,x,z);if(x>1600)return upperHeight(F3,x,z);if(x>600)return luminaHeight(x,z);const dist=CITY.terrainDistance(x,z);if(dist<=0)return CITY_BASE+CITY.channel(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(CITY_BASE,h,sstep(0,18,dist))+CITY.channel(x,z)}
+function baseHeight(x,z){if(x>1600){const f=FLOORS[Math.max(3,Math.min(7,Math.round(x/1080)+1))];return upperHeight(f,x,z);}if(x>600)return luminaHeight(x,z);const dist=CITY.terrainDistance(x,z);if(dist<=0)return CITY_BASE+CITY.channel(x,z);let h=H0(x,z);for(const f of FL)h=lerp(f[4],h,sstep(f[2],f[3],Math.hypot(x-f[0],z-f[1])));return lerp(CITY_BASE,h,sstep(0,18,dist))+CITY.channel(x,z)}
 // Planks are a walkable surface, not a sudden step in terrain at the city boundary.
 function bridgeHeight(x,z){return .13*sstep(23.9,24.6,z)*(1-sstep(30.4,31.1,z))*(1-sstep(2.45,2.75,Math.abs(x)));}
 
@@ -112,7 +121,7 @@ for(const [x,z,r,h] of f2Props)cir.push([x,z,r*.92,h]);
 for(const [x,z,r,h,kind] of f2Landmarks)cir.push([x,z,kind==='tree'?r*.43:r,h]);
 for(const [x,z,r,h,i,f] of upperProps)cir.push([x,z,f===3?r*.56:r*.83,h]);
 for(const o of [...upperHouses,...upperWalls,upperKeep,...refugeShelters])box.push([o.x-o.w/2,o.z-o.d/2,o.x+o.w/2,o.z+o.d/2,o.h||5.5]);
-for(const o of [...upperTowers,upperFountain,...refugeFires])cir.push([o.x,o.z,o.r,o.h]);
+for(const o of [...upperTowers,upperFountain])cir.push([o.x,o.z,o.r,o.h]);
 // Só os dois corrimãos da ponte sul ainda existem na cena.
 // Removed legacy railings at the inn/forge: no visible object occupies them.
 box.push([-2.855,24.45,-2.645,30.55,.95],[2.645,24.45,2.855,30.55,.95]);
@@ -173,7 +182,7 @@ function recover(x,z,r=PLAYER_RADIUS){if(!Number.isFinite(x)||!Number.isFinite(z
 const livingProps=[],livingSites=[];
 // Small scenery is purely visual. Keep its footprint during procedural
 // placement so existing towns, spawns and quest landmarks stay in place.
-const passableProps=new Set(['garden','box','crate','barrel','hay','woodpile','pot','bucket','basin','bag','chest','bench','trough','stump']);
+const passableProps=new Set(['garden','box','crate','barrel','hay','woodpile','pot','bucket','basin','bag','chest','bench','trough','stump','campfire','beacon','sign','rack','peasantoutfit','rangeroutfit']);
 
 const scenerySizes={
  house1:[6.3,5.5,5],house3:[5.1,4.4,5.1],house6:[5.2,4.5,4.4],house9:[8.0,4.9,4.7],house12:[4.7,6.4,4.7],house17:[5.4,8.9,7],
@@ -187,7 +196,7 @@ function landscapeRoad(x,z,f){if(f===1)return CITY.terrainDistance(x,z)<0?cityRo
 let livingBuilt=false;
 function populateLiving(protectedPoints=[]){
  if(livingBuilt)return;livingBuilt=true;
- const rnd=rng(726123),reserved=protectedPoints.concat(PORTALS.map(p=>[...p.point,4]),Object.values(FLOORS).flatMap(f=>[[...f.landing,4],[...f.boss,13]]),pointsOfInterest.map(p=>[p.x,p.z,4]));
+ const rnd=rng(726123),reserved=protectedPoints.concat(PORTALS.map(p=>[...p.point,4]),Object.values(FLOORS).flatMap(f=>[[...f.landing,4],[...f.boss,f.id>=4?31:17]]),pointsOfInterest.map(p=>[p.x,p.z,4]));
  const placementOnly=new Set(cosmeticCottageProps);
  const nearReserved=(x,z,r)=>reserved.some(p=>Math.hypot(p[0]-x,p[1]-z)<r+p[2]);
  // radius includes roof eaves for placement only; collision matches the base.
@@ -217,7 +226,7 @@ function populateLiving(protectedPoints=[]){
  }
  const townKinds=['barrel','box','hay','woodpile','pot','trough','bucket','bench','bag','crate','streetlamp','garden','campfire','beacon','well','rack','peasantoutfit','rangeroutfit','cartbarrels'];
  // Pools are bounded obstacles, never placed on a quest destination or spawn.
- const poolPlans=[[1,-53,17,5.6],[1,47,-58,6],[1,-155,-56,7],[1,126,39,7],[2,-56,-65,7],[2,30,-13,5.6],[3,-46,17,6],[3,44,-34,6.5],[4,-48,15,5.8],[4,40,-42,7]];
+ const poolPlans=[[1,-53,17,5.6],[1,47,-58,6],[1,-155,-56,7],[1,126,39,7],[2,-56,-65,7],[2,30,-13,5.6],[3,-46,17,6],[3,44,-34,6.5],[4,-48,15,5.8],[4,40,-42,7],[5,-52,-22,5.8],[5,51,34,6],[6,-58,14,5.5],[6,52,-49,6],[7,-50,-25,6],[7,52,16,6]];
  for(const [id,ax,az,r] of poolPlans){const f=FLOORS[id];for(let i=0;i<40;i++){const a=i*2.39996,rad=i*.58,x=f.x+ax+Math.cos(a)*rad,z=az+Math.sin(a)*rad;
   if(floor(x,z)!==id||safe(x,z)||nearReserved(x,z,r+2)||landscapeRoad(x,z,id)<r+4||!free(x,z,r+2)||id===1&&CITY.terrainDistance(x,z)<r+4)continue;
   if(floor(x+r+2,z)!==id||floor(x-r-2,z)!==id||floor(x,z+r+2)!==id||floor(x,z-r-2)!==id)continue;
@@ -233,8 +242,8 @@ function populateLiving(protectedPoints=[]){
   4:[[-12,61,'emberTree'],[12,73,'emberTree'],[-8,64,'beacon'],[8,64,'beacon'],[-10,69,'bench'],[10,69,'rack'],[8,74,'barrel'],[-8,72,'chest'],[-7,78,'streetlamp'],[7,78,'streetlamp']]
  };
  for(const f of Object.values(FLOORS)){
-  for(const [a,z,k] of townPlans[f.id])add(k,f.x+a,z,1,0,true);
-  const treeKind=f.id===2?'silverTree':f.id===4?'emberTree':'oak',urbanTarget={1:11,2:4,3:8,4:3}[f.id];
+  for(const [a,z,k] of (townPlans[f.id]||[[-8,60,'campfire'],[8,60,'bench'],[-9,67,'streetlamp'],[9,67,'streetlamp']]))add(k,f.x+a,z,1,0,true);
+  const treeKind=f.id===2?'silverTree':f.id===4?'emberTree':'oak',urbanTarget={1:11,2:4,3:8,4:3,5:7,6:3,7:3}[f.id];
   for(let i=0,n=0;i<1600&&n<urbanTarget;i++){const x=f.x+(rnd()-.5)*(f.id===1?63:f.id===3?39:30),z=f.id===1?-10+(rnd()-.5)*55:f.landing[1]+(rnd()-.5)*(f.id===3?58:29);if(add(treeKind,x,z,.57+rnd()*.19,rnd()*6.28,true))n++;}
   const count=f.id===1?49:f.id===3?32:18;
   for(let i=0,n=0;i<1200&&n<count;i++){
@@ -259,7 +268,7 @@ function populateLiving(protectedPoints=[]){
   [3,-62,-40,'Ruínas dos Peregrinos',['ruin','ruin'],'beacon'],
   [4,-28,64,'Posto das Brasas',['house3','canopy'],'campfire'],
   [4,45,31,'Acampamento Cinzento',['canopy','ruin'],'beacon'],
-  [4,-50,-48,'Memorial de Obsidiana',['ruin','ruin'],'beacon']
+  [4,-50,-48,'Memorial de Obsidiana',['ruin','ruin'],'beacon'],[5,-32,53,'Refúgio das Raízes',['house3','house6'],'campfire'],[5,47,23,'Posto do Enxame',['canopy','house3'],'beacon'],[6,-35,54,'Farol dos Peregrinos',['ruin','canopy'],'campfire'],[6,46,-21,'Cripta Exterior',['ruin','ruin'],'beacon'],[7,-36,58,'Último Acampamento',['canopy','house6'],'campfire'],[7,56,-42,'Mirante dos Dragões',['ruin','beacon'],'beacon']
  ];
  for(const [siteIndex,[id,dx,z,name,buildings,centerpiece]] of plans.entries()){
   const f=FLOORS[id],cx=f.x+dx,cz=z;let anchor=null;
@@ -276,14 +285,14 @@ function populateLiving(protectedPoints=[]){
   }
  }
  // Groves farther from settlements. Species and spacing differ by biome.
- for(const f of Object.values(FLOORS)){const target={1:88,2:62,3:70,4:50}[f.id],kind={1:'pine',2:'silverTree',3:'pine',4:'emberTree'}[f.id];for(let i=0,n=0;i<2200&&n<target;i++){
+ for(const f of Object.values(FLOORS)){const target={1:88,2:62,3:70,4:50,5:95,6:42,7:35}[f.id],kind={1:'pine',2:'silverTree',3:'pine',4:'emberTree',5:'oak',6:'emberTree',7:'silverTree'}[f.id];for(let i=0,n=0;i<2200&&n<target;i++){
   const x=f.x+(rnd()-.5)*f.r*1.8,z=(rnd()-.5)*f.r*1.8;
   if(fbm(x*.045,z*.045)<.45||f.id===1&&z>0&&Math.abs(x)<75)continue;
   if(add(kind,x,z,.7+rnd()*.7,rnd()*6.28))n++;
  }}
- const levels={1:4,2:19,3:28,4:36};
+ const levels={1:4,2:19,3:28,4:36,5:48,6:59,7:70};
  for(const s of livingSites){const [x,z]=recover(s.x,s.z,.48);pointsOfInterest.push({id:s.id,floor:s.floor,x,z,name:s.name,level:s.floor===1&&Number(s.id.split('-').at(-1))>=3?10:levels[s.floor],living:true});}
- const names={1:['Lago dos Salgueiros','Lago dos Pinheiros','Lago de Âmbar'],2:['Espelho de Safira','Fonte dos Cristais'],3:['Lago do Peregrino','Lago Rubro'],4:['Caldeirão de Obsidiana']};
+ const names={1:['Lago dos Salgueiros','Lago dos Pinheiros','Lago de Âmbar'],2:['Espelho de Safira','Fonte dos Cristais'],3:['Lago do Peregrino','Lago Rubro'],4:['Caldeirão de Obsidiana'],5:['Lago das Raízes','Nascente de Thalor'],6:['Espelho das Almas','Lago Cinzento'],7:['Espelho Celestial','Lago das Estrelas']};
  const counts={};
  for(const p of livingPools){const i=counts[p.floor]||0;counts[p.floor]=i+1;p.id='living-pool-'+p.floor+'-'+i;p.name=names[p.floor][i]||'Lago '+(i+1);const [x,z]=recover(p.x,p.z,.48);pointsOfInterest.push({id:p.id,floor:p.floor,x,z,name:p.name,level:levels[p.floor],living:true});}
  // Remove temporary footprints from BOTH the spatial index and public arrays:
@@ -291,5 +300,5 @@ function populateLiving(protectedPoints=[]){
  for(const list of [cir,box])for(let i=list.length-1;i>=0;i--)if(placementOnly.has(list[i]))list.splice(i,1);
  grid.clear();cir.forEach(c=>insertCollider(c,false));box.forEach(c=>insertCollider(c,true));
 }
-return {PLAYER_RADIUS,RADIUS,F2,F3,F4,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,walkSegment,movementSegment,cameraDistance,buildingBase,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad};
+return {PLAYER_RADIUS,RADIUS,F2,F3,F4,F5,F6,F7,FLOORS,PORTALS,PORTAL,BOSS,floor,safe,f2Props,f2Landmarks,upperHouses,upperWalls,upperKeep,upperTowers,upperFountain,refugeShelters,refugeFires,upperProps,pointsOfInterest,H,walkHeight,H0,FL,HX,HZ,PATHX,pathDist,nearHouse,nearDecor,trees,rocks,cir,box,structureBoxes,decor,gates,landmarks,clearSegment,walkSegment,movementSegment,cameraDistance,buildingBase,nearbyColliders,free,recover,rng,fbm,livingProps,livingSites,livingPools,populateLiving,landscapeRoad};
 });

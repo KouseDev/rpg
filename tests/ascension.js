@@ -12,7 +12,7 @@ function withoutTextures(bin){
  const result=Buffer.concat([h,j,rest]);return result.buffer.slice(result.byteOffset,result.byteOffset+result.length);
 }
 const load=bin=>new Promise((resolve,reject)=>new T.GLTFLoader().parse(withoutTextures(bin),'',g=>resolve(g.scene),reject));
-test('Ascensão: oito GLBs web íntegros, texturas embutidas, geometria reduzida e poses finitas',async()=>{
+test('Ascensão: nove GLBs web íntegros, texturas embutidas, geometria reduzida e poses finitas',async()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../public/bestiary/manifest.json'),'utf8'));
  const loaded=new Map();
  for(const row of manifest){
@@ -22,7 +22,7 @@ test('Ascensão: oito GLBs web íntegros, texturas embutidas, geometria reduzida
   assert.ok(tris>0&&tris<30000,row.asset+' '+tris);assert.ok(bin.length<2*1024*1024,row.asset);
   const a=await load(bin);loaded.set(row.asset.replace('.glb',''),a);
  }
- assert.equal(loaded.size,8);
+ assert.equal(loaded.size,9);
  for(const [type,d] of Object.entries(B.CATALOG)){
   const asset=loaded.get(d.file);assert.ok(asset,type);const rig=B.instantiate(asset,type,1.2);
   assert.ok(rig?.joints.length>=7,type);let meshCount=0,hasMotion=false;

@@ -52,10 +52,17 @@ const stations=Object.freeze({
  solarSmith:stall('solarSmith',3,2167,49,Math.PI,'forge','Forja solar'),
  solarTrader:stall('solarTrader',3,2154,63,0,'trade','Mercado real'),
  vesperKeeper:stall('vesperKeeper',4,3235,68,Math.PI,'desk','Posto do Crepúsculo'),
- vesperSmith:stall('vesperSmith',4,3245,68,Math.PI,'forge','Forja de obsidiana')
+ vesperSmith:stall('vesperSmith',4,3245,68,Math.PI,'forge','Forja de obsidiana'),
+ thalorKeeper:stall('thalorKeeper',5,4314,65,Math.PI,'desk','Vigília das Raízes'),
+ thalorSmith:stall('thalorSmith',5,4326,65,Math.PI,'forge','Forja de Thalor'),
+ nharisKeeper:stall('nharisKeeper',6,5394,68,Math.PI,'desk','Farol dos Peregrinos'),
+ nharisSmith:stall('nharisSmith',6,5406,68,Math.PI,'forge','Forja das Almas'),
+ noctharKeeper:stall('noctharKeeper',7,6474,72,Math.PI,'desk','Última Vigília'),
+ noctharSmith:stall('noctharSmith',7,6486,72,Math.PI,'forge','Forja de Ônix'),
+ secret:{id:'secret',floor:1,x:-177,z:-76,turn:0,kind:'secret',label:'Refúgio do Forasteiro',secret:true}
 });
 function stationSolids(d){
- if(d.hall)return [];
+ if(d.hall||d.secret)return [];
  const f=d.furniture;
  return [{x:f.x,z:f.z,w:f.w,d:f.d,h:f.h},...d.posts.map(([x,z])=>({x,z,w:.16,d:.16,h:2.52}))].map(f=>{
  const [x,z]=worldPoint(d,f.x,f.z);return {...f,x,z,turn:d.turn};

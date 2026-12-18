@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.10.0 Beta Ascensão de Vesper.
+/* Aetherion Online — servidor 0.11.0 Beta Sete Reinos.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -53,7 +53,7 @@ const safe = W.safe;
 function staminaForClient(p){return ['0.8.0','0.8.1'].includes(p.clientVersion)?Math.min(100,p.stm):p.stm;}
 const remainingArts=p=>RPG.SKILL_KEYS.map(k=>RPG.cooldownLeft(p.cooldowns,k));
 function castResult(p,m,ok,message=''){
- if(!RPG.SKILL_KEYS.includes(m.k)&&!RPG.magicStyle(RPG.styleOf(p.rpg)))return;
+ if(!Number.isSafeInteger(m.req)&&!RPG.SKILL_KEYS.includes(m.k)&&!RPG.magicStyle(RPG.styleOf(p.rpg)))return;
  send(p.ws,{t:'castResult',req:Number.isSafeInteger(m.req)?m.req:null,ok,message,mana:RPG.restoreMana(p.rpg,p.mana),stamina:p.stm,cooldowns:remainingArts(p)});
 }
 const PARTY_LIMIT=5;
@@ -98,7 +98,7 @@ function award(w,e,killer) {
   // against this boss, and remain in the encounter area at the kill.
   if(!p||W.floor(p.x,p.z)!==W.floor(e.x,e.z)||(p!==killer&&Math.hypot(p.x-e.x,p.z-e.z)>35))continue;
   const next=RPG.BOSS_UNLOCK[e.type];
-  if(next===p.unlocked+1||(e.type==='vesperBoss'&&p.unlocked===4&&!p.completed)){
+  if(next===p.unlocked+1||(e.type===RPG.FINAL_BOSS&&p.unlocked===RPG.MAX_FLOORS&&!p.completed)){
    if(next)p.unlocked=next;else p.completed=true;
    persist(p);send(p.ws,{t:'conquest',unlocked:p.unlocked,completed:p.completed});
   }
@@ -268,6 +268,8 @@ function ownerAction(p,m,t){
   if(next.level!==m.level){next.level=m.level;next.xp=0;}message='Nível definido: '+m.level+'.';
  }else if(m.action==='item'){
   const id=m.item;if(typeof id!=='string'||!Object.hasOwn(RPG.ITEMS,id)||!RPG.ITEMS[id].slot)return ownerResult(p,false,'Equipamento inválido.');
+  if(RPG.ITEMS[id].devOnly&&target!==p)return ownerResult(p,false,'Equipamento exclusivo do mestre.');
+  if(RPG.ITEMS[id].secret)return ownerResult(p,false,'Este item pertence à missão secreta.');
   next.inventory[id]=1;message=RPG.ITEMS[id].name+' adicionada ao inventário.';
   if(m.equip===true)message=RPG.equip(next,id)?RPG.ITEMS[id].name+' equipada.':message+' Equipe ao atingir o nível exigido.';
  }else return ownerResult(p,false,'Comando inválido.');
@@ -296,7 +298,7 @@ function join(c, m) { if(cloudUnavailable)return err(c,'Salvamento temporariamen
   // Preserve old accounts' already-earned world access once, but never
   // grant it to new characters; all future conquests are individual.
   rec.unlocked=RPG.unlockValue(rec.unlocked??w.unlocked);
-  rec.completed=rec.unlocked===4&&(rec.completed??w.completed)===true;
+  rec.completed=rec.unlocked===RPG.MAX_FLOORS&&(rec.completed??w.completed)===true;
   rec.rpg=RPG.profile(rec.rpg); [rec.x,rec.z]=RPG.restorePosition(rec.x,rec.z,rec.unlocked);
   // Avoid overlapping friends at the shared spawn/refuge without relocating
   // a saved character in dangerous territory. Candidate must be reachable.
@@ -326,7 +328,7 @@ function handle(p, m) { const t = now(), w = p.w;
       else send(p.ws,{t:'jumpAck',count:p.jump.count,denied:true,jump:p.jump});
       break;
     }
-    case 'mv': { if (!num(m.x, -RPG.WORLD_RADIUS-5, W.F4.x+W.F4.r+5) || !num(m.z, -RPG.WORLD_RADIUS-5, RPG.WORLD_RADIUS+5) || !num(m.y, -10, 100) || !num(m.yaw, -10, 10) || !num(m.sp, 0, 30)) return;
+    case 'mv': { if (!num(m.x, -RPG.WORLD_RADIUS-5, W.F7.x+W.F7.r+5) || !num(m.z, -RPG.WORLD_RADIUS-5, RPG.WORLD_RADIUS+5) || !num(m.y, -10, 100) || !num(m.yaw, -10, 10) || !num(m.sp, 0, 30)) return;
       const dt = Math.max(t - p.lastMv, .05); p.lastMv = t;
       if (p.dead) return;
       if (Math.hypot(m.x - p.x, m.z - p.z) > 13 * dt + 1.5 || (!W.floor(m.x,m.z)||W.floor(m.x,m.z)!==W.floor(p.x,p.z)) || !W.movementSegment(p.x,p.z,m.x,m.z)) { send(p.ws, { t: 'tp', x: p.x, z: p.z,jump:p.jump||RPG.jumpState() }); return; }
@@ -375,14 +377,14 @@ function handle(p, m) { const t = now(), w = p.w;
       p.lastTalent=t;const before=RPG.stats(p.rpg),result=RPG.talentAction(p.rpg,m.id,m.action);
       if(result.ok){resizeVitals(p,before);persist(p);syncProfile(p);save();}
       send(p.ws,{t:'notice',message:result.message});break;}
-    case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
+    case 'appearance': if(!p.dead&&t-(p.lastAppearance||-10)>.25){p.lastAppearance=t;p.rpg.appearance=RPG.appearance(m.appearance,p.rpg.secretUnlocked);persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Aparência atualizada.'});}break;
     case 'equip': if(!p.dead&&!p.draw&&(!p.atk||(!p.atk.d.skill&&!RPG.magicStyle(p.atk.d.style))||RPG.ITEMS[m.id]?.slot==='armor')&&RPG.equip(p.rpg,m.id)){persist(p);syncProfile(p);save();} break;
     case 'manaPotion': {if(p.dead||Date.now()<(p.manaPotionUntil||0))return;const mp=RPG.consumeMana(p.rpg,RPG.restoreMana(p.rpg,p.mana));if(mp===null)return;p.mana=mp;p.manaPotionUntil=Date.now()+12000;persist(p);syncProfile(p);save();send(p.ws,{t:'notice',message:'Elixir de mana utilizado.'});break;}
     case 'potion': { if(p.dead||t-p.lastPotion<8)return; const hp=RPG.consume(p.rpg,'potion',p.hp); if(hp===null)return; p.lastPotion=t;if(p.wound)p.wound.amount=Math.max(0,p.wound.amount-(hp-p.hp));p.hp=hp;persist(p);syncProfile(p);save();break; }
     case 'rez': if (!p.dead) return; p.dead = false;p.wound=null;p.ward=null; p.hp = RPG.stats(p.rpg).maxHp; p.stm = RPG.stats(p.rpg).maxStamina;p.mana=RPG.maxMana(p.rpg); p.x = 0; p.z = 0; p.jump=RPG.jumpState();p.y=H(0,0); p.inv = t + 1; p.anim = 'idle'; bc(w, { t: 'rez', id: p.id, x: 0, z: 0 }); persist(p);save();break; } }
 
 const ASSETS={
- ...Object.fromEntries(['cover','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon'].map(n=>['/bestiary/'+n+'.webp',['bestiary/'+n+'.webp','public/bestiary/'+n+'.webp','image/webp']])),
+ ...Object.fromEntries(['cover','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon','beast-black-dragon'].map(n=>['/bestiary/'+n+'.webp',['bestiary/'+n+'.webp','public/bestiary/'+n+'.webp','image/webp']])),
  '/media-manifest.js':['media-manifest.js','public/media-manifest.js','application/javascript; charset=utf-8'],
  '/polish.js':['polish.js','public/polish.js','application/javascript; charset=utf-8'],
  '/polish.css':['polish.css','public/polish.css','text/css; charset=utf-8'],
@@ -401,7 +403,7 @@ const ASSETS={
   '/weapons.js':['weapons.js','public/weapons.js','application/javascript; charset=utf-8'],
   '/creatures.js':['creatures.js','public/creatures.js','application/javascript; charset=utf-8'],
   '/gltf-loader.js':['gltf-loader.js','node_modules/three/examples/js/loaders/GLTFLoader.js','application/javascript; charset=utf-8'],
-  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits','avatar-outfits','twin-weapon-models','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
+  ...Object.fromEntries(['city-houses','city-houses-lod','forest-elf','ghoul','wendigo','orc-weapons','medieval-kit','adventurer','pure3d-house','living-props','living-people','living-outfits','avatar-outfits','twin-weapon-models','beast-boar','beast-slime','beast-forest','beast-sentinel','beast-centipede','beast-centaur','beast-noxariel','beast-dragon','beast-black-dragon','secret-forasteiro','village-furniture'].map(n=>['/'+n+'.glb',[n+'.glb','public/assets/'+n+'.glb','model/gltf-binary']])),
   '/three.min.js':['three.min.js','node_modules/three/build/three.min.js','application/javascript; charset=utf-8']
 };
 const srv=http.createServer((req,res)=>{
@@ -443,7 +445,7 @@ let tick = 0;
 setInterval(() => { if(shuttingDown||cloudConflict)return;tick++; for (const w of worlds.values()) { if (!w.players.size) continue; stepWorld(w, 1 / 30); if (tick % 2 === 0) snapshot(w); } }, 1000 / 30);
 setInterval(() => { if(shuttingDown)return;for (const w of worlds.values()) for (const p of w.players.values()) { persist(p); } save(); }, 20000);
 async function startServer(port=PORT,host='0.0.0.0'){
- if(cloud){DB=await cloud.load();if(shouldReset(process.env)){const reset=resetSeason(DB);if(reset.changed){await cloud.write(reset.payload);DB=reset.payload;console.log('Temporada 0.8.0: '+reset.characters+' personagens reiniciados; cópia de segurança preservada.');}}console.log('Save cloud carregado.');}
+ if(cloud){DB=await cloud.load();if(shouldReset(process.env)){const reset=resetSeason(DB);if(reset.changed){await cloud.write(reset.payload);DB=reset.payload;console.log('Temporada 0.11.0: '+reset.characters+' personagens reiniciados; cópia de segurança preservada.');}}console.log('Save cloud carregado.');}
  return new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(port,host,()=>{srv.removeListener('error',reject);console.log('Aetherion Online em http://localhost:'+srv.address().port);resolve(srv.address().port)});});
 }
 let shuttingDown=false;async function stopServer(){if(shuttingDown)return;shuttingDown=true;for(const w of worlds.values()){for(const p of w.players.values())persist(p);bc(w,{t:'shutdown'});}let ok=await save();if(cloud&&!ok&&!cloudConflict)ok=await save();setTimeout(()=>process.exit(ok?0:1),250);}

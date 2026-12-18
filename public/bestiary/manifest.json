@@ -54,5 +54,12 @@
     "compressed": 332808,
     "sha256": "6487b8f3995e970d1f56e481c051a2d050a0d0b1328af62f73bd4859249e8a6d",
     "chunks": 2
+  },
+  {
+    "asset": "beast-black-dragon.glb",
+    "bytes": 606328,
+    "compressed": 478705,
+    "sha256": "d2bb2660b104c3ce81e8cca934cbe25d699bd494ea622355440da59febf80544",
+    "chunks": 3
   }
 ]

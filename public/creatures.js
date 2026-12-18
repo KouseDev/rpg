@@ -8,24 +8,35 @@
  const CATALOG=Object.freeze({
   boar:{file:'beast-boar',rig:'quad',turn:Math.PI/2,size:1.85},
   mossBoar:{file:'beast-boar',rig:'quad',turn:Math.PI/2,size:2.06,tint:0xb7d59b},
-  sunBoar:{file:'beast-boar',rig:'quad',turn:Math.PI/2,size:2.25,tint:0xffc67f},
-  slime:{file:'beast-slime',rig:'human',turn:0,size:1.65,tint:0xb2d9ae},
+  guardian:{file:'beast-boar',rig:'quad',turn:Math.PI/2,size:2.8,tint:0xba8962},
+  amberBeast:{file:'beast-boar',rig:'quad',turn:Math.PI/2,size:3,tint:0xffdbab},
   lumina:{file:'beast-slime',rig:'human',turn:0,size:1.9,tint:0xc5c7ff},
-  woodStalker:{file:'beast-forest',rig:'human',turn:0,size:2.45},
-  guardian:{file:'beast-slime',rig:'human',turn:0,size:2.55,tint:0xb9e1b1},
-  amberBeast:{file:'beast-centaur',rig:'centaur',turn:0,size:3.3,tint:0xffdbab},
-  golem:{file:'beast-sentinel',rig:'human',turn:0,size:2.5,tint:0xa2afbd},
-  runeGolem:{file:'beast-sentinel',rig:'human',turn:0,size:2.7,tint:0x91dad8},
-  warden:{file:'beast-sentinel',rig:'human',turn:0,size:4.25},
-  luminaSentinel:{file:'beast-slime',rig:'human',turn:0,size:2.65,tint:0xb6beff},
+  luminaWolf:{file:'beast-forest',rig:'human',turn:0,size:2.45},
+  moonStalker:{file:'beast-noxariel',rig:'human',turn:0,size:2.4,tint:0xbbbfeb},
+  luminaSentinel:{file:'beast-sentinel',rig:'human',turn:0,size:2.65,tint:0xb6beff},
   crystalKnight:{file:'beast-sentinel',rig:'human',turn:0,size:2.85,tint:0xc1b7ff},
-  luminaBoss:{file:'beast-centipede',rig:'quad',turn:0,size:6.5,tint:0xc3b4ff},
+  luminaBoss:{file:'beast-sentinel',rig:'human',turn:0,size:4.8,tint:0xc3b4ff},
+  sunBoar:{file:'beast-sentinel',rig:'human',turn:0,size:2.35,tint:0xffc67f},
+  redWolf:{file:'beast-noxariel',rig:'human',turn:0,size:2.55,tint:0xcc795d},
   solarKnight:{file:'beast-sentinel',rig:'human',turn:0,size:2.9},
   royalGuard:{file:'beast-centaur',rig:'centaur',turn:0,size:3.2},
   solarBoss:{file:'beast-noxariel',rig:'human',turn:0,size:5.15,tint:0xffdb98},
+  ashHound:{file:'beast-centipede',rig:'quad',turn:0,size:2.9,tint:0x9f5d48},
   obsidianGolem:{file:'beast-sentinel',rig:'human',turn:0,size:3.0,tint:0x777b91},
   emberWraith:{file:'beast-noxariel',rig:'human',turn:0,size:3.3,tint:0xc2a1a2},
-  vesperBoss:{file:'beast-dragon',rig:'dragon',turn:0,size:10.0}
+  vesperBoss:{file:'beast-dragon',rig:'dragon',turn:0,size:10.0},
+  thornCrawler:{file:'beast-centipede',rig:'quad',turn:0,size:3.6,tint:0x8ecb91},
+  thornEnt:{file:'beast-forest',rig:'human',turn:0,size:3.3,tint:0x8ec26c},
+  thornCentaur:{file:'beast-centaur',rig:'centaur',turn:0,size:3.8,tint:0xb2d691},
+  thalorBoss:{file:'beast-centipede',rig:'quad',turn:0,size:8.5,tint:0x6eac70},
+  soulWraith:{file:'beast-noxariel',rig:'human',turn:0,size:3,tint:0x91a9db},
+  soulGolem:{file:'beast-sentinel',rig:'human',turn:0,size:3.6,tint:0x8194be},
+  soulKnight:{file:'beast-centaur',rig:'centaur',turn:0,size:4.2,tint:0xaab2de},
+  nharisBoss:{file:'beast-noxariel',rig:'human',turn:0,size:6.4,tint:0x9ca6f2},
+  onyxBeast:{file:'beast-centaur',rig:'centaur',turn:0,size:4.3,tint:0x7795b1},
+  onyxSentinel:{file:'beast-sentinel',rig:'human',turn:0,size:4.4,tint:0xb9d9ea},
+  onyxWraith:{file:'beast-noxariel',rig:'human',turn:0,size:4.2,tint:0xc4e8f8},
+  noctharBoss:{file:'beast-black-dragon',rig:'dragon',turn:0,size:12.0,tint:0x647a9b}
  });
  const templates=new Map(),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
  const add=(arr,name,parent,x,y,z)=>{arr.push({name,parent,x,y,z});return arr.length-1;};
@@ -91,7 +102,7 @@
   v.phase=(v.phase||0)+speed*dt*2.8;
   const wave=Math.sin(v.phase),set=(j,axis,vv)=>{if(j)j.rotation[axis]+=(vv-j.rotation[axis])*f;};
   const b=v.joints,rig=v.def.rig;
-  set(b[1],'x',wind?-.16:strike?.17:hurt?-.19:.035*Math.sin(time*2.1));
+  set(b[1],'x',wind?(rig==='dragon'?-.05:-.16):strike?(rig==='dragon'?.05:.17):hurt?-.09:.035*Math.sin(time*2.1));
   set(b[1],'z',moving*.045*wave);
   set(b[2],'x',wind?-.22:strike?.26:.04*Math.sin(time*2.9));
   if(rig==='human'){
@@ -106,7 +117,7 @@
    }
   }
   const scale=v.root.scale.y;
-  v.root.position.y=dead?0:moving*Math.abs(wave)*Math.min(.08,v.h*.045)*scale;
+  v.root.position.y=(rig==='dragon'?(Math.min(2,e.terrainLift||0)+.30)*scale:0)+(dead?0:moving*Math.abs(wave)*Math.min(.08,v.h*.045)*scale);
   for(const m of v.materials)if(m.emissive)m.emissive.setRGB(hurt?.18:wind?.075:0,0,0);
  }
  return {CATALOG,instantiate,pose};
