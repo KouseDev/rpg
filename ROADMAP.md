@@ -4,6 +4,8 @@
 Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
+- **0.11.2** Corrigido o travamento com sombras em Thalor, Nharis e Nocthar. Entrada por portal e retorno pelo save usam a mesma configuração de neblina. Sem migração de personagens. Uma pista local com distância, direção, marcador no cenário e no mapa aparece a até 65 m do Forasteiro antes da descoberta.
+
 - **0.11.1 — Moradas dos Reinos:** compra de casas por ouro, registro persistente por mundo, descanso e renascimento, colisores exatos e interação contextual. Próximo: interiores funcionais, móveis, visitas de amigos, revisão de colisões em GPU e playtest.
 - **0.11.0 — Sete Reinos:** sete andares, nível 85, 88 missões, HUD compacto, criaturas por bioma, forasteiro secreto, itens do mestre e reset online com backup. Próximo: playtest em máquinas reais, feedback sobre colisões, balanceamento de 5–7 e animação de importados.
 - **0.10.0 — Ascensão de Vesper:** oito modelos otimizados, 20 variantes, dragão no quarto andar, chefes com áreas de ataque, 69 missões, talentos e nova apresentação. Próximo: medir FPS e latência em hardware real, polir poses e telegráficos, criar dungeons de grupo.

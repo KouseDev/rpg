@@ -1,6 +1,9 @@
-# Aetherion Online — 0.11.1 Beta Moradas dos Reinos
+# Aetherion Online — 0.11.2 Beta Moradas dos Reinos
 
 RPG de ação 3D cooperativo para um grupo de amigos, com mundo persistente por código, combate em tempo real e progressão individual. O projeto usa Node.js, WebSocket e Three.js (o servidor entrega a versão fixa 0.128.0, sem depender de CDN durante o jogo online).
+
+## 0.11.2 Beta — Correção de renderização
+- **0.11.2** Corrigido o travamento com sombras em Thalor, Nharis e Nocthar. Entrada por portal e retorno pelo save usam a mesma configuração de neblina. Sem migração de personagens. Uma pista local com distância, direção, marcador no cenário e no mapa aparece a até 65 m do Forasteiro antes da descoberta.
 
 ## 0.11.1 Beta — Moradas dos Reinos (18/12/2026)
 - 40 propriedades com portas acessíveis: Aetheria, Solária e aldeias de exploração. Pressione E junto à porta para consultar o preço, comprar com ouro, descansar ou definir o renascimento em uma residência segura. Y (ou Inventário → Casas) abre as propriedades pessoais. O mapa completo destaca imóveis em amarelo e os próprios em verde. A compra é exclusiva por mundo e persiste inclusive quando o proprietário está offline. O solo tem save separado.

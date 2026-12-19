@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.11.1 Beta — Moradas dos Reinos</title>
+<title>Aetherion Online — 0.11.2 Beta — Moradas dos Reinos</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.11.1 Beta — Moradas dos Reinos</span><h1>Aetherion<br>Online</h1><p>Dos campos de Valen à caldeira de Vesper. Reúna seu grupo, desenvolva sua especialização e enfrente os guardiões dos quatro reinos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.11.2 Beta — Moradas dos Reinos</span><h1>Aetherion<br>Online</h1><p>Dos campos de Valen à caldeira de Vesper. Reúna seu grupo, desenvolva sua especialização e enfrente os guardiões dos quatro reinos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Ascensão de Vesper</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -1083,9 +1083,9 @@ function stationWorkPose(n,dt,clock,talk,nearYaw=0){
 function npcUpdate(dt){
  for(const [id,n]of Object.entries(npcActors)){
   const g=n.origin,d=Math.hypot(P.x-g.position.x,P.z-g.position.z);
-  g.visible=W.floor(P.x,P.z)===n.station.floor&&d<(id==='secret'?Math.min(qualityBudget.npcRange,12):qualityBudget.npcRange);
+  g.visible=W.floor(P.x,P.z)===n.station.floor&&d<qualityBudget.npcRange;
   if(!g.visible)continue;
-  n.sp.visible=d<(id==='secret'?7:20);n.sp.material.opacity=clamp((24-d)/6,.12,1);n.sp.scale.set(1.52,.57,1);
+  n.sp.visible=d<20;n.sp.material.opacity=clamp((24-d)/6,.12,1);n.sp.scale.set(1.52,.57,1);
   // Only a head turn during conversation, not a relocation or turn away from the workstation.
   const look=wrapA(Math.atan2(P.x-g.position.x,P.z-g.position.z)-n.baseYaw);
   stationWorkPose(n,dt,time+n.index*.37,npcOpen===id,look);
@@ -1212,9 +1212,17 @@ function useManaPotion(){
  if(NET.on){NET.send({t:'manaPotion'});return;}if(isSolo){const mp=RPG.consumeMana(progress,C.mp);if(mp!==null){C.mp=mp;C.manaPotionUntil=Date.now()+12000;applyProfile(progress);saveSolo();notify('Elixir usado','Mana restaurada.');}}
 }
 function usePotion(){if(C.state==='dead'||!progress.inventory.potion){notify('Poção indisponível','Sem poções ou personagem derrotado.');return}if(C.hp>=maxHp()){notify('Vida cheia','Guarde sua poção para depois.');return}if(time-lastPotion<8){notify('Poção em recarga','Aguarde 8 segundos entre usos.');return}lastPotion=time;if(NET.on){NET.send({t:'potion'});return}if(isSolo){const hp=RPG.consume(progress,'potion',C.hp);if(hp!==null){applyProfile(progress,hp);saveSolo();notify('Poção usada','Vida recuperada.')}}}
+const floorThemes={1:[0xd1e0f2,100,390,0xc8dfff,0x697659,0xffefcf],2:[0xb5cddc,48,195,0xc7d9fc,0x6e6f89,0xdde6ff],3:[0xe9d4b3,70,250,0xffe8ca,0x847055,0xffd29b],4:[0x9d7580,35,170,0xcfc0ff,0x864a4b,0xfeb27c],5:[0xa9c8ad,58,240,0xcce8c7,0x405c3d,0xf2eab3],6:[0x8798ae,38,190,0xc8d7ed,0x556071,0xe3d9c7],7:[0x96b7d3,68,285,0xd5eeff,0x617d9e,0xe8edff]};
+const fogRanges={potato:[28,66],low:[54,112],balanced:[85,195],high:[110,290]};
+function applyFloorFog(fog,f,q,shadows){
+ const theme=floorThemes[f],range=fogRanges[q]||fogRanges.balanced;
+ const useTheme=shadows&&f!==1&&theme;
+ fog.near=useTheme?theme[1]:range[0];
+ fog.far=useTheme?theme[2]:range[1];
+}
 function setFloor(f){if(f===activeFloor)return;activeFloor=f;aetheriaStatic.visible=f===1;const second=f===2;luminaGroup.visible=second;for(const [id,g]of Object.entries(upperGroups))g.visible=Number(id)===f;for(const p of portals)p.g.visible=p.from===f;
- const theme={1:[0xd1e0f2,100,390,0xc8dfff,0x697659,0xffefcf],2:[0xb5cddc,48,195,0xc7d9fc,0x6e6f89,0xdde6ff],3:[0xe9d4b3,70,250,0xffe8ca,0x847055,0xffd29b],4:[0x9d7580,35,170,0xcfc0ff,0x864a4b,0xfeb27c],5:[0xa9c8ad,58,240,0xcce8c7,0x405c3d,0xf2eab3],6:[0x8798ae,38,190,0xc8d7ed,0x556071,0xe3d9c7],7:[0x96b7d3,68,285,0xd5eeff,0x617d9e,0xe8edff]}[f];
- scene.fog.color.set(theme[0]);scene.fog.near=theme[1];scene.fog.far=theme[2];sky.material.uniforms.lumina.value=second?1:0;sky.material.uniforms.vesper.value=f===4?1:0;sky.material.uniforms.solar.value=f===3?1:0;sun.intensity=[0,1.17,.89,1.21,.75,1.03,.86,1.16][f];hemi.intensity=[0,.92,1.04,.95,.99,.99,1.07,1.08][f];hemi.color.set(theme[3]);hemi.groundColor.set(theme[4]);sun.color.set(theme[5]);$('mapName').textContent='Norte · '+W.FLOORS[f].short;renderRPG();clouds.forEach(c=>{c.visible=f===1||f===3||f===4;});cloudM.color.setHex(f===4?0x6b526b:f===3?0xffe1ab:0xf5f7fb);atmosphereFloor=0;}
+ const theme=floorThemes[f]||floorThemes[1];
+ scene.fog.color.set(theme[0]);applyFloorFog(scene.fog,f,qualityName,qualityBudget.shadows);sky.material.uniforms.lumina.value=second?1:0;sky.material.uniforms.vesper.value=f===4?1:0;sky.material.uniforms.solar.value=f===3?1:0;sun.intensity=[0,1.17,.89,1.21,.75,1.03,.86,1.16][f];hemi.intensity=[0,.92,1.04,.95,.99,.99,1.07,1.08][f];hemi.color.set(theme[3]);hemi.groundColor.set(theme[4]);sun.color.set(theme[5]);$('mapName').textContent='Norte · '+W.FLOORS[f].short;renderRPG();clouds.forEach(c=>{c.visible=f===1||f===3||f===4;});cloudM.color.setHex(f===4?0x6b526b:f===3?0xffe1ab:0xf5f7fb);atmosphereFloor=0;}
 function teleport(x,z){const newFloor=W.floor(x,z)||1;if(newFloor!==activeFloor){cam.yaw=0;cam.pitch=.34;cam.cd=cam.dd;model.rotation.y=Math.PI;}P.x=x;P.z=z;P.y=walkHeight(x,z);P.vx=P.vz=P.vy=P.spd=P.visualSpeed=0;P.noStep=0;clearGait(model);P.jump=RPG.jumpState();P.gr=true;P.buf=0;C.state='free';C.t=0;C.inv=1;C.q=false;clearKeys();cam.t.set(x,P.y+1.45,z);cam.cd=cam.dd;setFloor(newFloor);root.position.set(x,P.y,z);for(const m of motes){m.x=x+(R()-.5)*50;m.z=z+(R()-.5)*50;}}
 function usePortal(){if(C.state==='dead'||time-lastTravel<1.25)return;lastTravel=time;if(NET.on){NET.send({t:'portal'});return;}if(!isSolo)return;const a=RPG.travel(P.x,P.z,unlocked);if(!a.ok){notify('Portal selado',a.message);return;}teleport(...a.position);C.ward=null;saveSolo();notify('Andar '+a.to,W.FLOORS[a.to].name);}
 function conquest(next,completed=false){if(completed&&!worldCompleted){worldCompleted=true;notify('Nocthar conquistado','Os sete andares foram conquistados! Continue explorando e colecionando equipamentos.');}if(next>unlocked){unlocked=RPG.unlockValue(next);notify('Andar '+unlocked+' liberado',W.FLOORS[unlocked].name+' · você participou da conquista!');}saveSolo();renderRPG();if(expeditionOpen)renderExpedition();}
@@ -1248,6 +1256,12 @@ function housingAction(action){
  if(!isSolo)return;const result=RPG.houseAction(progress,h.id,action,{x:P.x,z:P.z,unlocked,occupied:false,now:Date.now(),danger:ENS.some(e=>e.hp>0&&Math.hypot(e.x-P.x,e.z-P.z)<15)});
  if(result.ok&&action==='rest'){C.hp=maxHp();C.mp=maxMana();C.st=maxStamina();}
  if(result.ok){saveSolo();renderRPG();}renderHousing();notify(result.ok?'Moradias':'Não foi possível',result.message);
+}
+function secretClue(x,z,found){
+ const n=RPG.NPCS.secret,dx=n.x-x,dz=n.z-z,d=Math.hypot(dx,dz);
+ if(found||!Number.isFinite(d)||d>65||W.floor(x,z)!==1)return null;
+ const direction=['N','NE','L','SE','S','SO','O','NO'][(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8];
+ return {x:n.x,z:n.z,meters:Math.ceil(d),direction};
 }
 function nearbyNPC(){return Object.keys(RPG.NPCS).map(id=>[id,Math.hypot(P.x-RPG.NPCS[id].x,P.z-RPG.NPCS[id].z)]).filter(a=>RPG.npcNear(a[0],P.x,P.z)).sort((a,b)=>a[1]-b[1])[0]?.[0]}
 function openNPC(){const id=nearbyNPC();if(!id||C.state==='dead')return;npcTab=null;showScreen('npc',id);renderNPC();if(id==='secret'&&!progress.secretUnlocked)npcAction('', 'discover');}
@@ -1306,6 +1320,13 @@ function drawWorldMap(canvas,floorId,full=false){
  for(const e of ENS){if(e.state==='dead'||W.floor(e.x,e.z)!==floorId)continue;dot(e.x,e.z,(e.def.boss?2.6:.95)*size,e.def.boss?'#f2a55e':e.def.level>progress.level+3?'#be7766':'#d6ab78');}
  for(const [id,n] of Object.entries(RPG.NPCS)){if(W.floor(n.x,n.z)!==floorId||(id==='secret'&&!progress.secretUnlocked))continue;diamond(n.x,n.z,size*1.65,'#eed29b');if(full&&inside)label(n.name,n.x,n.z+2.5,'#f5e0b0',15);}
  for(const p of W.PORTALS.filter(x=>x.from===floorId)){const [x,z]=p.point;g.fillStyle=p.to<=unlocked?'#8ae4d5':'#998b77';g.fillRect(px(x)-2*size,pz(z)-2*size,4*size,4*size);if(full&&inside)label('Andar '+p.to,x,z-4,p.to<=unlocked?'#9ef0d7':'#c5b098',14)}
+ const clue=floorId===1&&secretClue(P.x,P.z,progress.secretUnlocked);
+ if(clue){
+  const x=px(clue.x),z=pz(clue.z);
+  g.save();g.strokeStyle='#98ffdf';g.lineWidth=full?2:1.5;g.fillStyle='#102a32';
+  g.beginPath();g.arc(x,z,full?9:5,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#98ffdf';g.textAlign='center';g.textBaseline='middle';g.font=full?'bold 14px system-ui':'bold 9px system-ui';g.fillText('?',x,z);g.restore();
+ }
  const qt=full?(mapFocus||RPG.questTarget(progress,tracked(),P.x,P.z)):guideTarget();if(qt&&qt.floor===floorId){if(W.floor(P.x,P.z)===floorId){g.strokeStyle='#efc78099';g.lineWidth=size*.7;g.setLineDash([3*size,4*size]);g.beginPath();g.moveTo(px(P.x),pz(P.z));g.lineTo(px(qt.x),pz(qt.z));g.stroke();g.setLineDash([])}diamond(qt.x,qt.z,size*3.1,'#ffda91');}
  for(const r of NET.rem.values())if(W.floor(r.x,r.z)===floorId)dot(r.x,r.z,2.5*size,'#88ead6');
  if(W.floor(P.x,P.z)===floorId){g.save();g.translate(px(P.x),pz(P.z));g.rotate(-model.rotation.y);g.fillStyle='#fff5d9';g.strokeStyle='#15222c';g.beginPath();g.moveTo(0,5.6*size);g.lineTo(-3.8*size,-3.6*size);g.lineTo(3.8*size,-3.6*size);g.closePath();g.fill();g.stroke();g.restore();}
@@ -1998,6 +2019,8 @@ function onMsg(m){switch(m.t){
  case'died':if(m.id===NET.id){C.state='dead';C.t=0;showScreen('dead');}break;
  case'rez':if(m.id===NET.id){C.hp=maxHp();C.st=maxStamina();C.mp=maxMana();C.wardPoints=0;C.state='free';C.t=0;C.inv=1;teleport(m.x,m.z);setPaused(false)}break}}
 const beaconTex=tex(64,64,(g)=>{g.clearRect(0,0,64,64);g.translate(32,32);g.rotate(Math.PI/4);g.fillStyle='#efca83';g.fillRect(-13,-13,26,26);g.strokeStyle='#fff0bc';g.lineWidth=3;g.strokeRect(-13,-13,26,26);g.fillStyle='#263947';g.fillRect(-6,-6,12,12);});
+const secretBeacon=new T.Sprite(new T.SpriteMaterial({map:beaconTex,color:0x8effdb,transparent:true,depthWrite:false,depthTest:false}));
+secretBeacon.renderOrder=10;secretBeacon.visible=false;scene.add(secretBeacon);
 const questBeacon=new T.Sprite(new T.SpriteMaterial({map:beaconTex,transparent:true,depthWrite:false,depthTest:true}));questBeacon.scale.set(.65,.65,1);questBeacon.visible=false;scene.add(questBeacon);
 /* ---------- partículas ambientais ---------- */
 const MN=220,motes=[],mp=new Float32Array(MN*3);
@@ -2038,9 +2061,7 @@ function frame(now){
   sky.visible=budget.sky;sky.position.copy(camera.position);scene.background=budget.sky?null:atmosphereBackground;
   for(const c of clouds){c.visible=budget.clouds&&(activeFloor===1||activeFloor===3||activeFloor===4);if(!c.visible)continue;if(c.userData.cloudX===undefined)c.userData.cloudX=c.position.x;c.userData.cloudX+=Math.min(wallDt,.1)*1.5;if(c.userData.cloudX>320)c.userData.cloudX=-320;c.position.x=W.FLOORS[activeFloor].x+c.userData.cloudX;}
   for(const s of staticSectors){const near=Math.hypot(s.x-P.x,s.z-P.z);s.m.geometry=q==='potato'?s.low:s.original;s.m.visible=activeFloor===1&&near<budget.range+35&&(budget.shadows&&near<75||viewFrustum.intersectsBox(s.bounds));s.m.castShadow=budget.shadows&&near<70;}
-  const fogRanges={potato:[28,66],low:[54,112],balanced:[85,195],high:[110,290]},fog=fogRanges[q];
-  if(!budget.shadows||activeFloor===1){scene.fog.near=fog[0];scene.fog.far=fog[1];}
-  else {const themes={2:[48,195],3:[70,250],4:[35,170]};[scene.fog.near,scene.fog.far]=themes[activeFloor];}
+  applyFloorFog(scene.fog,activeFloor,q,budget.shadows);
   living.update(P,activeFloor,time,q,viewFrustum);
   pts.visible=budget.particleCount>0;mg.setDrawRange(0,budget.particleCount);
   if(pts.visible){pts.material.color.set(activeFloor===2?0x8fe8ff:activeFloor===4?0xff7850:0xffe8b4);
@@ -2055,13 +2076,15 @@ function frame(now){
  hudT+=Math.min(wallDt,.5);
  if(hudT>qualityBudget.hudInterval){hudT=0;$('aimDot').classList.toggle('locked',RPG.styleOf(progress)==='archer'&&RPG.attackTargets(ENS,P.x,P.z,camYaw(),(C.state==='draw'?RPG.bowShot(progress,C.def.key,(performance.now()-C.drawAt)/1000):RPG.attack(progress,'l0')),new Set()).length>0);for(const [id,n] of Object.entries(npcActors)){const states=Object.keys(RPG.QUESTS).filter(q=>RPG.QUESTS[q].giver===id).map(q=>RPG.questStatus(progress,q));const sig=states.includes('ready')?'?':states.includes('available')||Object.keys(RPG.QUESTS).some(q=>RPG.QUESTS[q].giver===id&&RPG.QUESTS[q].repeatable&&RPG.questStatus(progress,q)==='claimed')?'!':'';n.marker.visible=!!sig&&n.origin.visible&&Math.hypot(P.x-n.origin.position.x,P.z-n.origin.position.z)<17;if(n.sig!==sig){n.sig=sig;const c=n.markCanvas.getContext('2d');c.clearRect(0,0,48,48);c.fillStyle='#102632e8';c.beginPath();c.arc(24,24,20,0,7);c.fill();c.strokeStyle='#e2c486';c.lineWidth=2;c.stroke();c.font='bold 32px Georgia';c.textAlign='center';c.fillStyle=sig==='?'?'#90e2c3':'#ffdd92';c.fillText(sig,24,35);n.marker.material.map.needsUpdate=true;}}if(!paused){renderMap();partyHUD();}if(expeditionOpen&&expeditionMode==='map')drawWorldMap($('worldMap'),mapFloor,true);
  if(isSolo&&!paused&&C.state!=='dead'){const q=RPG.visitQuests(progress,P.x,P.z);if(q.changed){renderRPG();saveSolo();for(const n of q.ready)notify('Objetivo concluído',n+' · Entregue ao responsável.');}}
- const usable=!paused&&hasStarted&&C.state!=='dead',portal=usable?RPG.portalInfo(P.x,P.z):null,home=usable&&!portal?W.nearestHome(P.x,P.z):null,npc=usable&&!portal&&!home?nearbyNPC():null;$('npcPrompt').style.display=npc||portal||home?'block':'none';
- if(portal)$('npcPrompt').textContent=portal.to<=unlocked?'[E] Viajar · '+W.FLOORS[portal.to].short:'[E] Portal selado · derrote o chefe';else if(home)$('npcPrompt').textContent='[E] '+((progress.homes||[]).includes(home.id)?'Sua casa':'Consultar imóvel')+' · '+home.name;else if(npc)$('npcPrompt').textContent='[E] Falar com '+RPG.NPCS[npc].name+' · '+RPG.NPCS[npc].role;
+ const usable=!paused&&hasStarted&&C.state!=='dead',portal=usable?RPG.portalInfo(P.x,P.z):null,home=usable&&!portal?W.nearestHome(P.x,P.z):null,npc=usable&&!portal&&!home?nearbyNPC():null;const clue=usable&&secretClue(P.x,P.z,progress.secretUnlocked);$('npcPrompt').style.display=npc||portal||home||clue?'block':'none';
+ if(portal)$('npcPrompt').textContent=portal.to<=unlocked?'[E] Viajar · '+W.FLOORS[portal.to].short:'[E] Portal selado · derrote o chefe';else if(home)$('npcPrompt').textContent='[E] '+((progress.homes||[]).includes(home.id)?'Sua casa':'Consultar imóvel')+' · '+home.name;else if(npc)$('npcPrompt').textContent='[E] Falar com '+RPG.NPCS[npc].name+' · '+RPG.NPCS[npc].role;else if(clue)$('npcPrompt').textContent='?  Presença misteriosa · '+clue.direction+' · '+clue.meters+' m';
  $('floorGoal').textContent=worldCompleted?'✓ Sete andares conquistados':unlocked+' / '+RPG.MAX_FLOORS+' andares liberados';
  $('region').textContent='Andar '+activeFloor+' · '+RPG.region(P.x,P.z)+(safe()?' · seguro':'');
  const f=W.FLOORS[activeFloor],target=guideTarget(),boss=Object.entries(RPG.BOSS_UNLOCK).find(([,n])=>n===activeFloor+1),goal=target||{x:f.boss[0],z:f.boss[1],name:activeFloor===RPG.MAX_FLOORS?RPG.MONSTERS[RPG.FINAL_BOSS].name:boss?RPG.MONSTERS[boss[0]].name:f.name};
  $('route').textContent=hasStarted?safe()?'Zona segura · recuperando vida':NET.on?(NET.partyMembers.length?'PvP · grupo protegido':'PvP ativo · fogo amigo'):'': '';updateQuestHud();
  // Discrete marker appears only close to the selected objective, never through other worlds.
+ secretBeacon.visible=!!clue&&!npc&&clue.meters>5;
+ if(secretBeacon.visible){secretBeacon.position.set(clue.x,walkHeight(clue.x,clue.z)+3.12,clue.z);secretBeacon.scale.setScalar(Math.max(.48,clue.meters*.038));}
  const qt=guideTarget();questBeacon.visible=!!qt&&qt.floor===activeFloor&&!paused&&Math.hypot(P.x-qt.x,P.z-qt.z)<48;
  if(questBeacon.visible){questBeacon.position.set(qt.x,H(qt.x,qt.z)+2.2,qt.z);questBeacon.material.opacity=.72;}
  $('potKey').classList.toggle('cooling',time-lastPotion<8);$('jumpStatus').textContent='Pulo '+(P.jump.count<1?'◆':'◇')+' '+(P.jump.count<2?'◆':'◇');$('bars').dataset.combat=C.state;

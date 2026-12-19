@@ -31,3 +31,26 @@ test('static batches preserve world bounds and retain signs separately',()=>{
  assert.equal(b.children.length,2);assert.ok(mesh.geometry.attributes.color);const expected=new T.Box3().setFromObject(g),actual=new T.Box3().setFromObject(b);
  assert.ok(actual.min.distanceTo(expected.min)<.001);assert.ok(actual.max.distanceTo(expected.max)<.001);PERF.freezeStatic(b);assert.equal(mesh.matrixAutoUpdate,false);
 });
+
+test('cliente: neblina no primeiro quadro, reconexão e troca de qualidade nos sete andares',()=>{
+ const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8');
+ const start=html.indexOf('const floorThemes='),end=html.indexOf('function setFloor(f)',start);
+ assert.ok(start>=0&&end>start);
+ const apply=new Function(html.slice(start,end)+';return applyFloorFog')();
+ assert.ok(html.includes('applyFloorFog(scene.fog,activeFloor,q,budget.shadows)'));
+ const fog=new T.Fog(0);
+ for(const f of [5,4,5,6,7,6,5,4,3,2,1,99]){
+  for(const q of ['balanced','high','low','potato','balanced']){
+   apply(fog,f,q,PERF.profile(q).shadows);
+   assert.ok(Number.isFinite(fog.near)&&fog.near>0&&Number.isFinite(fog.far)&&fog.far>fog.near);
+   if(q==='low')assert.deepEqual([fog.near,fog.far],[54,112]);
+   if(q==='balanced'&&f>=5&&f<=7)assert.deepEqual([fog.near,fog.far],{5:[58,240],6:[38,190],7:[68,285]}[f]);
+  }
+ }
+ const W=RPG.WORLD;
+ for(const f of [5,6,7]){
+  const a=RPG.travel(...W.FLOORS[f-1].next,f);
+  assert.equal(a.to,f);assert.equal(W.floor(...a.position),f);
+  assert.deepEqual(RPG.restorePosition(...a.position,f),a.position);
+ }
+});

@@ -91,3 +91,13 @@ test('fio das lâminas: face da malha vertical e cabo centrado, sem rodar arco, 
  c.look(g,'training');c.weaponTemplates.OrcSwords_Sword_01=WEAP.makeTemplate(Object.assign(new T.Mesh(new T.BoxGeometry(.1,.1,.1)),{name:'OrcSwords_Sword_01'}));
  c.look(g,'training');c.pose(g,'idle');verify(right,right.getObjectByName('importedWeapon'));
 });
+test('Forasteiro: pista local, modelo visível perto do lago e descoberta apenas ao conversar',()=>{
+ const secret=RPG.NPCS.secret;
+ const n={origin:{position:secret},station:RPG.CITY.stations.secret,sp:{material:{},scale:{set(){}}},baseYaw:0,index:0};
+ const ctx={RPG,W,P:{x:-137,z:-88},npcActors:{secret:n},qualityBudget:{npcRange:42},clamp,wrapA:v=>v,stationWorkPose(){},time:0,npcOpen:null};
+ vm.createContext(ctx);vm.runInContext(piece('function secretClue(','function nearbyNPC(')+piece('function npcUpdate(','/* ---------- animação procedural'),ctx);
+ const clue=ctx.secretClue(-137,-88,false);assert.equal(clue.meters,42);assert.equal(clue.direction,'O');
+ assert.equal(ctx.secretClue(0,0,false),null);assert.equal(ctx.secretClue(-177,-76,true),null);
+ ctx.npcUpdate(.016);assert.equal(n.origin.visible,true);assert.equal(RPG.npcNear('secret',ctx.P.x,ctx.P.z),false);
+ ctx.P.x=-176;ctx.P.z=-76;ctx.npcUpdate(.016);assert.equal(n.sp.visible,true);assert.ok(RPG.npcNear('secret',ctx.P.x,ctx.P.z));
+});
