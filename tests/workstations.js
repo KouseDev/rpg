@@ -53,7 +53,7 @@ function loadGeometryWithoutTextures(bin){
  const geo=new T.BufferGeometry(),p=doc.meshes[0].primitives[0];for(const [key,name] of Object.entries({POSITION:'position',NORMAL:'normal',TEXCOORD_0:'uv',JOINTS_0:'skinIndex',WEIGHTS_0:'skinWeight'}))if(p.attributes[key]!==undefined)geo.setAttribute(name,attr(p.attributes[key]));geo.setIndex(attr(p.indices));
  const mesh=new T.SkinnedMesh(geo,new T.MeshBasicMaterial()),nodes=doc.nodes.map(n=>{const o=n.mesh===0?mesh:new T.Bone();o.name=n.name||'';if(n.translation)o.position.fromArray(n.translation);if(n.rotation)o.quaternion.fromArray(n.rotation);if(n.scale)o.scale.fromArray(n.scale);return o;});
  for(let i=0;i<nodes.length;i++)for(const child of doc.nodes[i].children||[])nodes[i].add(nodes[child]);
- const root=new T.Group();for(const i of doc.scenes[doc.scene||0].nodes)root.add(nodes[i]);root.updateMatrixWorld(true);mesh.bind(new T.Skeleton(doc.skins[0].joints.map(i=>nodes[i])));return {root,mesh};
+ const root=new T.Group();for(const i of doc.scenes[doc.scene||0].nodes)root.add(nodes[i]);root.updateMatrixWorld(true);if(doc.skins)mesh.bind(new T.Skeleton(doc.skins[0].joints.map(i=>nodes[i])));return {root,mesh};
 }
 test('modelo texturizado aprovado: mãos antigas recortadas, punhos nativos visíveis sem cortar a malha do corpo',async()=>{
  const c=avatarContext(),{root,mesh}=loadGeometryWithoutTextures(await browserAsset('adventurer.glb')),prepared=c.prepare(root);
@@ -100,4 +100,31 @@ test('Forasteiro: pista local, modelo visível perto do lago e descoberta apenas
  assert.equal(ctx.secretClue(0,0,false),null);assert.equal(ctx.secretClue(-177,-76,true),null);
  ctx.npcUpdate(.016);assert.equal(n.origin.visible,true);assert.equal(RPG.npcNear('secret',ctx.P.x,ctx.P.z),false);
  ctx.P.x=-176;ctx.P.z=-76;ctx.npcUpdate(.016);assert.equal(n.sp.visible,true);assert.ok(RPG.npcNear('secret',ctx.P.x,ctx.P.z));
+});
+test('Forasteiro usa o GLB real sem sobrepor braços, tórax ou cabeça do herói',async()=>{
+ const c=avatarContext(),g=c.model;
+ c.asset=loadGeometryWithoutTextures(await browserAsset('secret-forasteiro.glb')).root;
+ vm.runInContext('secretBust=prepareSecret(asset);styleSecret(model);styleSecret(model);',c);
+ const bust=g.getObjectByName('secretBust'),layer=g.getObjectByName('avatarOutfitLayer');
+ assert.equal(layer.children.length,7);
+ assert.equal(g.getObjectByName('skin_arm_L').visible,false);
+ assert.equal(g.getObjectByName('skin_arm_R').visible,false);
+ for(const part of g.getObjectByName('motion_torso').children.filter(o=>o.isMesh&&!o.userData.waist))assert.equal(part.visible,false);
+ const n={hero:g,station:RPG.CITY.stations.secret,index:1,talkBlend:0};
+ for(const talk of [false,true]){
+  c.work(n,1,1,talk,.5);g.updateMatrixWorld(true);
+  const box=new T.Box3(),v=new T.Vector3(),a=bust.geometry.attributes;
+  for(let i=0;i<a.position.count;i++){
+   const weights=new T.Vector4().fromBufferAttribute(a.skinWeight,i);
+   assert.ok(Math.abs(weights.manhattanLength()-1)<1e-5);
+   box.expandByPoint(bust.boneTransform(i,v.fromBufferAttribute(a.position,i)));
+  }
+  assert.ok(box.max.y>1.73&&box.max.y<1.90&&box.min.y<1.05&&box.min.y>.95);
+  for(const side of ['L','R']){
+   assert.ok(g.getObjectByName('skin_leg_'+side).visible);
+   const cuff=g.getObjectByName('secretCuff'+side);
+   near(cuff.boneTransform(0,v.fromBufferAttribute(cuff.geometry.attributes.position,0)),g.worldToLocal(g.getObjectByName('motion_h'+side).getWorldPosition(new T.Vector3())));
+  }
+ }
+ layer.visible=false;c.show(g,true);assert.ok(g.getObjectByName('skin_arm_L').visible);
 });

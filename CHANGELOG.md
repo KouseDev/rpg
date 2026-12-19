@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.3 Beta — O Forasteiro
+- **0.11.3** O Forasteiro usa um único tronco articulado, com braçadeiras e postura própria. A aparência jogável mantém as mãos e os encaixes de armas. Missão e progresso preservados.
+
 ## 0.11.2 Beta — Correção de renderização
 - **0.11.2** Corrigido o travamento com sombras em Thalor, Nharis e Nocthar. Entrada por portal e retorno pelo save usam a mesma configuração de neblina. Sem migração de personagens. Uma pista local com distância, direção, marcador no cenário e no mapa aparece a até 65 m do Forasteiro antes da descoberta.
 

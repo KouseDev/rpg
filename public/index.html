@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aetherion Online — 0.11.2 Beta — Moradas dos Reinos</title>
+<title>Aetherion Online — 0.11.3 Beta — Moradas dos Reinos</title>
 <meta name="description" content="RPG de ação 3D cooperativo: explore, evolua e encontre equipamentos em Aetherion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="./polish.css">
@@ -28,7 +28,7 @@
  </nav>
 </div></div>
 <div id="dead" class="screen" role="dialog" aria-label="Derrota" inert><div class="card"><h1>Você caiu</h1><p>O Eclipse venceu desta vez.</p><button id="rez">Reaparecer</button></div></div>
-<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.11.2 Beta — Moradas dos Reinos</span><h1>Aetherion<br>Online</h1><p>Dos campos de Valen à caldeira de Vesper. Reúna seu grupo, desenvolva sua especialização e enfrente os guardiões dos quatro reinos.</p></div><div class="card">
+<div id="menu" class="screen" role="dialog" aria-label="Menu principal" aria-modal="true"><div class="menu-layout"><div class="intro"><span>RPG cooperativo · 0.11.3 Beta — Moradas dos Reinos</span><h1>Aetherion<br>Online</h1><p>Dos campos de Valen à caldeira de Vesper. Reúna seu grupo, desenvolva sua especialização e enfrente os guardiões dos quatro reinos.</p></div><div class="card">
 <h2 id="menuHeading">Sua aventura começa aqui</h2>
 <p class="subtitle">Ascensão de Vesper</p>
 <label>Personagem <input id="nm" maxlength="16" placeholder="Seu nome" style="width:61%"></label>
@@ -271,10 +271,12 @@ const root=new T.Group();scene.add(root);
 const model=G(root),hips=G(model,0,.92,0),torso=G(hips,0,.06,0);
 ball(hips,.17,pants,0,0,0,1.15,.73,.79);
 form(torso,[[0,-.12],[.20,-.12],[.175,.02],[.154,.13],[.179,.29],[.209,.43],[.177,.49],[.075,.51],[0,.51]],tunic,.67);
+const waistStart=torso.children.length;
 form(torso,[[0,-.19],[.222,-.19],[.21,-.11],[.17,.01],[0,.01]],tunic,.8);
 form(torso,[[.222,-.19],[.224,-.168],[.22,-.15]],blue,.8);
 form(torso,[[.174,.005],[.178,.015],[.174,.065],[.17,.075]],beltM,.82);
 detail(torso,.08,.055,.026,0,.04,.146,blue);detail(torso,.046,.025,.03,0,.04,.166,beltM);
+for(const part of torso.children.slice(waistStart))part.userData.waist=true;
 form(torso,[[.077,.47],[.085,.50],[.07,.535],[.053,.535]],blue,.95);
 for(const s of [-1,1]){const seam=detail(torso,.016,.37,.014,s*.102,.27,.134,blue);seam.rotation.z=s*-.15;for(let i=0;i<4;i++)ball(torso,.012,blue,s*.126,.13+i*.078,.121,1,1,.6);}
 // Layering, asymmetrical leather strap, practical belt pouch and short shoulder mantle.
@@ -477,15 +479,59 @@ function styleAdventurer(g,look){
 function hasAvatarAncestor(o,g,names){for(let a=o;a&&a!==g;a=a.parent)if(names.includes(a.name))return true;return false;}
 // The supplied secret model is a bust: retain the articulated legs, arms and hands.
 let secretBust=null,secretRequested=false;
+// The scan ends just below the elbows. Repose it once in native bind space.
+function prepareSecret(asset){
+ const parts=[],names=['torso','head','aL','aR','eL','eR'];
+ asset.updateMatrixWorld(true);
+ asset.traverse(o=>{
+  if(!o.isMesh)return;
+  const geo=o.geometry.clone().applyMatrix4(o.matrixWorld).rotateY(.9),p=geo.attributes.position,idx=[],weights=[];
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=x>0?1:-1,ax=Math.abs(x);
+   const head=sstep(1.40,1.55,y)*sstep(.20,.12,ax);
+   const arm=sstep(.29,.35,ax)*(1-sstep(1.32,1.46,y)*.65),elbow=1-sstep(1.045,1.15,y);
+   // Undo the bent elbows and align each cuff with its own wrist.
+   const center=y<1.09?.49+(y-1.09)*.22:.49-(y-1.09)*.68;
+   const az=side>0?-.02+.06*sstep(1.13,1.36,y):.08;
+   const ay=y<1.09?1.115+(y-1.09)*.55:1.115+(y-1.09)*1.05;
+   const width=.64+.03*sstep(1.09,1.38,y);
+   const tx=lerp(x*width,side*(.212+(ax-center)*.65),arm);
+   const ty=lerp(1.008+(y-.96)*1.025,ay,arm);
+   const tz=lerp((z-.055)*.73,(z-az)*.68,arm);
+   // Face forward while keeping a small natural turn of the neck.
+   const hx=x*.94-(z-.17)*.34,hz=x*.34+(z-.17)*.94;
+   p.setXYZ(i,lerp(tx,hx*.78,head),lerp(ty,1.535+(y-1.48)*.87,head),lerp(tz,.035+hz*.82,head));
+   idx.push(0,1,side>0?2:3,side>0?4:5);
+   weights.push(1-head-arm,head,arm*(1-elbow),arm*elbow);
+  }
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
+  parts.push({geo,mat:o.material,names,name:'secretBust'});
+ });
+ if(!parts.length)return null;
+ const leather=lm(0x49302a),brass=lm(0xc89852);
+ for(const side of ['L','R']){
+  const joint='e'+side,origin=nativePos[joint];
+  for(const [mat,profile] of [[leather,[[0,-.258],[.044,-.258],[.057,-.21],[.079,-.12],[.082,-.06],[.074,-.025],[0,-.025]]],[brass,[[.048,-.248],[.053,-.245],[.057,-.225],[.052,-.222]]],[brass,[[.081,-.09],[.085,-.088],[.086,-.065],[.081,-.062]]]]){
+   const geo=form(new T.Group(),profile,mat).geometry.translate(origin.x,origin.y,origin.z),count=geo.attributes.position.count;
+   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(count*4),4));
+   geo.setAttribute('skinWeight',new T.Float32BufferAttribute(Array.from({length:count*4},(_,i)=>i%4===0?1:0),4));
+   parts.push({geo,mat,names:[joint],name:'secretCuff'+side});
+  }
+ }
+ return parts;
+}
 function styleSecret(g){
- if(!secretBust){if(!secretRequested){secretRequested=true;getAsset('secret-forasteiro').then(asset=>{if(!asset)return;asset.updateMatrixWorld(true);const source=[];const box=new T.Box3();asset.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone().applyMatrix4(o.matrixWorld).applyMatrix4(new T.Matrix4().makeRotationY(Math.PI/2));geo.computeBoundingBox();box.union(geo.boundingBox);source.push({geo,mat:o.material});}});if(!source.length)return;
- const center=box.getCenter(new T.Vector3()),h=box.max.y-box.min.y,k=.79/Math.max(.001,h);
- secretBust=source.map(({geo,mat})=>{const pos=geo.attributes.position,idx=[],weights=[],names=['torso','head'],v=new T.Vector3();for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);v.set((v.x-center.x)*k,1.03+(v.y-box.min.y)*k,(v.z-center.z)*k+.015);pos.setXYZ(i,v.x,v.y,v.z);const w=sstep(1.43,1.58,v.y);idx.push(0,1,0,0);weights.push(1-w,w,0,0);}geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));geo.computeVertexNormals();geo.computeBoundingSphere();return{geo,mat,names};});
+ if(!secretBust){if(!secretRequested){secretRequested=true;getAsset('secret-forasteiro').then(asset=>{if(!asset)return;secretBust=prepareSecret(asset);if(!secretBust)return;
  for(const a of [model,...Object.values(npcActors).map(n=>n.hero),...Array.from(NET.rem.values(),r=>r.g),previewHero].filter(Boolean))if(a.userData.profileLook?.outfit===3)refreshAvatarVisual(a,a.userData.profileLook);
  }).catch(e=>console.warn('Forasteiro indisponível',e));}return;}
  let layer=g.getObjectByName('avatarOutfitLayer');
- if(layer?.userData.variant!=='secret'){if(layer){g.remove(layer);layer.traverse(o=>{if(o.isMesh)o.material.dispose()});}layer=new T.Group();layer.name='avatarOutfitLayer';layer.userData.variant='secret';g.add(layer);for(const t of secretBust){const mat=t.mat.clone();mat.skinning=true;const mesh=new T.SkinnedMesh(t.geo,mat);mesh.name='secretBust';mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;layer.add(mesh);mesh.bind(new T.Skeleton(t.names.map(n=>g.getObjectByName('motion_'+n)),t.names.map(n=>nativeBind[n].clone().invert())),new T.Matrix4());}}
- layer.visible=true;g.traverse(o=>{if(o.isMesh&&hasAvatarAncestor(o,g,['motion_head'])&&!hasAvatarAncestor(o,g,['avatarWeapon','avatarOffhand']))o.visible=false;});g.getObjectByName('avatarVanity').visible=false;
+ if(layer?.userData.variant!=='secret'){if(layer){g.remove(layer);layer.traverse(o=>{if(o.isMesh)o.material.dispose()});}layer=new T.Group();layer.name='avatarOutfitLayer';layer.userData.variant='secret';g.add(layer);for(const t of secretBust){const mat=t.mat.clone();mat.skinning=true;const mesh=new T.SkinnedMesh(t.geo,mat);mesh.name=t.name;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;layer.add(mesh);mesh.bind(new T.Skeleton(t.names.map(n=>g.getObjectByName('motion_'+n)),t.names.map(n=>nativeBind[n].clone().invert())),new T.Matrix4());}}
+ layer.visible=true;baseMeshVisibility(g,false);
+ g.traverse(o=>{
+  if(o.isMesh&&(o.userData.waist||o.name.startsWith('skin_leg_')||hasAvatarAncestor(o,g,['motion_tL','motion_tR','motion_kL','motion_kR','motion_fL','motion_fR'])))o.visible=o.userData.nativeVisible;
+ });
+ g.getObjectByName('avatarVanity').visible=false;
 }
 const outfitTemplates=new Map();let outfitsRequested=false;
 function refreshAvatarVisual(g,look){
@@ -634,7 +680,7 @@ for(const [index,[id,n]] of Object.entries(RPG.NPCS).entries()){const g=new T.Gr
  else{hand.visible=false;}
  // Weapons of sentinels are displayed at their workstations rather than held while writing.
  if(hand.getObjectByName('importedWeapon'))hand.getObjectByName('importedWeapon').visible=false;
- const sp=labelSprite(n.name,n.role);sp.position.y=2.14;g.add(sp);
+ const sp=labelSprite(n.name,n.role);sp.position.y=id==='secret'?2.29:2.14;g.add(sp);
  const markCanvas=document.createElement('canvas');markCanvas.width=markCanvas.height=48;const marker=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(markCanvas),transparent:true,depthTest:true,depthWrite:false}));marker.position.y=2.75;marker.scale.set(.35,.35,1);marker.visible=false;g.add(marker);npcActors[id]={hero,sp,marker,markCanvas,origin:g,elf:null,baseYaw:g.rotation.y,index,station,tool,talkBlend:0};g.traverse(o=>{if(o.isMesh)o.castShadow=true});
 }
 // Portais e segundo andar: mundo original em um platô separado.
@@ -1068,6 +1114,12 @@ function stationWorkPose(n,dt,clock,talk,nearYaw=0){
   const grip=raised.lerp(strike,hit*work);grip.lerp(h.localToWorld(new T.Vector3(-.30,.98,.16)),blend);
   WEAP.solveGrip(r,re,right,grip,local(-1,-.55,-.25),dir,local(1,0,0));
   if(off){const target=h.localToWorld(new T.Vector3(.15,1.02,.30));WEAP.gripIK(l,le,off,target,local(1,-1,0));}
+ }else if(station.kind==='secret'){
+  const breath=Math.sin(clock*1.75);
+  torso.rotation.set(-.025+.018*breath,0,0);
+  head.rotation.set(.045+.025*breath,clamp(nearYaw,-.55,.55)*blend,0);
+  l.rotation.set(.04,0,.23+.012*breath);r.rotation.set(.04,0,-.23-.012*breath);
+  le.rotation.x=-.24;re.rotation.x=-.24-.32*blend;
  }else{
   const a=Math.sin(clock*1.6+n.index);
   r.rotation.x=-.50-work*.20*(.5+a*.5);r.rotation.z=-.10+.08*a*work;re.rotation.x=-.55-.28*work;

@@ -4,6 +4,8 @@
 Um pequeno RPG multiplayer original inspirado na sensação de mundos de aventura: amigos começam humildes, exploram, formam grupos, aprendem habilidades, conquistam chefes e desbloqueiam novos andares juntos. Não é um simulador de batalha nem uma reprodução de uma obra existente. O progresso do personagem é individual; a conquista de andares é individual por participação no chefe.
 
 ## Versões
+- **0.11.3** O Forasteiro usa um único tronco articulado, com braçadeiras e postura própria. A aparência jogável mantém as mãos e os encaixes de armas. Missão e progresso preservados.
+
 - **0.11.2** Corrigido o travamento com sombras em Thalor, Nharis e Nocthar. Entrada por portal e retorno pelo save usam a mesma configuração de neblina. Sem migração de personagens. Uma pista local com distância, direção, marcador no cenário e no mapa aparece a até 65 m do Forasteiro antes da descoberta.
 
 - **0.11.1 — Moradas dos Reinos:** compra de casas por ouro, registro persistente por mundo, descanso e renascimento, colisores exatos e interação contextual. Próximo: interiores funcionais, móveis, visitas de amigos, revisão de colisões em GPU e playtest.

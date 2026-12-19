@@ -1,5 +1,5 @@
 'use strict';
-/* Aetherion Online — servidor 0.11.2 Beta Moradas dos Reinos.
+/* Aetherion Online — servidor 0.11.3 Beta Moradas dos Reinos.
    Autoritativo: vida, stamina, dano, postura, IA dos inimigos, parry/bloqueio/esquiva.
    Posição dos jogadores: enviada pelo cliente e VALIDADA (limite de velocidade e de mapa). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
